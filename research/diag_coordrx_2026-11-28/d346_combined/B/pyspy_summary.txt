@@ -1,0 +1,45 @@
+/home/pragya/data/live2/d346_combined/runs/mooncake_n20_s4_1200s_h27_3t_L3_epg_rq30_fixrerun.pyspy_gil.txt: 16772 GIL-holding samples
+by thread: live2-http 13419 (80.0%), MainThread 3184 (19.0%), live2-coord-rx 153 (0.9%), ? 16 (0.1%)
+share of samples with a frame matching:
+  _collect                                 146   0.9%
+  _epoch                                  2596  15.5%
+  _ingest                                   36   0.2%
+  _expire                                 1185   7.1%
+  _maybe_decide                           2608  15.5%
+  _settle                                    5   0.0%
+  write                                    380   2.3%
+  _post                                  12855  76.6%
+  recv_msg                                 115   0.7%
+  observation                             1411   8.4%
+top 15 leaf frames:
+     2280  13.6%  is_idle (httpcore/_async/connection.py:195)
+     2060  12.3%  is_idle (httpcore/_async/http11.py:289)
+     1651   9.8%  <listcomp> (httpcore/_async/connection_pool.py:294)
+      590   3.5%  <listcomp> (httpcore/_async/connection_pool.py:302)
+      578   3.4%  has_expired (httpcore/_async/http11.py:286)
+      484   2.9%  __eq__ (httpcore/_models.py:168)
+      450   2.7%  is_closed (httpcore/_async/connection.py:200)
+      403   2.4%  is_idle (httpcore/_async/connection.py:193)
+      395   2.4%  <listcomp> (httpcore/_async/connection_pool.py:308)
+      385   2.3%  is_closed (httpcore/_async/http11.py:292)
+      357   2.1%  can_handle_request (httpcore/_async/connection.py:168)
+      347   2.1%  visible (cstate.py:543)
+      340   2.0%  visible (cstate.py:544)
+      290   1.7%  is_available (httpcore/_async/connection.py:185)
+      286   1.7%  visible (cstate.py:542)
+top 15 inclusive functions:
+    16772 100.0%  thread
+    16030  95.6%  _bootstrap
+    16030  95.6%  run
+    15878  94.7%  _serve
+    13033  77.7%  _bootstrap_inner
+    12881  76.8%  run_forever
+    12880  76.8%  _run_once
+    12868  76.7%  _run
+    12855  76.6%  _post
+    12477  74.4%  _assign_requests_to_connections
+    10518  62.7%  handle_async_request
+    10495  62.6%  stream
+    10480  62.5%  __aenter__
+    10467  62.4%  _send_single_request
+    10445  62.3%  _send_handling_redirects
