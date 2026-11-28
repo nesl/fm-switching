@@ -45,7 +45,8 @@ mkdir -p $RAW/runs $RAW/work; : > $VERDICT
 [ "$(git rev-parse HEAD:experiments/orchestration/diag)" = "$EXP_DIAG" ] || die "diag tree moved (it must not)"
 git diff --quiet HEAD -- experiments/orchestration || die "working tree differs from HEAD under experiments/orchestration"
 grep -q "class _InFlight" experiments/orchestration/live2/coordinator.py && grep -q "def live_monitor_ids" experiments/orchestration/live2/cstate.py || die "bundle markers missing"
-ps -eo args= | grep -q '[s]tudy_frozen_grid_driver' && die "the frozen-grid driver is running (GPU 2 must be free)"
+# (the tmux SERVER daemon's argv also contains 'study_frozen_grid_driver' (it was started by that command): match only a process whose argv STARTS with bash / sh)
+ps -eo args= | grep -Eq '^(/usr/bin/|/bin/)?(bash|sh) .*[s]tudy_frozen_grid_driver' && die "the frozen-grid driver is running (GPU 2 must be free)"
 used=$(nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits -i $CUDA_VISIBLE_DEVICES | tr -d ' '); [ "${used:-99999}" -lt 2000 ] || die "GPU 2 holds ${used} MiB"
 ss -ltn '( sport = :8031 )' | grep -q 8031 && die "port 8031 in use"
 [ -x "$PYSPY" ] || die "py-spy not found (set PYSPY=...)"
