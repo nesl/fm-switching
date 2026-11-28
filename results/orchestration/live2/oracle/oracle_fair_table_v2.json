@@ -1,0 +1,158 @@
+{
+ "_what": "DRAFT v2 (D345): D268 conditioned FAIR table with ONLY the two single_shot entries replaced by format-B harness-wrap EVAL-set values on identical JPEG bytes; robot entries, histogram and cache-hit split are the v1 values bit for bit.",
+ "context_sent_threshold_prompt_tokens": 2000,
+ "table": {
+  "recall|cloud|WITH_HISTORY": {
+   "n": 12660,
+   "k": 7201,
+   "acc": 0.568799
+  },
+  "recall|cloud|WITHOUT_HISTORY": {
+   "n": 3011,
+   "k": 639,
+   "acc": 0.212222
+  },
+  "recall|device|NA": {
+   "n": 970,
+   "k": 250,
+   "acc": 0.257732
+  },
+  "single_shot|cloud|COLD": {
+   "n": 730,
+   "k": 520,
+   "acc": 0.712329
+  },
+  "single_shot|device|NA": {
+   "n": 730,
+   "k": 449,
+   "acc": 0.615068
+  }
+ },
+ "prompt_tokens_histogram_robot_cloud": {
+  "[0,500)": 1005,
+  "[500,1000)": 2006,
+  "[1000,1500)": 0,
+  "[1500,2000)": 0,
+  "[2000,3000)": 0,
+  "[3000,5000)": 0,
+  "[5000,8000)": 1192,
+  "[8000,12000)": 3450,
+  "[12000,20000)": 4864,
+  "[20000,40000)": 3154,
+  "[40000,100000)": 0
+ },
+ "reference_only_cache_hit_split": {
+  "_note": "cached/prompt >= 0.8; for reference, NOT used in FAIR",
+  "warm_threshold_cached_over_prompt": 0.8,
+  "bins": {
+   "recall|cloud|WARM": {
+    "n": 8442,
+    "k": 4701,
+    "acc": 0.556859
+   },
+   "recall|cloud|COLD": {
+    "n": 7229,
+    "k": 3139,
+    "acc": 0.434223
+   }
+  }
+ },
+ "state_field": "prompt_tokens in runs/<cell>/request.jsonl.gz (context sent); correctness from cell.json score.robot_rows.cloud_correct / SS2 box",
+ "_provenance": {
+  "git_commit": "a51c219adb1c414328f9ea40dbc359ff12ab8b5f",
+  "script": "oracle_fair_table.py",
+  "model": "qwen3vl32b",
+  "timestamp": "2026-11-25T12:43:27.681122",
+  "device": "jetson_orin"
+ },
+ "_v2_source": {
+  "replaced_keys": [
+   "single_shot|cloud|COLD",
+   "single_shot|device|NA"
+  ],
+  "v1_values": {
+   "single_shot|cloud|COLD": {
+    "n": 1042,
+    "k": 648,
+    "acc": 0.621881
+   },
+   "single_shot|device|NA": {
+    "n": 1042,
+    "k": 571,
+    "acc": 0.547985
+   }
+  },
+  "question_set": "EVAL part of the committed seeded 30/70 DEV/EVAL split (D143), fleet/trace.py:739 ss_questions(question_set,'eval'): 730 = RefSpatial 194 + RWQ MCQ 307 + RWQ free-form 229",
+  "format": "format B on RefSpatial; RealWorldQA in format B is content-identical to A (body_content_digest), so A's RWQ answers are used",
+  "wrap": "harness wrap on both tiers (header, part order, uuid, raw staged bytes), temperature 0",
+  "cloud_files": "results/fidelity/ss2_prompt_profile_2026-11-28/ss2_prompt_profile_{Bharness,Aharness}_qwen3vl32b_h100nvl_perquestion.jsonl (H100 NVL, Qwen3-VL-32B), commit 0f408a11",
+  "device_files": "results/fidelity/ss2_prompt_profile_2026-11-28/orin_frames_by_ref/ss2_prompt_profile_{Bharness,Aharness}_qwen3vl4b_jetson_orin_perquestion.jsonl (Jetson Orin, Qwen3-VL-4B), commit 4ff132c3",
+  "image_bytes": "identical JPEG bytes: per-question image.sha16 equal on cloud and device for all questions used; Orin sha16 matches the H100 encode log 1042/1042 (h100_audit/frames_sha16.tsv)",
+  "correct_definition": "kit score >= 0.5 (score.correct)",
+  "per_part": {
+   "eval": {
+    "n": 730,
+    "k_cloud": 520,
+    "k_device": 449,
+    "acc_cloud": 0.7123287671232876,
+    "acc_device": 0.6150684931506849,
+    "gap": 0.09726027397260273,
+    "ci_cloud": [
+     0.6767123287671233,
+     0.7438356164383562
+    ],
+    "ci_device": [
+     0.5780821917808219,
+     0.647945205479452
+    ],
+    "ci_gap": [
+     0.0657534246575342,
+     0.1315068493150685
+    ]
+   },
+   "all": {
+    "n": 1042,
+    "k_cloud": 735,
+    "k_device": 638,
+    "acc_cloud": 0.7053742802303263,
+    "acc_device": 0.6122840690978887,
+    "gap": 0.09309021113243765,
+    "ci_cloud": [
+     0.6775431861804223,
+     0.7332053742802304
+    ],
+    "ci_device": [
+     0.5825335892514395,
+     0.6420345489443378
+    ],
+    "ci_gap": [
+     0.06429942418426104,
+     0.12092130518234168
+    ]
+   }
+  },
+  "all_1042_beside": {
+   "n": 1042,
+   "k_cloud": 735,
+   "k_device": 638,
+   "acc_cloud": 0.7053742802303263,
+   "acc_device": 0.6122840690978887,
+   "gap": 0.09309021113243765,
+   "ci_cloud": [
+    0.6775431861804223,
+    0.7332053742802304
+   ],
+   "ci_device": [
+    0.5825335892514395,
+    0.6420345489443378
+   ],
+   "ci_gap": [
+    0.06429942418426104,
+    0.12092130518234168
+   ]
+  },
+  "bootstrap": "paired, resample questions, seed 7, 2000 reps, percentile 95%",
+  "origin_main_at_draft": "e48134685bc14fd7e84d53b2f5b1f293361d0dac",
+  "status": "DRAFT, not pushed"
+ }
+}
