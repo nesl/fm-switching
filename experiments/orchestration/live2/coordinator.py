@@ -526,6 +526,8 @@ class Live2Coordinator:
         self._priority_latest: Dict[str, int] = {}          # vllm-priority, by item key
         self.errors: List[str] = []
         self.counts: Dict[str, int] = defaultdict(int)
+        self.budget_log: Dict[str, Any] = dict(spent_by_path=defaultdict(float), n_charges_by_path=defaultdict(int),
+                                               refusals_by_path=defaultdict(int), first_refusal_t={}, last_charge_t={})
         self.builds: Dict[str, Dict[str, Any]] = {}
         self.reads_device = bool(getattr(arm, "reads_device_answer", False))
         # D153: the dashcam format is read OFF THE TRACE, not configured here. A monitor_frame
@@ -1464,8 +1466,10 @@ class Live2Coordinator:
         if not self.st.budget.can_spend(cost):
             self.counts["budget_refusal"] += 1
             self.counts["budget_refusal_monitor"] += 1
+            self._bud_refuse("monitor", t)
             return
         self.st.budget.spend(cost)
+        self._bud_charge("monitor", t, cost)
         self._uncached_in_flight += int(_uncached)
         self._uncached_last_charged = int(_uncached)
         o.state = "in_flight"
@@ -1607,6 +1611,8 @@ class Live2Coordinator:
             self.counts["touch_refused_" + ("guard" if "M6" in d["reason"] or "cold" in d["reason"]
                                             else "budget" if "budget" in d["reason"]
                                             else "no_prefix")] += 1
+            if "budget" in d["reason"] and not ("M6" in d["reason"] or "cold" in d["reason"]):
+                self._bud_refuse("touch", t)
             return None
         if built <= 0:
             self.counts["touch_refused"] += 1
@@ -1618,8 +1624,10 @@ class Live2Coordinator:
         if self._d162_pricing and not self.st.budget.can_spend(_touch_price):
             self.counts["touch_refused"] += 1
             self.counts["touch_refused_budget"] += 1
+            self._bud_refuse("touch", t)
             return None
         self.st.budget.spend(_touch_price)
+        self._bud_charge("touch", t, _touch_price)
         # ---- D179 (1) to (3) SHARE ADMISSION, TOUCH (background). BEGIN block ----------------
         _tq = SA.type_of_device(getattr(s, "device_id", "") or "")
         if not self._share_ok(qtype=_tq, uncached=TP.TOUCH_UNCACHED_TOKENS, kind="touch", t=t,
@@ -1695,8 +1703,10 @@ class Live2Coordinator:
         if not self.st.budget.can_spend(cost):
             self.counts["budget_refusal"] += 1
             self.counts["budget_refusal_build"] += 1
+            self._bud_refuse("build", t)
             return None
         self.st.budget.spend(cost)
+        self._bud_charge("build", t, cost)
         # ---- D179 (1) to (3) SHARE ADMISSION, WARM BUILD (background). BEGIN block -----------
         # D179 (3) chunks warms at 2,048, which exceeds recall's equal-split share of 1,256.7, so
         # a warm is admitted through the BORROW path and only while recall itself is idle. An
@@ -1869,6 +1879,7 @@ class Live2Coordinator:
         if not self.st.budget.can_spend(cost):
             self.counts["budget_refusal"] += 1
             self.counts["budget_refusal_recall"] += 1
+            self._bud_refuse("recall", t)
             o.state = "declined"
             self.answers.append(dict(opportunity_id=o.opp_id, kind="recall",
                                      device_id=o.device_id, decision="DEVICE-on-refusal",
@@ -1876,6 +1887,7 @@ class Live2Coordinator:
                                      served_by="device", on_time=None))
             return
         self.st.budget.spend(cost)
+        self._bud_charge("recall", t, cost)
         self._uncached_in_flight += int(_uncached)
         self._uncached_last_charged = int(_uncached)
         o.state = "in_flight"
@@ -2671,6 +2683,18 @@ class Live2Coordinator:
                                          served_by="device", on_time=False))
 
     # ---------------------------------------------------------------- logging
+    def _bud_charge(self, path: str, t: float, cost: float) -> None:
+        # write-only accounting for the budget report; nothing in the coordinator reads budget_log
+        b = self.budget_log
+        b["spent_by_path"][path] += float(cost)
+        b["n_charges_by_path"][path] += 1
+        b["last_charge_t"][path] = round(t, 6)
+
+    def _bud_refuse(self, path: str, t: float) -> None:
+        b = self.budget_log
+        b["refusals_by_path"][path] += 1
+        b["first_refusal_t"].setdefault(path, round(t, 6))
+
     def _log_decision(self, t: float, kind: str, opp_ids: List[str], *, piece_tokens=None,
                       defer_s=None, latency_ms: float = 0.0, preds=None, mix=None,
                       key: Optional[str] = None, session_id: Optional[str] = None,
@@ -2805,6 +2829,7 @@ class Live2Coordinator:
             request_rate_per_s=(round(self.n_req / wall_s, 2) if wall_s > 0 else None),
             budget_gpu_s=round(self.st.budget.gpu_seconds, 2),
             budget_spent_gpu_s=round(self.st.budget.spent_gpu_seconds, 2),
+            budget_log={k: dict(v) for k, v in self.budget_log.items()},
             epoch_overruns=self.epoch_overruns,
             max_epoch_lag_s=round(self.max_epoch_lag_s, 4),
             wall_guard_hit=self.wall_guard_hit, wall_guard_s=self.max_wall_s,

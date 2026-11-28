@@ -20,11 +20,11 @@ set -u
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 REPO=${REPO:-/home/pragya/Desktop/fm-switching}
 cd "$REPO" || { echo "no repo $REPO"; exit 1; }
-# D345 SS format B: EXP_ORCH and EXP_LIVE2 below are the trees AFTER the D345 patch (ss_format.py, SS device table, held-out guard); previously orchestration 98c7452b, live2 2f5943ce; now also D345 FAIR_TABLE=v2 (link_sync) and the format-B device-confidence wiring.
+# D345 SS format B: EXP_ORCH and EXP_LIVE2 below are the trees AFTER the D345 patch (ss_format.py, SS device table, held-out guard); previously orchestration 98c7452b, live2 2f5943ce; now also D345 FAIR_TABLE=v2 (link_sync) and the format-B device-confidence wiring. Now also the logging-only budget_log patch (coordinator.py; previously orchestration d73afce9, live2 6ebd13bd).
 # ---- expected trees of the FINAL configuration (computed on flash in a scratch repo: origin/main d2e5cc68 + queueB_full_rebased.patch + queueB_A_migration.patch;
 #      BEFORE this change: orchestration 45706220 (bundle + per-device client), live2 2f5943ce unchanged; the earlier values of this script: orchestration 45706220).
-EXP_ORCH=d73afce9e8b4635bade115edb2cbf9bde36481fa
-EXP_LIVE2=6ebd13bd07155741777fa22a52183b95b20fdecd
+EXP_ORCH=4e78fb3f5d1725479fc04767831fcd96a76a6236
+EXP_LIVE2=674e2e555655072ba4d251def91fb59cbff534f8
 EXP_LIB=b84c63cb663be2ed007541c64c82532b116003f0
 EXP_SEMBER=ee3970cba579a939f3696aa05a3c93893122377a
 EXP_COST=17474b56859f48042c33ac9c93285432fb745eeb
