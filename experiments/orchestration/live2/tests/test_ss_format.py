@@ -285,6 +285,8 @@ class DeviceConfidenceUnderB(unittest.TestCase):
 
     def test_b_without_the_file_raises(self):
         DC, old = self._fresh({"FM_SS_FORMAT": "B"})
+        ph = DC.SS2_B_PLACEHOLDER
+        DC.SS2_B_PLACEHOLDER = Path("/nonexistent/ss2_device_confidence_B.json")
         try:
             with self.assertRaises(RuntimeError) as cm:
                 DC._load_ss2()
@@ -294,6 +296,7 @@ class DeviceConfidenceUnderB(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 DC._load_ss2()
         finally:
+            DC.SS2_B_PLACEHOLDER = ph
             self._restore(DC, old)
 
     def test_b_reads_the_b_table(self):
@@ -305,6 +308,69 @@ class DeviceConfidenceUnderB(unittest.TestCase):
             self.assertEqual(DC._load_ss2(), {"realworldqa/0001": 0.25, "x/2": 1.0})
         finally:
             self._restore(DC, old)
+
+
+class FloorsUnderB(unittest.TestCase):
+    """D345: the per-type floors switch with the format; the robot floor never moves; B without its file raises; letter untouched."""
+
+    def _fresh(self, env):
+        import device_confidence as DC
+        old = {k: os.environ.get(k) for k in ("FM_SS_FORMAT", "FM_SS_CONF_B_PATH")}
+        oldp = DC.CALIBRATION_B
+        for k in old:
+            os.environ.pop(k, None)
+        os.environ.update(env)
+        DC._FLOORS = None
+        DC._FLOORS_PATH = None
+        return DC, old, oldp
+
+    def _restore(self, DC, old, oldp):
+        for k, v in old.items():
+            os.environ.pop(k, None)
+            if v is not None:
+                os.environ[k] = v
+        DC.CALIBRATION_B = oldp
+        DC._FLOORS = None
+        DC._FLOORS_PATH = None
+
+    def test_letter_reads_the_committed_file_even_if_b_file_is_absent(self):
+        DC, old, oldp = self._fresh({})
+        try:
+            DC.CALIBRATION_B = Path("/nonexistent/cascade_thresholds_B.json")
+            a = DC.fitted_floors()
+            self.assertEqual(DC.floors_path(), DC.CALIBRATION)
+            self.assertEqual(a, json.loads(DC.CALIBRATION.read_text())["confidence_floors"])
+        finally:
+            self._restore(DC, old, oldp)
+
+    def test_b_without_the_floors_file_raises(self):
+        DC, old, oldp = self._fresh({"FM_SS_FORMAT": "B"})
+        try:
+            DC.CALIBRATION_B = Path("/nonexistent/cascade_thresholds_B.json")
+            with self.assertRaises(RuntimeError) as cm:
+                DC.fitted_floors()
+            self.assertIn("cascade_thresholds_B.json", str(cm.exception))
+        finally:
+            self._restore(DC, old, oldp)
+
+    def test_b_reads_the_b_file_and_robot_floor_is_the_committed_one(self):
+        import tempfile
+        DC, old, oldp = self._fresh({"FM_SS_FORMAT": "B"})
+        try:
+            base = json.loads(DC.CALIBRATION.read_text())["confidence_floors"]
+            f = Path(tempfile.mkdtemp()) / "b.json"
+            f.write_text(json.dumps({"confidence_floors": dict(base, ss_point=0.5)}))
+            DC.CALIBRATION_B = f
+            got = DC.fitted_floors()
+            self.assertEqual(got["ss_point"], 0.5)
+            self.assertEqual(got["robot"], base["robot"])
+            DC._FLOORS = None
+            DC._FLOORS_PATH = None
+            f.write_text(json.dumps({"confidence_floors": dict(base, robot=0.1)}))
+            with self.assertRaises(RuntimeError):
+                DC.fitted_floors()
+        finally:
+            self._restore(DC, old, oldp)
 
 
 class DeviceTable(unittest.TestCase):

@@ -96,8 +96,8 @@ class CascadeAdapted(Policy):
         # the committed calibration file, never re-derived here.
         self.confidence_floors = _DC.fitted_floors()
         self.confidence_floors_source = ("results/orchestration/live2/cascade_calibration/"
-                                         "cascade_thresholds.json, fitted on DEV per type under "
-                                         "research/prereg_cascade_calibration.md")
+                                         "%s, fitted on DEV per type under "
+                                         "research/prereg_cascade_calibration.md" % _DC.floors_path().name)
         self.stats = dict(arm=self.name, escalate_cloud=0, stop_device=0, no_confidence_device=0,
                           unknown_type=0, by_type={}, stream_scores_seen={})
 

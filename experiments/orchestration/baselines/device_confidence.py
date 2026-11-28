@@ -205,7 +205,16 @@ if __name__ == "__main__":
 _SS2_RULES: Optional[Dict[str, Dict[str, str]]] = None
 
 CALIBRATION = ROOT / "results/orchestration/live2/cascade_calibration/cascade_thresholds.json"
+# D345 format B: the SS floors refitted by the SAME committed procedure (cascade_threshold_calibration.py fit, median of the
+# DEV rows per type) on the Orin format-B table; the robot floor and the episodic tau are carried unchanged.
+CALIBRATION_B = ROOT / "results/orchestration/live2/cascade_calibration/cascade_thresholds_B.json"
 _FLOORS: Optional[Dict[str, float]] = None
+_FLOORS_PATH: Optional[Path] = None
+
+
+def floors_path() -> Path:
+    import os
+    return CALIBRATION_B if os.environ.get("FM_SS_FORMAT") == "B" else CALIBRATION
 
 
 def _load_ss2_rules() -> Dict[str, Dict[str, str]]:
@@ -250,18 +259,26 @@ def fitted_floors() -> Dict[str, float]:
     nothing catches it. Absence RAISES rather than falling back to a scalar, because a silent
     fallback to one threshold across types is the defect the calibration exists to remove.
     """
-    global _FLOORS
-    if _FLOORS is None:
-        if not CALIBRATION.exists():
+    global _FLOORS, _FLOORS_PATH
+    path = floors_path()
+    if _FLOORS is None or _FLOORS_PATH != path:
+        if not path.exists():
             raise RuntimeError(
                 "the DEV calibration file is missing: %s. Run "
-                "`experiments/orchestration/live2/cascade_threshold_calibration.py fit`. A "
-                "cascade arm may not fall back to one floor across confidence types."
-                % CALIBRATION)
-        d = json.loads(CALIBRATION.read_text())
+                "`experiments/orchestration/live2/cascade_threshold_calibration.py fit` (format B: the same fit with "
+                "SS2_CONF pointed at the B table, written to cascade_thresholds_B.json). A "
+                "cascade arm may not fall back to one floor across confidence types, nor to the letter-era "
+                "floors under FM_SS_FORMAT=B." % path)
+        d = json.loads(path.read_text())
         _FLOORS = {str(k): (None if v is None else float(v))
                    for k, v in (d.get("confidence_floors") or {}).items()}
         if not _FLOORS:
             raise RuntimeError("the DEV calibration file carries no confidence_floors: %s"
-                               % CALIBRATION)
+                               % path)
+        if path != CALIBRATION:
+            base = {str(k): v for k, v in (json.loads(CALIBRATION.read_text()).get("confidence_floors") or {}).items()}
+            if _FLOORS.get("robot") != base.get("robot"):
+                raise RuntimeError("%s: the robot floor %r differs from the committed %r; only the single-shot floors may move under B"
+                                   % (path, _FLOORS.get("robot"), base.get("robot")))
+        _FLOORS_PATH = path
     return dict(_FLOORS)
