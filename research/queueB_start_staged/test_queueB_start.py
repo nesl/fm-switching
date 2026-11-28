@@ -208,28 +208,44 @@ def main():
             check("real run, matching cell FAIL: B not started, exit 20", rr.returncode == 20 and not tm and "NOT started" in o, o)
     # 14 real run refused when B repo missing
     r = Fix(); rc, o = r.run("0"); check("real run without B repo refused (no config write)", rc == 19 and "B_REPO" in o and "B_CPUS=" not in r.local(), o)
-    # 15 verdict function
+    # 15 verdict function: band = A +- half-range of the repeats (width only); upper side only for lag_med_max, ft2_p99, n_errors
     spec = importlib.util.spec_from_file_location("lib", f"{ORCH}/queueB_lib.py"); lib = importlib.util.module_from_spec(spec); spec.loader.exec_module(lib)
-    ref = dict(robot_cbd=63, robot_cloud_ontime=0.80, assistive_ontime=0.952, dashcam_within_L=0.70, lag_med_max=0.3, ft2_p99=2.0, n_errors=1, n_requests=11046)
-    reps = [dict(robot_cbd=v, robot_cloud_ontime=o_, assistive_ontime=s, dashcam_within_L=d, lag_med_max=l, ft2_p99=f2, n_errors=e, n_requests=12300) for v, o_, s, d, l, f2, e in
-            [(84, .94, .988, .7328, .2, 1.9, 0), (85, .947, .98, .7117, .25, 2.1, 0), (84, .947, .983, .7225, .3, 2.0, 0), (85, .947, .988, .7396, .22, 1.8, 0)]]
-    good = dict(ref); ok, rows = lib.judge(good, ref, reps); check("verdict: B equal to REF passes", ok)
-    mid = dict(robot_cbd=75, robot_cloud_ontime=0.9, assistive_ontime=0.97, dashcam_within_L=0.72, lag_med_max=0.33, ft2_p99=2.2, n_errors=3, n_requests=11000)
-    ok, rows = lib.judge(mid, ref, reps); check("verdict: inside widened [min,max] passes", ok, str([r for r in rows if r[4] == 'FAIL']))
-    bad = dict(mid); bad["robot_cbd"] = 30
-    ok, rows = lib.judge(bad, ref, reps); fails = [r[0] for r in rows if r[4] == "FAIL"]
-    check("verdict: one metric outside (robot_cbd 30) fails and only that one", (not ok) and fails == ["robot_cbd"], fails)
-    bad = dict(mid); bad["ft2_p99"] = 11.0
-    ok, rows = lib.judge(bad, ref, reps); check("verdict: ft2_p99 above the absolute 10 s limit fails", (not ok) and [r[0] for r in rows if r[4] == "FAIL"] == ["ft2_p99"])
-    bad = dict(mid); bad["dashcam_within_L"] = None
-    ok, rows = lib.judge(bad, ref, reps); check("verdict: a required metric missing in B fails (unjudged is not a pass)", not ok)
-    ok, rows = lib.judge(mid, ref, [dict(r, assistive_ontime=None) for r in reps][:2] + [], ) ; ref2 = dict(ref, assistive_ontime=None)
-    ok, rows = lib.judge(mid, ref2, [dict(r, assistive_ontime=None) for r in reps]); check("verdict: metric with no source values fails", not ok and any(r[0] == "assistive_ontime" and r[4] == "FAIL" for r in rows))
-    better = dict(mid, lag_med_max=0.0, n_errors=0); ok, rows = lib.judge(better, ref, reps); check("verdict: upper-side metrics lower than the spread pass", ok)
-    sat = dict(mid, lag_med_max=3.0); ok, rows = lib.judge(sat, ref, reps); check("verdict: lag_med_max far above the spread fails even below 5 s", not ok)
+    def M(cbd, ont, ss, wl, lag=0.3, ft=2.0, ne=0, nr=12000): return dict(robot_cbd=cbd, robot_cloud_ontime=ont, assistive_ontime=ss, dashcam_within_L=wl, lag_med_max=lag, ft2_p99=ft, n_errors=ne, n_requests=nr)
+    Aold = M(63, .80, .952, .70, .3, 2.0, 1, 11046)
+    reps = [M(84, .94, .988, .7328, .2, 1.9), M(85, .947, .98, .7117, .25, 2.1), M(84, .947, .983, .7225, .3, 2.0), M(85, .947, .988, .7396, .22, 1.8)]
+    ok, rows = lib.judge(dict(Aold), Aold, reps); check("verdict: B equal to A passes", ok)
+    half = {m: (max(r[m] for r in reps) - min(r[m] for r in reps)) / 2 for m in lib.REQUIRED_TWO_SIDED}
+    edge = dict(Aold, robot_cbd=63 + half["robot_cbd"]); ok, rows = lib.judge(edge, Aold, reps); check("verdict: B at A + half passes", ok, str(rows))
+    over = dict(Aold, robot_cbd=63 + half["robot_cbd"] + 1e-6); ok, rows = lib.judge(over, Aold, reps); check("verdict: B at A + half + epsilon fails (only that metric)", (not ok) and [r[0] for r in rows if r[5] == "FAIL"] == ["robot_cbd"])
+    under = dict(Aold, dashcam_within_L=0.70 - half["dashcam_within_L"] - 1e-6); ok, rows = lib.judge(under, Aold, reps); check("verdict: below A - half fails (two-sided)", not ok)
+    far = dict(Aold, robot_cbd=84); ok, rows = lib.judge(far, Aold, reps); check("verdict: centre is A, not the repeats: B at the repeats' value (84 vs A 63) fails", not ok)
+    ok, rows = lib.judge(dict(Aold), Aold, reps[:1]); check("verdict: a repeat spread of one value fails", not ok and all(r[5] == "FAIL" for r in rows))
+    ok, rows = lib.judge(dict(Aold), dict(Aold, assistive_ontime=None), reps); check("verdict: A metric missing fails", not ok and any(r[0] == "assistive_ontime" and "missing in A" in r[6] for r in rows))
+    ok, rows = lib.judge(dict(Aold, dashcam_within_L=None), Aold, reps); check("verdict: B metric missing fails", not ok)
+    ok, rows = lib.judge(dict(Aold), Aold, [dict(r, dashcam_within_L=None) for r in reps]); check("verdict: metric with no repeat values fails", not ok)
+    ok, rows = lib.judge(dict(Aold, lag_med_max=0.0, n_errors=0), Aold, reps); check("verdict: lower lag / errors than A pass (upper side only)", ok)
+    hi = 0.3 + (max(r["lag_med_max"] for r in reps) - min(r["lag_med_max"] for r in reps)) / 2
+    ok, rows = lib.judge(dict(Aold, lag_med_max=hi + 1e-6), Aold, reps); check("verdict: lag_med_max above A + half (still < 5 s) fails", not ok)
+    ok, rows = lib.judge(dict(Aold, lag_med_max=hi), Aold, reps); check("verdict: lag_med_max at A + half passes", ok)
+    ok, rows = lib.judge(dict(Aold, ft2_p99=11.0), Aold, reps); check("verdict: ft2_p99 above 10 s fails", not ok)
+    ok, rows = lib.judge(dict(Aold, n_errors=1 + 11, n_requests=12000), Aold, [dict(r, n_errors=1) for r in reps]); check("verdict: n_errors within 0.1% n_requests room passes, +1 over fails",
+        ok and not lib.judge(dict(Aold, n_errors=1 + 12.01, n_requests=12000), Aold, [dict(r, n_errors=1) for r in reps])[0])
+    # identity of the A result
+    for good, bad in (("covex-v6-fair-final-cand-tl_n16_s1_1200s_h27_3t_L3_epg_rq30_qp", "covex-v6-fair-final-cand-tl_n16_s4_1200s_h27_3t_L3_epg_rq30_qp"),):
+        t = tempfile.mkdtemp(prefix="qbid_"); os.makedirs(f"{t}/{good}"); os.makedirs(f"{t}/{bad}"); os.makedirs(f"{t}/other_n16_s1_1200s_h27_3t_L3_epg_rq30_qp")
+        try: lib.check_identity(good, f"{t}/{good}"); okid = True
+        except lib.Refuse: okid = False
+        check("identity: A dir equal to the cell accepted", okid)
+        for wrong in (bad, "other_n16_s1_1200s_h27_3t_L3_epg_rq30_qp"):
+            try: lib.check_identity(good, f"{t}/{wrong}"); r_ = None
+            except lib.Refuse as e: r_ = e.code
+            check(f"identity: A result of a different cell refused ({wrong[:30]})", r_ == 21)
+        json.dump({"arm": "covex-v6-fair-final-cand-tl", "seed": 4, "n_devices": 16}, open(f"{t}/{good}/header.json", "w"))
+        try: lib.check_identity(good, f"{t}/{good}"); r_ = None
+        except lib.Refuse as e: r_ = e.code
+        check("identity: header.json seed disagreeing with the cell refused", r_ == 21)
     # 16 verdict end to end on synthetic cell dirs through fixcheck_compare's metrics
-    fc_path = os.path.join(os.path.dirname(__file__), "../fixcheck/fixcheck_compare.py")
-    if not os.path.exists(fc_path): fc_path = f"{ORCH}/../analysis/fixcheck/fixcheck_compare.py"
+    fc_path = f"{ORCH}/../analysis/fixcheck/fixcheck_compare.py"
     if os.path.exists(fc_path):
         def mk(base, name, cbd, ont, ss, wl, nerr=0, lag=0.3):
             d = f"{base}/{name}"; os.makedirs(d)
@@ -242,12 +258,17 @@ def main():
             with open(d + "/request.jsonl", "w") as f:
                 for i in range(600): f.write(json.dumps({"decision_id": i, "t_submit": i * 0.1 + lag, "t_done": i * 0.1 + lag + 1, "t_first_token": i * 0.1 + lag + .5, "output_tokens": 1}) + "\n")
             return d
-        base = tempfile.mkdtemp(prefix="qbverd_")
-        R = mk(base, "ref", 63, .80, .95, .70); Rep = [mk(base, f"r{i}", 84 + i % 2, .94, .98, .72 + i * .005) for i in range(3)]
-        N1 = mk(base, "newgood", 74, .90, .97, .72); N2 = mk(base, "newbad", 20, .90, .97, .72)
-        for nm, N, want in (("good", N1, 0), ("bad", N2, 1)):
-            r = subprocess.run([sys.executable, f"{ORCH}/queueB_lib.py", "verdict", "--compare", fc_path, "--ref", R, "--new", N, "--repeats", *Rep], capture_output=True, text=True)
-            check(f"verdict CLI on synthetic cell dirs ({nm}) exit {want}", r.returncode == want and ("VERDICT: PASS" if want == 0 else "VERDICT: FAIL") in r.stdout, r.stdout[-600:] + r.stderr[-300:])
+        cell = "covex-v6-fair-final-cand-tl_n16_s1_1200s_h27_3t_L3_epg_rq30_qp"
+        base = tempfile.mkdtemp(prefix="qbverd_"); os.makedirs(f"{base}/a")
+        Ad = mk(f"{base}/a", cell, 63, .80, .95, .70); Rep = [mk(base, f"r{i}", 84 + i % 2, .94, .98, .72 + i * .005) for i in range(3)]
+        N1 = mk(base, "newgood", 63, .80, .95, .70); N2 = mk(base, "newbad", 84, .94, .98, .72)
+        for nm, N, want in (("B near A", N1, 0), ("B at the repeats' level, far from A", N2, 1)):
+            r = subprocess.run([sys.executable, f"{ORCH}/queueB_lib.py", "verdict", "--compare", fc_path, "--cell", cell, "--a-run-dir", Ad, "--new", N, "--repeats", *Rep], capture_output=True, text=True)
+            check(f"verdict CLI on synthetic dirs ({nm}) exit {want}", r.returncode == want and ("VERDICT: PASS" if want == 0 else "VERDICT: FAIL") in r.stdout, r.stdout[-500:] + r.stderr[-300:])
+        r = subprocess.run([sys.executable, f"{ORCH}/queueB_lib.py", "verdict", "--compare", fc_path, "--cell", cell, "--a-run-dir", Rep[0], "--new", N1, "--repeats", *Rep], capture_output=True, text=True)
+        check("verdict CLI: A dir of a different cell refused (exit 21)", r.returncode == 21 and "REFUSE" in r.stdout, r.stdout)
+        r = subprocess.run([sys.executable, f"{ORCH}/queueB_lib.py", "verdict", "--compare", fc_path, "--cell", cell, "--a-run-dir", f"{base}/a/{cell}_missing", "--new", N1, "--repeats", *Rep], capture_output=True, text=True)
+        check("verdict CLI: A result missing fails", r.returncode != 0, r.stdout + r.stderr[-200:])
     print(f"\n{sum(1 for _, ok in RES if ok)} / {len(RES)} passed")
     return 0 if all(ok for _, ok in RES) else 1
 

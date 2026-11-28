@@ -39,15 +39,27 @@ PASS  B cells file: 24 ablation then A's 3 keys, 27 lines
 PASS  second real run writes no duplicate config lines (idempotent)
 PASS  real run, matching cell FAIL: B not started, exit 20
 PASS  real run without B repo refused (no config write)
-PASS  verdict: B equal to REF passes
-PASS  verdict: inside widened [min,max] passes
-PASS  verdict: one metric outside (robot_cbd 30) fails and only that one
-PASS  verdict: ft2_p99 above the absolute 10 s limit fails
-PASS  verdict: a required metric missing in B fails (unjudged is not a pass)
-PASS  verdict: metric with no source values fails
-PASS  verdict: upper-side metrics lower than the spread pass
-PASS  verdict: lag_med_max far above the spread fails even below 5 s
-PASS  verdict CLI on synthetic cell dirs (good) exit 0
-PASS  verdict CLI on synthetic cell dirs (bad) exit 1
+PASS  verdict: B equal to A passes
+PASS  verdict: B at A + half passes
+PASS  verdict: B at A + half + epsilon fails (only that metric)
+PASS  verdict: below A - half fails (two-sided)
+PASS  verdict: centre is A, not the repeats: B at the repeats' value (84 vs A 63) fails
+PASS  verdict: a repeat spread of one value fails
+PASS  verdict: A metric missing fails
+PASS  verdict: B metric missing fails
+PASS  verdict: metric with no repeat values fails
+PASS  verdict: lower lag / errors than A pass (upper side only)
+PASS  verdict: lag_med_max above A + half (still < 5 s) fails
+PASS  verdict: lag_med_max at A + half passes
+PASS  verdict: ft2_p99 above 10 s fails
+PASS  verdict: n_errors within 0.1% n_requests room passes, +1 over fails
+PASS  identity: A dir equal to the cell accepted
+PASS  identity: A result of a different cell refused (covex-v6-fair-final-cand-tl_n1)
+PASS  identity: A result of a different cell refused (other_n16_s1_1200s_h27_3t_L3_e)
+PASS  identity: header.json seed disagreeing with the cell refused
+PASS  verdict CLI on synthetic dirs (B near A) exit 0
+PASS  verdict CLI on synthetic dirs (B at the repeats' level, far from A) exit 1
+PASS  verdict CLI: A dir of a different cell refused (exit 21)
+PASS  verdict CLI: A result missing fails
 
-51 / 51 passed
+63 / 63 passed
