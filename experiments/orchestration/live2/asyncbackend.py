@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 import threading
 import time
 from concurrent.futures import Future
@@ -87,8 +88,17 @@ class AsyncLive2Backend:
 
     def __init__(self, base_url: str, model: str = "32BI", strip_hints: bool = True,
                  cache: Any = None, limit: int = 16384, timeout_s: float = 600.0,
-                 record_bodies: bool = True, time_scale: float = 1.0) -> None:
+                 record_bodies: bool = True, time_scale: float = 1.0,
+                 http_client: Optional[str] = None) -> None:
         import httpx
+        # D347 per-device HTTP client. "perdevice" (default) = one httpx.AsyncClient per device_id,
+        # created lazily on the loop thread; "single" = the one shared client of the D346 tree.
+        # Same `limits` and timeout in every client; request order, bodies and headers unchanged.
+        mode = str(http_client if http_client is not None
+                   else (os.environ.get("FM_HTTP_CLIENT") or "perdevice")).strip().lower()
+        if mode not in ("single", "perdevice"):
+            raise ValueError(f"FM_HTTP_CLIENT must be single or perdevice, got {mode!r}")
+        self.http_client_mode = mode
         self.base_url = base_url.rstrip("/")
         self.model = model
         self.strip_hints = bool(strip_hints)
@@ -104,7 +114,13 @@ class AsyncLive2Backend:
         self._ready.wait(10.0)
         limits = httpx.Limits(max_connections=int(limit),
                               max_keepalive_connections=int(limit))
-        self._client = httpx.AsyncClient(timeout=httpx.Timeout(timeout_s), limits=limits)
+        self._httpx = httpx
+        self._limits = limits
+        self._timeout = httpx.Timeout(timeout_s)
+        self._clients: Dict[Any, Any] = {}
+        self._closing = False
+        self._client = (httpx.AsyncClient(timeout=self._timeout, limits=limits)
+                        if mode == "single" else None)
         self.build_s = 0.0
         self.n_built = 0
         # D84 presence, counted on the WIRE body (after materialize resolves deferred parts and strip_internal):
@@ -131,9 +147,32 @@ class AsyncLive2Backend:
     def submit_live2(self, sub: Live2Submission) -> Future:
         return asyncio.run_coroutine_threadsafe(self._post(sub), self._loop)
 
+    def _client_for(self, sub: Live2Submission) -> Any:
+        """The client a request goes through. Runs on the loop thread only (`_post` is scheduled
+        by `run_coroutine_threadsafe(..., self._loop)`), so the dict needs no lock."""
+        if self._client is not None:                       # single mode, or an injected client
+            return self._client
+        if self._closing:
+            raise RuntimeError("backend is closed")
+        key = getattr(sub, "device_id", None)              # None key: requests with no device id
+        c = self._clients.get(key)
+        if c is None:
+            c = self._httpx.AsyncClient(timeout=self._timeout, limits=self._limits)
+            self._clients[key] = c
+        return c
+
+    async def _aclose_all(self) -> None:
+        self._closing = True
+        cs = list(self._clients.values())
+        if self._client is not None:
+            cs.append(self._client)
+        await asyncio.gather(*[c.aclose() for c in cs], return_exceptions=True)
+
     def close(self) -> None:
         try:
-            fut = asyncio.run_coroutine_threadsafe(self._client.aclose(), self._loop)
+            coro = (self._client.aclose() if self.http_client_mode == "single" and self._client is not None
+                    else self._aclose_all())
+            fut = asyncio.run_coroutine_threadsafe(coro, self._loop)
             fut.result(30.0)
         except Exception:                                             # noqa: BLE001
             pass
@@ -310,7 +349,9 @@ class AsyncLive2Backend:
                 return dict(n=0)
             return dict(n=len(v), p50=round(v[len(v) // 2], 4), p90=round(v[int(0.9 * len(v))], 4),
                         p99=round(v[min(len(v) - 1, int(0.99 * len(v)))], 4), max=round(v[-1], 4))
-        return dict(n_built=self.n_built, callback_errors=self.callback_errors[:5],
+        return dict(http_client_mode=self.http_client_mode, n_http_clients=(
+                        len(self._clients) if self._client is None else 1),
+                    n_built=self.n_built, callback_errors=self.callback_errors[:5],
                     wire_image_parts=dict(self.img_parts), wire_image_parts_with_uuid=dict(self.img_parts_with_uuid),
                     wire_extra_delay_ms=_st(self.wire_extra_ms),
                     submit_delay_total_ms=_st(self.submit_total_ms),
@@ -391,7 +432,7 @@ class AsyncLive2Backend:
                 conn["sent"] = True
         exc_type = exc_repr = None
         try:
-            async with self._client.stream(
+            async with self._client_for(sub).stream(
                     "POST", self.base_url + "/v1/chat/completions", content=data,
                     headers={"Content-Type": "application/json"},
                     extensions={"trace": _trace}) as r:
