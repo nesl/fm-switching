@@ -1,3 +1,5 @@
+> **OLD DATA: harness unfixed (D346).** Cells flagged in reports/OLD_DATA_cells_D346.md are annotated on their lines; nothing is deleted.
+
 # D190 frontier data: definitions and provenance
 
 One row per (arm, seed, memory). Full memory (1x) and the 0.5x KV sweep (the _kv0.5r tag).
@@ -47,11 +49,11 @@ These 1x arms have a scorable _rerun cell. The committed 1x frontier is built fr
 cells, and folding the _rerun in would move those 1x rows, which this task forbids (task 2d:
 any 1x value change is a bug). They are listed here for a separate decision, not applied.
 
-- always-cloud-fcfs s5: always-cloud-fcfs_n16_s5_1200s_h27_3t_L3_epg_rq30_rerun
+- always-cloud-fcfs s5: always-cloud-fcfs_n16_s5_1200s_h27_3t_L3_epg_rq30_rerun  [OLD DATA: harness unfixed (D346)]
 - covex-v6-final s4: covex-v6-final_n16_s4_1200s_h27_3t_L3_epg_rq30_rerun
 - covex-v6-state s4: covex-v6-state_n16_s4_1200s_h27_3t_L3_epg_rq30_rerun
-- eco-llm s4: eco-llm_n16_s4_1200s_h27_3t_L3_epg_rq30_rerun
-- eco-llm s6: eco-llm_n16_s6_1200s_h27_3t_L3_epg_rq30_rerun
+- eco-llm s4: eco-llm_n16_s4_1200s_h27_3t_L3_epg_rq30_rerun  [OLD DATA: harness unfixed (D346)]
+- eco-llm s6: eco-llm_n16_s6_1200s_h27_3t_L3_epg_rq30_rerun  [OLD DATA: harness unfixed (D346)]
 - eco-llm s7: eco-llm_n16_s7_1200s_h27_3t_L3_epg_rq30_rerun
 - simplestream s4: simplestream_n16_s4_1200s_h27_3t_L3_epg_rq30_rerun
 - simplestream s5: simplestream_n16_s5_1200s_h27_3t_L3_epg_rq30_rerun
@@ -198,13 +200,13 @@ any 1x value change is a bug). They are listed here for a separate decision, not
 
 ## Missing or unparsable cells
 
-- always-cloud-fcfs_n16_s4_1200s_h27_3t_kv0.5_L3_epg_rq30: name did not match the rq30 cell pattern
+- always-cloud-fcfs_n16_s4_1200s_h27_3t_kv0.5_L3_epg_rq30: name did not match the rq30 cell pattern  [OLD DATA: harness unfixed (D346)]
 - always-cloud-fcfs_n16_s5_1200s_h27_3t_L3_epg_rq30: preflight-only stub, absent: cell.json, outcomes.jsonl.gz
-- always-cloud-fcfs_n16_s5_1200s_h27_3t_kv0.5_L3_epg_rq30: name did not match the rq30 cell pattern
-- attentionstore-prefetch_n16_s4_1200s_h27_3t_kv0.5_L3_epg_rq30: name did not match the rq30 cell pattern
+- always-cloud-fcfs_n16_s5_1200s_h27_3t_kv0.5_L3_epg_rq30: name did not match the rq30 cell pattern  [OLD DATA: harness unfixed (D346)]
+- attentionstore-prefetch_n16_s4_1200s_h27_3t_kv0.5_L3_epg_rq30: name did not match the rq30 cell pattern  [OLD DATA: harness unfixed (D346)]
 - attentionstore-prefetch_n16_s5_1200s_h27_3t_kv0.5_L3_epg_rq30: name did not match the rq30 cell pattern
-- b7-edf-feasibility_n16_s4_1200s_h27_3t_kv0.5_L3_epg_rq30: name did not match the rq30 cell pattern
-- b7-edf-feasibility_n16_s5_1200s_h27_3t_kv0.5_L3_epg_rq30: name did not match the rq30 cell pattern
+- b7-edf-feasibility_n16_s4_1200s_h27_3t_kv0.5_L3_epg_rq30: name did not match the rq30 cell pattern  [OLD DATA: harness unfixed (D346)]
+- b7-edf-feasibility_n16_s5_1200s_h27_3t_kv0.5_L3_epg_rq30: name did not match the rq30 cell pattern  [OLD DATA: harness unfixed (D346)]
 - confidence-cascade_n12_s4_1200s_h27_3t_L3_epg_rq30: name did not match the rq30 cell pattern
 - confidence-cascade_n16_s4_1200s_h27_3t_kv0.25_L3_epg_rq30: name did not match the rq30 cell pattern
 - confidence-cascade_n16_s4_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30: name did not match the rq30 cell pattern
@@ -258,7 +260,7 @@ any 1x value change is a bug). They are listed here for a separate decision, not
 - covex-v6-state_n16_s4_1200s_h27_3t_L3_epg_rq30: preflight-only stub, absent: cell.json, outcomes.jsonl.gz
 - covex-v6-state_n16_s6_1200s_h27_3t_L3_epg_rq30: preflight-only stub, absent: outcomes.jsonl.gz
 - covex-v6-state_n16_s7_1200s_h27_3t_L3_epg_rq30: preflight-only stub, absent: cell.json, outcomes.jsonl.gz
-- eco-llm_n16_s4_1200s_h27_3t_kv0.25_L3_epg_rq30: name did not match the rq30 cell pattern
+- eco-llm_n16_s4_1200s_h27_3t_kv0.25_L3_epg_rq30: name did not match the rq30 cell pattern  [OLD DATA: harness unfixed (D346)]
 - eco-llm_n16_s4_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30: name did not match the rq30 cell pattern
 - eco-llm_n16_s5_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30: name did not match the rq30 cell pattern
 - eco-llm_n16_s6_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30: name did not match the rq30 cell pattern
@@ -277,16 +279,16 @@ any 1x value change is a bug). They are listed here for a separate decision, not
 - llf_n16_s7_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30: name did not match the rq30 cell pattern
 - llf_n8_s4_1200s_h27_3t_L3_epg_rq30: name did not match the rq30 cell pattern
 - mooncake_n16_s4_1200s_h27_3t_L2.5_epg_rq30: name did not match the rq30 cell pattern
-- mooncake_n16_s4_1200s_h27_3t_kv0.25_L3_epg_rq30: name did not match the rq30 cell pattern
-- mooncake_n16_s4_1200s_h27_3t_kv0.5_L3_epg_rq30: name did not match the rq30 cell pattern
+- mooncake_n16_s4_1200s_h27_3t_kv0.25_L3_epg_rq30: name did not match the rq30 cell pattern  [OLD DATA: harness unfixed (D346)]
+- mooncake_n16_s4_1200s_h27_3t_kv0.5_L3_epg_rq30: name did not match the rq30 cell pattern  [OLD DATA: harness unfixed (D346)]
 - mooncake_n16_s4_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30: name did not match the rq30 cell pattern
-- mooncake_n16_s5_1200s_h27_3t_kv0.5_L3_epg_rq30: name did not match the rq30 cell pattern
+- mooncake_n16_s5_1200s_h27_3t_kv0.5_L3_epg_rq30: name did not match the rq30 cell pattern  [OLD DATA: harness unfixed (D346)]
 - mooncake_n16_s5_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30: name did not match the rq30 cell pattern
 - mooncake_n16_s6_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30: name did not match the rq30 cell pattern
 - mooncake_n16_s7_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30: name did not match the rq30 cell pattern
 - mooncake_n8_s4_1200s_h27_3t_L3_epg_rq30: name did not match the rq30 cell pattern
-- querystream-proactive_n16_s4_1200s_h27_3t_kv0.5_L3_epg_rq30: name did not match the rq30 cell pattern
-- querystream-proactive_n16_s5_1200s_h27_3t_kv0.5_L3_epg_rq30: name did not match the rq30 cell pattern
+- querystream-proactive_n16_s4_1200s_h27_3t_kv0.5_L3_epg_rq30: name did not match the rq30 cell pattern  [OLD DATA: harness unfixed (D346)]
+- querystream-proactive_n16_s5_1200s_h27_3t_kv0.5_L3_epg_rq30: name did not match the rq30 cell pattern  [OLD DATA: harness unfixed (D346)]
 - simplestream_n12_s4_1200s_h27_3t_L3_epg_rq30: name did not match the rq30 cell pattern
 - simplestream_n16_s4_1200s_h27_3t_L1.5_epg_rq30: name did not match the rq30 cell pattern
 - simplestream_n16_s4_1200s_h27_3t_kv0.25_L3_epg_rq30: name did not match the rq30 cell pattern
@@ -298,8 +300,8 @@ any 1x value change is a bug). They are listed here for a separate decision, not
 - simplestream_n16_s7_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30: name did not match the rq30 cell pattern
 - simplestream_n8_s4_1200s_h27_3t_L3_epg_rq30: name did not match the rq30 cell pattern
 - v5-rules_n16_s7_1200s_h27_3t_L3_epg_rq30: preflight-only stub, absent: cell.json, outcomes.jsonl.gz
-- warm-all-lru_n16_s4_1200s_h27_3t_kv0.5_L3_epg_rq30: name did not match the rq30 cell pattern
-- warm-all-lru_n16_s5_1200s_h27_3t_kv0.5_L3_epg_rq30: name did not match the rq30 cell pattern
+- warm-all-lru_n16_s4_1200s_h27_3t_kv0.5_L3_epg_rq30: name did not match the rq30 cell pattern  [OLD DATA: harness unfixed (D346)]
+- warm-all-lru_n16_s5_1200s_h27_3t_kv0.5_L3_epg_rq30: name did not match the rq30 cell pattern  [OLD DATA: harness unfixed (D346)]
 
 ## Provenance
 

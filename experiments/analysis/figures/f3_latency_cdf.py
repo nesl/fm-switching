@@ -50,7 +50,11 @@ def main():
     body = ("Latency CDFs per question type with the deadline marked, for COVEX, the on-device model and the three "
             "strongest baselines. Not drawn: the committed latency table has no delivered-answer latency field and no "
             "on-device rows.")
-    ps.save_figure(build, STEM, ps.DOUBLE_IN, 2.3, [], [], body, extra="NO DATA YET: " + NEED)
+    # D346 (D349): F3's source table contains flagged cells even though nothing is drawn; tag it conservatively.
+    import gzip as _gz
+    _src = _gz.open(ps.REPO / "reports/figdata/F3.csv.gz", "rt").read()
+    _flag = sorted(c for c in ps.d346_cells() if c in _src)
+    ps.save_figure(build, STEM, ps.DOUBLE_IN, 2.3, [], [], body, extra="NO DATA YET: " + NEED, d346_cells=_flag)
     fc.set_no_data_status(STEM)
     fc.finish(STEM)
     print("F3 NO DATA written")

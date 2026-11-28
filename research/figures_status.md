@@ -27,6 +27,13 @@ NO DATA = empty axes with "NO DATA YET". Data as of 2026-11-27.
 | F16_history_and_warm | no arm status (measurements) | (a) orin_rec_part2.jsonl, acc2_requests.jsonl, lh_req_definition.json (69 long-history questions); (b) study_rh5_results_h100nvl.json | (b) cold row from the GPU-only server (host-offload server has no cold rows); cost_matrix.csv not used | nothing |
 | F17_real_deployment | NO DATA | none | no real-deployment data | real-deployment data when it exists |
 
+D346 harness annotation (user ruling D349, 2026-11-28): every figure, table and caption that uses a cell listed in
+`reports/OLD_DATA_cells_D346.md` carries the tag "OLD DATA: harness unfixed (D346)" (annotate only, nothing deleted).
+Tagged figures: F01, F1, F2, F3 (its source table holds flagged cells; nothing is drawn), F4, F08, F09, F10, F13, F14.
+Not tagged (no flagged cell by name): F05, F06, F07, F11, F12, F15, F16, F17.
+Tables: reports/figures/table1.csv (new column d346_tag on 28 flagged rows), reports/figures/frontier_data_README.md and
+reports/baseline_matrix_table.md (banner plus per-line annotation). Each tagged rows.json lists its flagged cells in d346_flagged_cells.
+
 Notes:
 - Gallery figure numbers are assigned by LaTeX in file order (the caption prefixes read "Figure 1" to "Figure 18"), not by the paper's numbering.
 - The device-only purple #7A4E9C is a PLACEHOLDER until the user supplies the exact Figure 3 purple (TODO in paperstyle.py).
