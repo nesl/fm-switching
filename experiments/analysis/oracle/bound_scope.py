@@ -8,13 +8,19 @@ import json, sys, collections
 from pathlib import Path
 import numpy as np
 
-REPO = Path("/home/nesl/fm-switching")
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import seed_cfg as SC  # noqa: E402
+CFG = SC.get(SC.DEV)
+REPO = CFG.repo
 sys.path.insert(0, str(REPO / "experiments/analysis/oracle"))
 import oracle_bootstrap as OB  # noqa: E402
 import oracle_lp_run as R  # noqa: E402
 import dashcam_episodic as DC  # noqa: E402
+import episodic_lib as E  # noqa: E402
+import fair_guard as FG  # noqa: E402
+CFG.wire(E, DC)
 
-SEEDS = [4, 5, 6, 7]
+SEEDS = CFG.seeds
 SCOPE = ("Pooled share covers ROBOT (recall) and SINGLE-SHOT questions only. Dashcam is EXCLUDED from this "
          "block: the all-cloud ceiling is not a bound for challenge mAP (dashcam_share_headline.json) and "
          "the dashcam episode measure is under review (reports/study_dashcam_diagnosis.md). 1x seeds 4-7, "
@@ -22,6 +28,8 @@ SCOPE = ("Pooled share covers ROBOT (recall) and SINGLE-SHOT questions only. Das
 
 
 def main():
+    FG.guard(FG.seed_names(SEEDS))
+    CFG.count_cells(tags=[""], required_arms=("covex-v6-fair-final", "simplestream"))
     labels = DC.nexar_labels()
     dash_by_seed = {s: OB.dash_precompute(s, R.simplestream_cloud(s, ""), labels) for s in SEEDS}
     dta = OB.dash_tier_acc(dash_by_seed)
@@ -40,8 +48,8 @@ def main():
         rng = np.random.default_rng(OB.BSEED)
         ph, lh, hh = OB.share_ci(units, "H", rng)
         block[disp] = {"FAIR": {"share": pf, "ci95": [lf, hf]}, "HINDSIGHT": {"share": ph, "ci95": [lh, hh]}}
-    path = REPO / "results/orchestration/live2/oracle/oracle_results.json"
-    out = json.load(open(path))
+    path = CFG.out_path("oracle_results.json")
+    out = json.load(open(CFG.in_path("oracle_results.json")))
     out["scope"] = SCOPE
     out["pooled_over_seeds_robot_single_shot_1x"] = block
     path.write_text(json.dumps(out, indent=1, default=float))

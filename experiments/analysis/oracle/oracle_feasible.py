@@ -30,7 +30,10 @@ import json, math, sys, collections
 from pathlib import Path
 import numpy as np
 
-REPO = Path("/home/nesl/fm-switching")
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import seed_cfg as SC  # noqa: E402
+CFG = SC.get(SC.DEV)
+REPO = CFG.repo
 for p in ("experiments/analysis/oracle", "experiments/analysis/episodic", "experiments/analysis/canon",
           "experiments/lib", "experiments/orchestration/live2/fleet", "experiments/orchestration/baselines"):
     sys.path.insert(0, str(REPO / p))
@@ -44,8 +47,10 @@ import trace as TR  # noqa: E402
 import costs as CO  # noqa: E402
 from _provenance import stamp  # noqa: E402
 from oracle_lp import Unit  # noqa: E402
+CFG.wire(E, DC)
 
-SEEDS = [4, 5, 6, 7]
+SEEDS = CFG.seeds
+H05_SEEDS = CFG.seed_subset([4], "h0.5")
 NB, BSEED = 2000, 0
 L_ROB = 3.0            # recall deadline (fleet deadline, oracle_lp_run L["recall"])
 L_SS = 2.0             # single-shot deadline
@@ -151,7 +156,10 @@ def cap_alpha(cap):
 
 
 def main():
-    FG.guard(FG.seed_names([4, 5, 6, 7]))
+    FG.guard(FG.seed_names(SEEDS))
+    CFG.count_cells(tags=[""], required_arms=("covex-v6-fair-final", "simplestream"))
+    if H05_SEEDS:
+        CFG.count_cells(tags=["_kv0.5r_h0.5"], required_arms=("covex-v6-fair-final",))
     out = {"_what": "Feasibility-aware bound (B_feas), capacity-window bounds (B_cap), infeasibility counts. "
                     "Cells: n16 1x s4-s7 and s4 _kv0.5r_h0.5. NEW output file only.",
            "constants": {"L_rob_s": L_ROB, "L_ss_s": L_SS, "rtt_s": RTT_S, "upload_s": upload_s(),
@@ -179,7 +187,7 @@ def main():
         hist = {r["opportunity_id"]: int(r["history_tokens"]) for r in recs if r["kind"] == "recall_question"}
         cap[s] = {"units": units, "floor": floor, "hist": hist}
     # --- positive control and per-cell shares (ideal, B_feas), n16 1x and h0.5 s4
-    cells_cfg = [("", "1x", SEEDS), ("_kv0.5r_h0.5", "h0.5", [4])]
+    cells_cfg = [("", "1x", SEEDS), ("_kv0.5r_h0.5", "h0.5", H05_SEEDS)]
     pooled_units = {"1x": collections.defaultdict(list), "h0.5": collections.defaultdict(list)}
     for tag, mem, seeds in cells_cfg:
         for s in seeds:
@@ -266,15 +274,18 @@ def main():
         cap_shares[disp] = row
     out["capacity_bound_shares_1x"] = cap_shares
     # positive control: ideal pooled FAIR for rung 3 at 1x must equal the committed 0.9438
-    committed = json.load(open(REPO / "results/orchestration/live2/oracle/oracle_results.json"))
+    committed = json.load(open(CFG.oracle_dir / "oracle_results.json"))
     cval = committed["pooled_over_seeds_robot_single_shot_1x"]["fair-final-rung3"]["FAIR"]["share"]
     mine = shares["1x"]["fair-final-rung3"]["ideal"]["pooled"]["FAIR"][0]
     out["positive_control"] = {"committed_rung3_1x_FAIR_robot_ss": cval, "recomputed_ideal": mine,
                                "reproduces": bool(abs(cval - mine) < 5e-4)}
+    if not CFG.is_default_run:
+        out["positive_control"]["note"] = ("non-default seeds/conditions: the committed value is the dev s4-s7 1x "
+                                           "number; reproduces=False is expected, not a failure")
     if OB.FAIR_TABLE != "v1":
         out["positive_control"]["note"] = "v2 run: the committed value is a v1 number; reproduces=False is expected, not a failure"
     out["_provenance"] = stamp(script="oracle_feasible.py", model="none", device="jetson_orin")
-    (REPO / "results/orchestration/live2/oracle" / FG.out_name("oracle_feasible_bound.json", OB.FAIR_TABLE)).write_text(
+    CFG.out_path(FG.out_name("oracle_feasible_bound.json", OB.FAIR_TABLE)).write_text(
         json.dumps(out, indent=1, default=float))
     print("positive control:", out["positive_control"])
 

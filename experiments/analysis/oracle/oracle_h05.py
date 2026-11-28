@@ -15,19 +15,25 @@ import json, sys, collections
 from pathlib import Path
 import numpy as np
 
-REPO = Path("/home/nesl/fm-switching")
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import seed_cfg as SC  # noqa: E402
+CFG = SC.get([4])
+REPO = CFG.repo
 sys.path.insert(0, str(REPO / "experiments/analysis/oracle"))
 import oracle_bootstrap as OB  # noqa: E402
 import oracle_lp_run as R  # noqa: E402
 import dashcam_episodic as DC  # noqa: E402
 from _provenance import stamp  # noqa: E402
+import fair_guard as FG  # noqa: E402
 
 TAG, MEM = "_kv0.5r_h0.5", "h0.5"
-SEEDS = [4]                       # s4 now; add 5-7 as cells land
+SEEDS = CFG.seeds                 # default s4 (the only h0.5 cell); held-out seeds have none and are refused
 CAPACITY_T_H05 = 11619.8          # max valid h0.5 cell (covex-v6-fair-final s4 _preD249), 1 s window @ 924 s
 
 
 def main():
+    FG.guard(FG.seed_names(SEEDS))
+    CFG.count_cells(tags=[TAG], required_arms=("covex-v6-fair-final", "simplestream"))
     labels = DC.nexar_labels()
     dash_by_seed = {s: OB.dash_precompute(s, R.simplestream_cloud(s, TAG), labels) for s in SEEDS}
     dta = OB.dash_tier_acc(dash_by_seed)
@@ -81,7 +87,7 @@ def main():
     out["verdict"] = ("PASS: no share>1, no pooled oracle-control gap beyond CI (share<0 reported)"
                       if not blocking else f"STOP: {len(blocking)} blocking")
     out["_provenance"] = stamp(script="oracle_h05.py", model="qwen3vl32b", device="jetson_orin")
-    (REPO / "results/orchestration/live2/oracle/oracle_h05_shares.json").write_text(
+    CFG.out_path("oracle_h05_shares.json").write_text(
         json.dumps(out, indent=1, default=float))
     print("VERDICT:", out["verdict"], "| share<0 reported:", len(out["reported_share_lt_0"]))
     return out
