@@ -26,7 +26,7 @@ import sys
 from collections import defaultdict, deque
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Set, Tuple
 
 # The committed device-answer confidence table, loaded once per process. It is MODULE level and
 # not a CoordState attribute on purpose: CoordState is a dataclass, so an annotated class
@@ -254,6 +254,10 @@ class SessionRec:
         return {"gpu": "GPU-WARM", "host": "HOST-WARM", "cold": "COLD"}[self.believed_tier()]
 
 
+_INDEXED_FIELDS = frozenset(("state", "kind", "device_id"))
+_LIVE_STATES = ("arrived", "offered")
+
+
 @dataclass
 class Opportunity:
     # D96: `opp_id` IS the trace generator's opportunity_id, copied unchanged. The coordinator
@@ -301,6 +305,18 @@ class Opportunity:
     def deadline_abs(self) -> float:
         return self.t_event + self.deadline_s
 
+    def __setattr__(self, k: str, v: Any) -> None:
+        # D346: a write to a field the live index is keyed on re-files this opportunity, so the index
+        # is complete for every writer (coordinator, arms, tests), not only the ones audited.
+        if k in _INDEXED_FIELDS:
+            idx = self.__dict__.get("_idx")
+            if idx is not None:
+                idx._unfile(self)
+                object.__setattr__(self, k, v)
+                idx._file(self)
+                return
+        object.__setattr__(self, k, v)
+
     def slack_s(self, now: float) -> float:
         return self.deadline_abs() - now
 
@@ -316,6 +332,15 @@ class CoordState:
     sessions: Dict[str, SessionRec] = field(default_factory=dict)
     opps: Dict[str, Opportunity] = field(default_factory=dict)
     order: List[str] = field(default_factory=list)          # arrival order of opportunities
+    # D346: the live index. `_live` holds the ids of the opportunities whose state is "arrived" or
+    # "offered" (the only ones `_expire`, `_serve_monitor` and the offer views can act on), `_mon`
+    # the monitor subset per device, `_pos` each id's index in `order`. They are kept by
+    # `Opportunity.__setattr__` and `_add`, and read through `live_ids` / `live_monitor_ids`, which
+    # return ids in `order` sequence, so a scan over them visits items in the same order as a scan
+    # over `order`, restricted to the items that can pass the state test.
+    _live: Set[str] = field(default_factory=set, init=False, repr=False, compare=False)
+    _mon: Dict[str, Set[str]] = field(default_factory=dict, init=False, repr=False, compare=False)
+    _pos: Dict[str, int] = field(default_factory=dict, init=False, repr=False, compare=False)
     in_flight: Dict[str, int] = field(default_factory=lambda: defaultdict(int))
     lat: Dict[str, float] = field(default_factory=lambda: {"episodic": 0.0, "recall": 0.0})
     metrics: Dict[str, float] = field(default_factory=dict)
@@ -481,7 +506,33 @@ class CoordState:
         if o.opp_id in self.opps:
             raise ValueError(f"duplicate opportunity id {o.opp_id!r}")
         self.opps[o.opp_id] = o
+        self._pos[o.opp_id] = len(self.order)
         self.order.append(o.opp_id)
+        object.__setattr__(o, "_idx", self)
+        self._file(o)
+
+    def _file(self, o: "Opportunity") -> None:
+        if self.opps.get(o.opp_id) is not o or o.state not in _LIVE_STATES:
+            return
+        self._live.add(o.opp_id)
+        if o.kind == "monitor":
+            self._mon.setdefault(o.device_id, set()).add(o.opp_id)
+
+    def _unfile(self, o: "Opportunity") -> None:
+        if self.opps.get(o.opp_id) is not o:
+            return
+        self._live.discard(o.opp_id)
+        m = self._mon.get(o.device_id)
+        if m is not None:
+            m.discard(o.opp_id)
+
+    def live_ids(self) -> List[str]:
+        """ids of the opportunities in a live state, in `order` sequence (a snapshot list)."""
+        return sorted(self._live, key=self._pos.__getitem__)
+
+    def live_monitor_ids(self, device_id: str) -> List[str]:
+        m = self._mon.get(device_id)
+        return sorted(m, key=self._pos.__getitem__) if m else []
 
     # ---- views
     def visible(self, now: float) -> Tuple[List[Opportunity], List[Opportunity]]:

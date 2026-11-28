@@ -573,6 +573,11 @@ def run(a) -> Dict[str, Any]:
                              "context_limit_tokens: STOP (D223 (2), torn-tree guard)")
         import source_agreement as SA
         cfg["source_runner"] = SA.loaded_repo_files()   # hashed immediately before the launch
+        # D346: a coordinator_result.json left by an EARLIER attempt in a reused run dir was read
+        # below as this run's result (simplestream n20 s4: pid 2571456, wall 386 s, n_requests 5017).
+        _stale = rdir / "coordinator_result.json"
+        if _stale.exists():
+            _stale.rename(rdir / f"coordinator_result.stale_{int(_stale.stat().st_mtime)}.json")
         sr = PS.SplitRun(cfg, kind=a.server_kind)
         br = sr.__enter__()
         try:
