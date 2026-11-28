@@ -39,3 +39,12 @@ Notes:
 - The device-only purple #7A4E9C is a PLACEHOLDER until the user supplies the exact Figure 3 purple (TODO in paperstyle.py).
 - Gallery: each figure is on its own page (clearpage), because lost floats left blank pages and missing captions in the first build. 18 of 18 captions verified with pdftotext.
 - Build logs (`figures/paper/preview/*.aux|log|blg|bbl|out`) are not committed.
+
+## Selected-figure data layer (2026-11-28)
+
+`experiments/analysis/figdata/figdata_selected.py` scores every committed cell for the selected figures with the committed
+per-cell scorer (`figdata.cell_core`, pipeline 298d8315) and writes `reports/figdata/selected/cells.csv` (648 rows: 325 cells
+at seeds 4 to 7, with device-only rows from each cell's device block). The committed `reports/figdata/F*.csv` tables are
+not rewritten. Positive control: the rung 3 stand-in and hybrid-F-lhreq at n16 seed 4 reproduce their committed F1 rows
+exactly (robot, single-shot, pooled and dashcam attainment). No row is unscorable.
+Figure rebuilds from this table (teaser, F1, F8, F9, F10, F11, F12, F5, F17, combined SELECTED.pdf) are not done yet.
