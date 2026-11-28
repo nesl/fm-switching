@@ -48,3 +48,23 @@ at seeds 4 to 7, with device-only rows from each cell's device block). The commi
 not rewritten. Positive control: the rung 3 stand-in and hybrid-F-lhreq at n16 seed 4 reproduce their committed F1 rows
 exactly (robot, single-shot, pooled and dashcam attainment). No row is unscorable.
 Figure rebuilds from this table (teaser, F1, F8, F9, F10, F11, F12, F5, F17, combined SELECTED.pdf) are not done yet.
+
+## Selected figures (2026-11-28): figures/paper/selected/, combined SELECTED.pdf (teaser first)
+
+COVEX in every selected figure is covex-v6-fair-final-cand-tl, labelled "COVEX (candidate, pre-freeze)", DEV on seeds 4-7.
+The old rung 3 stand-in appears only where a figure is about rungs (F05, and F10 at deadlines with no candidate cell).
+Every figure carries the D346 tag where it uses a flagged cell.
+
+| figure | status | what is plotted | left out / caveats | held-out cells still needed (seeds 1-3) |
+|---|---|---|---|---|
+| F01 teaser | DEV + D346 | additional correct answers over on-device, pooled seeds 4-7, n16 1x 3.0 s rq30; paired question-clustered CI | ECO-LLM has 3 seeds (seed 5 standard cell has no scorable row); COVEX +215, best baseline +71 (tie), ratio 3.0x | COVEX cand-tl and 14 baselines plus device-only, standard grid, seeds 1, 2, 3 |
+| F1 headline | DEV + D346 | robot, single-shot, dashcam attainment (mean), pooled; COVEX, 14 baselines, device-only | hybrid-F-lhreq, v5-rules, rungs not plotted; device-only dashcam 0.00 in the scorer (definition) | same arms, standard grid, seeds 1-3 |
+| F8 memory | DEV + D346 | pooled fraction 1x vs kv0.5r_h0.5, COVEX, confidence-cascade, ECO-LLM, LLF, Mooncake, SimpleStream, with device-only line | always-cloud, attentionstore, b7-edf, edf, querystream left out (GPU-only kv0.5 cells, older condition); ECO-LLM 3 seeds | kv0.5r_h0.5 and 1x for COVEX and the five GPU-only-condition arms, seeds 1-3 |
+| F9 fleet load | DEV + D346 | pooled fraction vs devices, seed 4 only; 40:40:20 solid, 3:11:2 dashed separate series | isolated points; outage cells and rep2 duplicates excluded; near-identical values at n20 and n24 for ECO-LLM, LLF, Mooncake, SimpleStream (about 0.426 and 0.478) look like D346 saturation, not investigated | COVEX at 40:40:20 n8, n12, n20, n24 and 3:11:2 n32; StreamScout at 40:40:20 n8, n12, n20, n24; baselines at all sizes |
+| F10 deadline | OLD + DEV + D346 | robot correct-by-deadline 1.5 to 5 s, seed 4 only; COVEX cand-tl at 3 s, rung 3 (OLD, open markers) at 1.5 and 5 s | one seed per point; grid shows missing slots | cand-tl at 1.5, 2.5, 4, 5 s; every plotted arm at 1.5, 2.5, 4, 5 s; all arms at 3 s; Mooncake at 4 s; ECO-LLM at 1.5, 4, 5 s |
+| F12 network | OLD + D346 + "outage scenario being redesigned (d300, D347)" | d188 outage block, n20, 3:11:2, k14; cand-tl, sync, sync-eager; whole-run on-time rate per run (per-request outcomes not read) | sync-cf (seed 4 only) and device-only left out; sync-eager is an OLD arm | redesigned d300 block: cand-tl, sync, eager, seeds 1-3 |
+| F05 ablation | OLD + D346 | robot, single-shot, dashcam attainment, seed 4 only; rung 2, rung 3 (OLD), +la, +B, +P, +qp, +tl; counterfactual admission (sync-cf, sync-cf-a) | +0b missing (0b-er not in cells.csv); rungs 0 and 1 drawn from n20 cells with open markers; sync at n16 absent | whole ladder at n16 (rungs 0-3, la, la-er, la-er-pwire, cand, cand-tl); 0b-er at n16; sync-cf at n16; cand-tl, sync-cf, sync-cf-a and rung 3 at n20 3:11:2; rung 3, cand-tl, sync, sync-cf in the outage block |
+| F17 live deployment | planned (no data; no tag) | empty axes, "planned: live deployment" | none | none |
+
+Not built here: F11 workload composition (not in this round).
+Gallery of this set: figures/paper/selected/SELECTED.pdf (teaser first, one figure per page; built by experiments/analysis/figures/selected_pdf.py).

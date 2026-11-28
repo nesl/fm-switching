@@ -1,0 +1,79 @@
+\documentclass[sigconf]{acmart}
+\usepackage{pgf}
+\usepackage[T1]{fontenc}
+\usepackage{libertine}
+\settopmatter{printacmref=false}
+\pagestyle{plain}
+\begin{document}
+\title{Selected paper figures (placeholder data)}
+\author{fm-switching}
+\maketitle
+\noindent One figure per page, true size. Each caption starts with its status tag (DEV, OLD, or none for planned).
+\clearpage
+\begin{figure}[t]
+\centering
+{\fontfamily{LinuxBiolinumT}\selectfont
+\input{../F01_intro_teaser.pgf}}
+\caption{[OLD DATA: harness unfixed (D346)] [PLACEHOLDER: DEV DATA, COVEX candidate (pre-freeze), seeds 4-7] Correct, on-time answers gained over the on-device model, summed over the evaluated seeds (robot and single-shot questions; dashcam is not counted). COVEX extracts 3.0$\times$ the gain of the best baseline (StreamScout, Confidence cascade); every paired question-clustered 95\% interval of COVEX minus a baseline excludes zero.}
+\label{fig:F01_intro_teaser}
+\end{figure}
+\clearpage
+\begin{figure*}[t]
+\centering
+{\fontfamily{LinuxBiolinumT}\selectfont
+\input{../F1_headline.pgf}}
+\caption{[OLD DATA: harness unfixed (D346)] [PLACEHOLDER: DEV DATA, COVEX candidate (pre-freeze), seeds 4-7] Normal operation, 16 devices, 1$\times$ memory, 3.0 s deadline, 30 s re-ask. Fraction of questions answered correctly by the deadline for robot and single-shot questions, per-episode dashcam alert attainment, and the pooled robot plus single-shot fraction, summed over seeds 4 to 7 (dashcam: mean over seeds). COVEX pools 0.58; the on-device model alone has no dashcam delivery path and scores 0 there.}
+\label{fig:F1_headline}
+\end{figure*}
+\clearpage
+\begin{figure}[t]
+\centering
+{\fontfamily{LinuxBiolinumT}\selectfont
+\input{../F8_memory.pgf}}
+\caption{[OLD DATA: harness unfixed (D346)] [PLACEHOLDER: DEV DATA, COVEX candidate (pre-freeze), seeds 4-7. Left out: Always-cloud FCFS, AttentionStore, EDF + feasibility, EDF, QueryStream, because their memory cells are the GPU-only kv0.5 condition (host not halved), an older and different condition] Halving GPU and host memory (kv0.5r\_h0.5) against the standard 1$\times$ condition, 16 devices, 3.0 s deadline. Bars: pooled robot plus single-shot correct-by-deadline fraction over seeds 4 to 7; ticks mark the four per-seed values; the dashed line is the on-device model. Bar fill shows class (blue COVEX candidate, dark grey stateful, light grey stateless).}
+\label{fig:F8_memory}
+\end{figure}
+\clearpage
+\begin{figure}[t]
+\centering
+{\fontfamily{LinuxBiolinumT}\selectfont
+\input{../F9_fleet_load.pgf}}
+\caption{[OLD DATA: harness unfixed (D346)] [PLACEHOLDER: DEV DATA, COVEX candidate (pre-freeze), seed 4 only (single seed)] Pooled robot plus single-shot correct-by-deadline fraction against fleet size, seed 4 only (the only seed run at every size), 1$\times$ memory, 3.0 s deadline. Solid lines: the 40:40:20 device mix. Dashed lines: the 3:11:2 mix, a different workload, plotted as its own series and never joined to the 40:40:20 series. COVEX has a 40:40:20 cell at 16 devices only and a 3:11:2 cell at 20 devices only, so it appears as isolated points. Marker shape identifies the arm; open markers mark the 3:11:2 series.}
+\label{fig:F9_fleet_load}
+\end{figure}
+\clearpage
+\begin{figure}[t]
+\centering
+{\fontfamily{LinuxBiolinumT}\selectfont
+\input{../F10_robot_deadline.pgf}}
+\caption{[OLD DATA: harness unfixed (D346)] [PLACEHOLDER: OLD DATA, DEV candidate at 3 s; OLD rung 3 at 1.5 and 5 s; seed 4 only; no cells for slots shaded] Robot correct-by-deadline fraction against the robot deadline on the standard grid (16 devices, 1x memory, re-ask 30 s), seed 4 only (the only seed with cells at every deadline). COVEX is the candidate arm (filled marker, 3 s); open markers at 1.5 s and 5 s are the old rung 3 arm (pre-D249 cells), used because no candidate cell exists there. The grey cells below the plot mark arm and deadline slots with no cells (no COVEX cell at 2.5 s and 4 s; Mooncake at 4 s; ECO-LLM at 1.5, 4 and 5 s). One seed per point, no error bars; the on-device point is flat because device-only does not depend on the deadline in these cells.}
+\label{fig:F10_robot_deadline}
+\end{figure}
+\clearpage
+\begin{figure*}[t]
+\centering
+{\fontfamily{LinuxBiolinumT}\selectfont
+\input{../F12_network.pgf}}
+\caption{[PLACEHOLDER: OLD DATA, outage scenario being redesigned (d300, D347)] Placeholder for the d188 outage block (20 devices, 3:11:2 mix, 14 robots in a 188 s outage, 1200 s runs). Whole-run on-time rate per type for the candidate arm and its sync and eager-sync variants, one marker per seed (seeds 4, 5, 6; each seed carries a different evidence placement, so seeds differ in scenario as well as in noise). Per-request time series were not used; this plots the per-run on-time rate from the figure-data table (on-time = delivered within the deadline, not correctness). outage scenario being redesigned (d300, D347). Single-shot, robot and dashcam on-time rates are not comparable in level across types.}
+\label{fig:F12_network}
+\end{figure*}
+\clearpage
+\begin{figure*}[t]
+\centering
+{\fontfamily{LinuxBiolinumT}\selectfont
+\input{../F05_ablation_ladder.pgf}}
+\caption{[PLACEHOLDER: OLD DATA, OLD rungs plus DEV candidate; seed 4 only; +0b missing] Ablation ladder per request type, seed 4 only (one seed per marker, no error bars; seed 4 is the only seed with cells for every rung). Rungs 0 and 1 have no n16 cell and are drawn from n20 cells of the standard-mix tag (open markers); rung 3 is the old covex-v6-fair-final stand-in. Block A is the n16 standard grid; block B the n20 3:11:2 mix without outage; block C the n20 14-robot outage (d188, evidence t4075). The two tested alternatives are marked X: counterfactual admission (sync-cf, and in block B also its admission-only variant sync-cf-a) and sync (cand-tl-sync, exists only in the outage block). The +0b rung has no cell in the figure-data table (its arm, 0b-er, is absent) and is shown as an empty row; +la is the committed arm covex-v6-fair-final-la, whose rung name is not in the committed ladder. Counterfactual admission is stacked on sync. Levels differ across blocks (different mixes), so compare within a block.}
+\label{fig:F05_ablation_ladder}
+\end{figure*}
+\clearpage
+\begin{figure}[t]
+\centering
+{\fontfamily{LinuxBiolinumT}\selectfont
+\input{../F17_real_deployment.pgf}}
+\caption{[PLACEHOLDER: planned, no data] Live deployment (planned). No data: empty axes and legend only; the axis meaning is provisional until the deployment protocol is fixed.}
+\label{fig:F17_real_deployment}
+\end{figure}
+\clearpage
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{refs_stub}
+\end{document}
