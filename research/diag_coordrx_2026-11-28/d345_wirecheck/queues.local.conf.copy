@@ -1,0 +1,7 @@
+# host-local, NOT in git (D351). Written 2026-11-28 by the H100 session per flash. Both sets on NUMA node 0 (the GPUs' node); cores 8 and 28 and their SMT siblings (72, 92) avoided (other users' jobs).
+A_CPUS=0-7,9-15,64-71,73-79
+B_CPUS=16-27,29-31,80-91,93-95
+# D345 SS format B (flash 2026-11-28): exported by run_queue.sh to the driver and the harness. FM_SS_CONF_B_PATH is NOT set (confidence arms stay held).
+FM_SS_FORMAT=B
+LIVE2_SS_TEXT_LOG=1
+FAIR_TABLE=v2
