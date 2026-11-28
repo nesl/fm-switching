@@ -29,6 +29,8 @@ toward delivered delay. Robot history batches are pushed in both modes.
 
 NOTHING A RUN AGAINST THE CPU STUB PRODUCES IS A MEASUREMENT.
 """
+import heapq
+import queue
 import resource
 import sys
 import time
@@ -493,7 +495,7 @@ class Live2Coordinator:
         self.st.budget = Budget(gpu_seconds=self.gpu_budget_s)
         self.n_dec = 0
         self.n_req = 0
-        self.futures: List[Tuple[Any, Live2Submission]] = []
+        self.futures = _InFlight()
         self.answers: List[Dict[str, Any]] = []
         self.pulls: List[Dict[str, Any]] = []
         self.cloud_answers: List[Dict[str, Any]] = []
@@ -648,7 +650,7 @@ class Live2Coordinator:
             if self.logs is not None:
                 self.logs.request.write(rec)
                 self.counts["request_rows_written"] += 1
-        self.futures = []
+        self.futures.clear()
         return n
 
     def _epoch(self, t: float, epoch: str) -> None:
@@ -1292,7 +1294,9 @@ class Live2Coordinator:
                 self._submit_recall(o, s, t, dt_ms, preds, mix, whole=False)
 
     def _serve_monitor(self, device_id: str, t: float, dt_ms: float, preds, mix) -> None:
-        cands = [self.st.opps[i] for i in self.st.order
+        # D346: the live index yields this device's monitors in a live state in `order` sequence,
+        # so the filter below sees the same candidates in the same order as the full scan did.
+        cands = [self.st.opps[i] for i in self.st.live_monitor_ids(device_id)
                  if self.st.opps[i].kind == "monitor"
                  and self.st.opps[i].device_id == device_id
                  and self.st.opps[i].state in ("arrived", "offered")
@@ -2259,11 +2263,8 @@ class Live2Coordinator:
         return bool(worst > 0), worst
 
     def _collect(self, t: float) -> None:
-        still = []
-        for fut, sub in self.futures:
-            if not fut.done():
-                still.append((fut, sub))
-                continue
+        done = self.futures.collect_done()
+        for _sid, fut, sub in done:
             r = fut.result()
             self.st.in_flight[sub.kind] = max(self.st.in_flight[sub.kind] - 1, 0)
             if r.get("error"):
@@ -2410,7 +2411,7 @@ class Live2Coordinator:
         for _rid in [k for k, v in self._released_prefills.items()
                      if v["t1"] is not None and float(v["t1"]) < t - C5ATTR_SPAN_KEEP_S]:
             del self._released_prefills[_rid]
-        self.futures[:] = still
+        self.futures.discard(done)
 
     def _score_of(self, sub: Live2Submission, r: Dict[str, Any]) -> Dict[str, Any]:
         """The committed extraction on this answer (live2/scores.py), or {} for a build piece.
@@ -2625,7 +2626,7 @@ class Live2Coordinator:
         self._mirror_d179_stats()
         # ---- END D179 block ------------------------------------------------------------------
 
-        for oid in self.st.order:
+        for oid in self.st.live_ids():
             o = self.st.opps[oid]
             if o.state in ("arrived", "offered") and o.deadline_abs() < t - 1e-9:
                 o.state = "late"
@@ -2863,6 +2864,83 @@ def _n_resent(frames: List[Dict[str, Any]], s) -> int:
                if f.get("path") is not None
                and f["frame_ref"] in s.sent_bytes_for
                and f["frame_ref"] not in s.confirmed_bytes_for)
+
+
+class _InFlight:
+    """D346: the in-flight request set, completion-driven. `_collect` used to walk every in-flight
+    future on every call (about 200 calls a second at 2,000 to 7,000 in flight). Now a real future
+    pushes its sequence number onto a completion queue from its done-callback (I/O thread), a dry
+    future sits in a heap keyed by the instant `_DryFuture.done()` turns true, and `collect_done`
+    returns only the completed entries, sorted by submission sequence: exactly the order the old
+    walk visited them (list order = submission order). Removal is deferred to `discard`, after the
+    caller's loop, as the old `futures[:] = still` was. Iteration, len, truthiness, `[-1]` and
+    `clear` keep the list-of-(future, submission) contract the other readers use. A future with no
+    `add_done_callback` and no `_DryFuture` type is polled each call, as before."""
+
+    def __init__(self) -> None:
+        self._d: Dict[int, Tuple[Any, Live2Submission]] = {}
+        self._seq = 0
+        self._q: "queue.SimpleQueue[int]" = queue.SimpleQueue()
+        self._heap: List[Tuple[float, int]] = []
+        self._polled: Dict[int, Tuple[Any, Live2Submission]] = {}
+
+    def append(self, item: Tuple[Any, Live2Submission]) -> None:
+        self._seq += 1
+        s = self._seq
+        self._d[s] = item
+        fut = item[0]
+        if isinstance(fut, _DryFuture):
+            heapq.heappush(self._heap, (fut.t + fut.service_s - 1e-9, s))
+        elif hasattr(fut, "add_done_callback"):
+            fut.add_done_callback(lambda _f, _s=s, _q=self._q: _q.put(_s))
+        else:
+            self._polled[s] = item
+
+    def collect_done(self) -> List[Tuple[int, Any, Live2Submission]]:
+        ids: List[int] = []
+        q = self._q
+        while not q.empty():
+            ids.append(q.get_nowait())
+        h, d = self._heap, self._d
+        while h:
+            ent = d.get(h[0][1])
+            if ent is None:
+                heapq.heappop(h)
+            elif ent[0].done():
+                ids.append(heapq.heappop(h)[1])
+            else:
+                break
+        for s, (f, _sub) in self._polled.items():
+            if f.done():
+                ids.append(s)
+        if not ids:
+            return []
+        ids.sort()
+        return [(s, d[s][0], d[s][1]) for s in ids if s in d]
+
+    def discard(self, done: List[Tuple[int, Any, Live2Submission]]) -> None:
+        for s, _f, _sub in done:
+            self._d.pop(s, None)
+            self._polled.pop(s, None)
+
+    def clear(self) -> None:
+        self._d.clear()
+        self._polled.clear()
+        self._heap.clear()
+
+    def __iter__(self):
+        return iter(tuple(self._d.values()))
+
+    def __len__(self) -> int:
+        return len(self._d)
+
+    def __bool__(self) -> bool:
+        return bool(self._d)
+
+    def __getitem__(self, i):
+        if i == -1 and self._d:
+            return next(reversed(self._d.values()))
+        return list(self._d.values())[i]
 
 
 class _DryFuture:
