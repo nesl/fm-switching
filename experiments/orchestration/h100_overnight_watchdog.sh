@@ -21,19 +21,21 @@ exec 9>$ST/lock; flock -n 9 || exit 0
 OUT=results/orchestration/live2/frozen_test/runs
 LOG=results/orchestration/live2/frozen_test/frozen_grid.log
 WL=$ST/watchdog.log
-DRIVER=experiments/orchestration/study_frozen_grid_driver_v49.sh
+DRIVER=experiments/orchestration/study_frozen_grid_driver_v50q.sh   # D351: A runs as queue A (FM_QUEUE=A, pinned) through run_queue.sh; restarts go through the launcher with this driver
 GPU=4f1d7e47
-HP='^/home/pragya/.venvs/fm-switching-vllm/bin/python[0-9.]* experiments/orchestration/live2/(run_live2_real|offload_verify)\.py'
+HP='^/home/pragya/.venvs/fm-switching-vllm/bin/python[0-9.]* experiments/orchestration/live2/(run_live2_real|offload_verify)\.py .*--server http://127.0.0.1:8031( |$)'
 DRY=${DRY:-0}
 # test overrides (DRY tests only): names the checks look for
-SESS=${SESS:-frozengrid}; DPAT=${DPAT:-study_frozen_grid_driver_v[0-9]+\.sh}; CPAT=${CPAT:-frozen_v[0-9]+_to_v[0-9]+_chain\.sh}; CPROC=${CPROC:-claude}; CSESS=${CSESS:-claudeh100}
+SESS=${SESS:-frozengrid}; DPAT=${DPAT:-study_frozen_grid_driver_v[0-9]+q?\.sh}; CPAT=${CPAT:-frozen_v[0-9]+_to_v[0-9]+_chain\.sh}; CPROC=${CPROC:-claude}; CSESS=${CSESS:-claudeh100}
+QPIDS=${FM_QUEUES_DIR:-$HOME/data/live2/queues}/A.pids   # written by queue A's driver ($$ = the run_queue.sh pid after exec); queue B's driver never writes it
+aq_alive() { local p; for p in $(grep -oE '^[0-9]+' $QPIDS 2>/dev/null); do [ -d /proc/$p ] && return 0; done; return 1; }
 w() { echo "[$(date '+%F %T')] $*" >> $WL; }
 act() { if [ "$DRY" = 1 ]; then w "DRY, would: $*"; else w "DO: $*"; eval "$*"; fi; }
 
 # 1. driver
 if pgrep -u pragya -f "$CPAT" >/dev/null; then
   w "driver: handover chain running, no action"
-elif tmux has-session -t $SESS 2>/dev/null || pgrep -u pragya -f "$DPAT" >/dev/null; then
+elif tmux has-session -t $SESS 2>/dev/null || aq_alive; then   # not a process-name match: queue B's study_frozen_grid_driver_v<N>q.sh would satisfy DPAT while A is dead
   w "driver: running"
 else
   restart=1
@@ -44,7 +46,7 @@ else
     else act "rm -f $OUT/STOP"; [ "$DRY" = 1 ] || echo "[$(date '+%F %T')] WATCHDOG (D187): stale STOP (${age}s, no driver) removed" >> $LOG; fi
   fi
   if [ $restart = 1 ]; then
-    act "tmux new-session -d -s frozengrid 'bash $DRIVER'"
+    act "tmux new-session -d -s frozengrid 'bash experiments/orchestration/run_queue.sh A $DRIVER'"
     [ "$DRY" = 1 ] || echo "[$(date '+%F %T')] WATCHDOG (D187): driver was not running; restarted $(basename $DRIVER) in tmux (finished cells are skipped; each cell starts its own server and preflight)" >> $LOG
   fi
 fi

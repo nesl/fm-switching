@@ -56,6 +56,7 @@ R1_BODY = R.body            # R1's own body; study_rh3_warmable (imported by the
 import study_rh7_eager_lazy as R7  # noqa: E402  (-> RH6, RH5, RH2, R5 fleet)
 import d3_infer_vllm as D3  # noqa: E402
 import study_f_common as F  # noqa: E402  (last: port 8031, GPU from F_GPU_UUID)
+import queue_scope as QS  # noqa: E402  (experiments/lib, on sys.path via study_f_common)
 
 X, R6, H, R5, FL = F.X, R7.R6, R7.H, R7.R5, R7.F
 GPU_SHORT = F.GPU_UUID[:12]
@@ -120,6 +121,16 @@ def tree(root):
     return seen
 
 
+def kids_map():
+    out = subprocess.run(["ps", "-eo", "pid=,ppid="], capture_output=True, text=True).stdout.split("\n")
+    kids = {}
+    for l in out:
+        if l.strip():
+            p, pp = map(int, l.split())
+            kids.setdefault(pp, []).append(p)
+    return kids
+
+
 def snapshot(tg):
     procs = subprocess.run(["nvidia-smi", "--query-compute-apps=gpu_uuid,pid,used_memory", "--format=csv,noheader"],
                            capture_output=True, text=True).stdout.strip().splitlines()
@@ -131,13 +142,14 @@ def snapshot(tg):
     ps = subprocess.run(["ps", "-eo", "user=,pid=,pcpu=,args="], capture_output=True, text=True).stdout.splitlines()
     cpu_by_user, ours = {}, []
     mine = tree(os.getpid())
+    other = QS.other_queue_pids(kids_map()) if QS.own_queue() else set()   # FM_QUEUE unset: empty, check unchanged
     for l in ps:
         parts = l.split(None, 3)
         if len(parts) < 4:
             continue
         user, pid, pcpu, args = parts[0], int(parts[1]), float(parts[2]), parts[3]
         cpu_by_user[user] = round(cpu_by_user.get(user, 0.0) + pcpu, 1)
-        if user == F.ME and pid not in mine and "<defunct>" not in args:   # zombies use no CPU (pcpu = lifetime avg)
+        if user == F.ME and pid not in mine and pid not in other and "<defunct>" not in args:   # zombies use no CPU (pcpu = lifetime avg)
             low = args.lower()
             if (any(k in low for k in OURS_PAT) or pcpu > 20) and not any(low.startswith(s) or f"/{s}" in low.split()[0]
                                                                           for s in SAFE_CMDS):
@@ -145,6 +157,8 @@ def snapshot(tg):
     rec = dict(tag=tg, at=F.now(), gpu_uuid=F.GPU_UUID, gpu_sm_util_mem=F.sm_clock(), gpu_procs=gpu,
                cpu_pct_by_user=dict(sorted(cpu_by_user.items(), key=lambda kv: -kv[1])[:8]),
                ours_outside_job=ours, foreign_on_gpu=F.foreign())
+    if QS.own_queue():
+        rec["exempt_other_queue"] = sorted(other)
     with open(MON, "a") as f:
         f.write(json.dumps(rec) + "\n")
     return rec
