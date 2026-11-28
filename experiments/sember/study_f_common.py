@@ -26,9 +26,15 @@ sys.path.insert(0, str(HERE.parent / "lib"))
 import study_x_vllm as X  # noqa: E402
 
 X.REPO["4BI"] = ("Qwen/Qwen3-VL-4B-Instruct", "ebb281ec70b05090aa6165b016eac8ec08e71b17")
-X.PORT = 8031
+X.PORT = int(os.environ.get("F_PORT", 8031))     # D351: the second queue exports F_PORT; unset keeps 8031
+if os.environ.get("FM_QUEUE") and "F_PORT" not in os.environ:
+    raise SystemExit("FM_QUEUE is set but F_PORT is not: refusing to default to 8031 (the other queue's port)")
 X.BASE = f"http://127.0.0.1:{X.PORT}"
-GPU_UUID = os.environ.get("F_GPU_UUID", "GPU-235c6d2d-40df-9060-e2f8-6524c4928d2d")
+GPU_UUID = os.environ.get("F_GPU_UUID")
+if not GPU_UUID:
+    if os.environ.get("FM_QUEUE"):   # D351: a queue never guards the old GPU 1 by default; its driver must export F_GPU_UUID
+        raise SystemExit("FM_QUEUE is set but F_GPU_UUID is not: refusing to default to the old GPU 1 UUID")
+    GPU_UUID = "GPU-235c6d2d-40df-9060-e2f8-6524c4928d2d"
 GPU_LABEL = "h100nvl GPU 1"
 ME = pwd.getpwuid(os.getuid()).pw_name
 TRANSPORT = ("ReadError", "RemoteProtocolError", "ConnectError", "WriteError", "ReadTimeout", "ConnectTimeout",

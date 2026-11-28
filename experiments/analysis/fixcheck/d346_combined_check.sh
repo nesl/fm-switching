@@ -1,4 +1,5 @@
 #!/bin/bash
+# SUPERSEDED (D351, 2026-11-28): historical record of the bundle-only check (it already ran). Its EXP_ORCH is the bundle tree f4ddef15; on the final configuration step 0 refuses by design. Use d346_perdevice_check.sh. Not edited otherwise.
 # D346 COMBINED H100 CHECK of the bundle (structural `_collect` fix + live index for `_expire` / `_serve_monitor`), two cells
 # back to back on GPU 2, then the comparison. NOT part of any grid; never scored; every run dir is NEW (the harness does not clear one).
 # Place: experiments/analysis/fixcheck/ (OUTSIDE experiments/orchestration, so pushing this file does not move the orchestration tree

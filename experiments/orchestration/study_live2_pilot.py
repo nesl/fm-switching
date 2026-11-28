@@ -28,8 +28,8 @@ for p in (L2, L2 / "fleet", L2 / "scorer", HERE / "live", HERE / "baselines", RE
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
 
-OUT = REPO / "results/orchestration/live2/pilot"
-WORK = Path.home() / "data/live2/pilot"
+OUT = REPO / os.environ.get("FM_PILOT_OUT", "results/orchestration/live2/pilot")     # D351: per-queue (queue B: pilot_b)
+WORK = Path(os.environ["FM_PILOT_WORK"]) if os.environ.get("FM_PILOT_WORK") else Path.home() / "data/live2/pilot"
 STORE = Path.home() / "data/live2/jpeg"
 FRAMES = Path.home() / "data/live2/frames_by_ref"
 MANIFEST = STORE / "combined_manifest.jsonl"
@@ -269,7 +269,7 @@ def run_cell(arm_name, n_dev, run_s, host_gib=HOST_TIGHT, tag="", drain_s=20.0):
         cfg["calibration_knots_path"] = knots
     arm.live2_configure(**cfg)
     logs = Logs(rdir).open()
-    be = Live2Backend("http://127.0.0.1:8031", workers=64, model="32BI", strip_hints=True) if sends else None
+    be = Live2Backend(f"http://127.0.0.1:{os.environ.get('F_PORT', 8031)}", workers=64, model="32BI", strip_hints=True) if sends else None
     co = Live2Coordinator(arm, be, [], gpu_kv_tokens=GPU_KV, host_tier_gib=host_gib, host_tier_tokens=htok,
                           upload_mode=MODE, window_s=run_s, drain_s=drain_s, decision_period_s=0.1,
                           gpu_budget_s=None, seed=SEED, logs=logs, run_tag=CK.run_tag(SEED, arm_name),
