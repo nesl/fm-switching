@@ -1,0 +1,83 @@
+preflight OK 2026-11-28T10:42:08-08:00 HEAD 46efd1e orchestration 1ceffff1fe27aa0cd92cfbfbe2e66fab33201a5c
+A rc=0 2026-11-28T11:03:34-08:00
+=== 1. UNFIXED (_aacheck) vs the committed cell
+ref: results/orchestration/live2/frozen_test/runs/covex-v6-fair-final-cand-tl_n16_s4_1200s_h27_3t_L3_epg_rq30_qp
+new: /home/pragya/data/live2/d346_aacheck/runs/covex-v6-fair-final-cand-tl_n16_s4_1200s_h27_3t_L3_epg_rq30_qp_aacheck
+
+metric                              ref          new       delta  verdict
+robot_acc_on_served             0.66129        0.656    -0.00529  PASS
+robot_cbd                      0.636364     0.643939    +0.00757  PASS
+robot_cloud_ontime             0.939394      0.94697    +0.00758  PASS
+ap@0.0                         0.024413     0.027426    +0.00301  FAIL
+ap@0.5                         0.012852     0.014851    +0.00200  FAIL
+ap@1.0                         0.009659     0.010668    +0.00101  FAIL
+ap@1.5                         0.008644     0.008653    +0.00001  PASS
+assistive_ontime               0.988796     0.980392    -0.00840  PASS
+n_requests                        12415        12175  -240.00000  FAIL
+n_errors                              0            0    +0.00000  PASS
+dashcam_within_L           0.7328289697381843 0.7116626997619857    -0.02117  FAIL
+cnt.submitted_touch                2671         2634   -37.00000  PASS
+cnt.completed_touch                2671         2634   -37.00000  PASS
+cnt.touch_issued                   2671         2634   -37.00000  PASS
+cnt.touch_considered               2671         2634   -37.00000  PASS
+arm.state_chosen_TOUCH             2671         2634   -37.00000  PASS
+arm.state_touch_emitted            2671         2634   -37.00000  PASS
+arm.gain_TOUCH_over_margin         2675         2638   -37.00000  PASS
+
+decision counts by kind (cell.json score.diagnostics.decisions.by_kind):
+  decline                       5        6  FAIL (band 5% rel)
+  defer                         1        0  FAIL (band 5% rel)
+  release_infeasible         1778     1873  FAIL (band 5% rel)
+  release_monitor            9114     8914  PASS (band 5% rel)
+  release_piece               146      144  PASS (band 5% rel)
+  release_recall              484      483  PASS (band 5% rel)
+  state_action               2671     2634  PASS (band 5% rel)
+  touch                      2671     2634  PASS (band 5% rel)
+
+DECISION-LOG MATCH (live runs are not byte-reproducible: compared = per-kind counts and per-opportunity kind-multiset agreement; N opportunities = union)
+  new vs ref : agreement 0.7101 over 12066 opportunities
+  calibration pair (same code, two runs) A vs B: agreement 0.7472 over 11996 opportunities = expected band
+  decision-log agreement vs calibration floor: FAIL (new >= calibration - 0.01)
+
+OVERALL: FAIL (9 failing checks)
+=== 2. FIXED (_fixcheck) vs UNFIXED (_aacheck) (REF = unfixed)
+ref: /home/pragya/data/live2/d346_aacheck/runs/covex-v6-fair-final-cand-tl_n16_s4_1200s_h27_3t_L3_epg_rq30_qp_aacheck
+new: /home/pragya/data/live2/d346_combined/runs/covex-v6-fair-final-cand-tl_n16_s4_1200s_h27_3t_L3_epg_rq30_qp_fixcheck
+
+metric                              ref          new       delta  verdict
+robot_acc_on_served               0.656        0.648    -0.00800  PASS
+robot_cbd                      0.643939     0.636364    -0.00757  PASS
+robot_cloud_ontime              0.94697      0.94697    +0.00000  PASS
+ap@0.0                         0.027426     0.025183    -0.00224  PASS
+ap@0.5                         0.014851     0.013842    -0.00101  PASS
+ap@1.0                         0.010668     0.009819    -0.00085  FAIL
+ap@1.5                         0.008653     0.009295    +0.00064  PASS
+assistive_ontime               0.980392     0.983193    +0.00280  PASS
+n_requests                        12175        12293  +118.00000  FAIL
+n_errors                              0            0    +0.00000  PASS
+dashcam_within_L           0.7116626997619857 0.72245834750085    +0.01080  FAIL
+cnt.submitted_touch                2634         2667   +33.00000  PASS
+cnt.completed_touch                2634         2667   +33.00000  PASS
+cnt.touch_issued                   2634         2667   +33.00000  PASS
+cnt.touch_considered               2634         2667   +33.00000  PASS
+arm.state_chosen_TOUCH             2634         2667   +33.00000  PASS
+arm.state_touch_emitted            2634         2667   +33.00000  PASS
+arm.gain_TOUCH_over_margin         2638         2671   +33.00000  PASS
+
+decision counts by kind (cell.json score.diagnostics.decisions.by_kind):
+  decline                       6        6  PASS (band 5% rel)
+  defer                         0        1  FAIL (band 5% rel)
+  release_infeasible         1873     1952  PASS (band 5% rel)
+  release_monitor            8914     8998  PASS (band 5% rel)
+  release_piece               144      145  PASS (band 5% rel)
+  release_recall              483      483  PASS (band 5% rel)
+  state_action               2634     2667  PASS (band 5% rel)
+  touch                      2634     2667  PASS (band 5% rel)
+
+DECISION-LOG MATCH (live runs are not byte-reproducible: compared = per-kind counts and per-opportunity kind-multiset agreement; N opportunities = union)
+  new vs ref : agreement 0.7159 over 12072 opportunities
+  calibration pair (same code, two runs) A vs B: agreement 0.7472 over 11996 opportunities = expected band
+  decision-log agreement vs calibration floor: FAIL (new >= calibration - 0.01)
+
+OVERALL: FAIL (5 failing checks)
+RESULT unfixed-vs-committed=FAIL fixed-vs-unfixed=FAIL/NA
