@@ -1,0 +1,56 @@
+preflight OK 2026-11-28T09:49:17-08:00 HEAD a87ff67 orchestration f4ddef1595d5c71db4e2d0f95c98f638ef7bc50a
+A rc=0 2026-11-28T10:10:40-08:00
+B rc=0 2026-11-28T10:32:44-08:00
+  _collect                                 146   0.9%
+  _expire                                 1185   7.1%
+      578   3.4%  has_expired (httpcore/_async/http11.py:286)
+=== A: policy check vs committed cell (bands: acc 0.015, on-time 0.008, AP@0 0.0027, AP@1 0.0007, n_requests 0.13 pct, +10 pct slack; decision-log agreement >= calibration floor - 0.01)
+ref: results/orchestration/live2/frozen_test/runs/covex-v6-fair-final-cand-tl_n16_s4_1200s_h27_3t_L3_epg_rq30_qp
+new: /home/pragya/data/live2/d346_combined/runs/covex-v6-fair-final-cand-tl_n16_s4_1200s_h27_3t_L3_epg_rq30_qp_fixcheck
+
+metric                              ref          new       delta  verdict
+robot_acc_on_served             0.66129        0.648    -0.01329  PASS
+robot_cbd                      0.636364     0.636364    +0.00000  PASS
+robot_cloud_ontime             0.939394      0.94697    +0.00758  PASS
+ap@0.0                         0.024413     0.025183    +0.00077  PASS
+ap@0.5                         0.012852     0.013842    +0.00099  PASS
+ap@1.0                         0.009659     0.009819    +0.00016  PASS
+ap@1.5                         0.008644     0.009295    +0.00065  PASS
+assistive_ontime               0.988796     0.983193    -0.00560  PASS
+n_requests                        12415        12293  -122.00000  FAIL
+n_errors                              0            0    +0.00000  PASS
+dashcam_within_L           0.7328289697381843 0.72245834750085    -0.01037  FAIL
+cnt.submitted_touch                2671         2667    -4.00000  PASS
+cnt.completed_touch                2671         2667    -4.00000  PASS
+cnt.touch_issued                   2671         2667    -4.00000  PASS
+cnt.touch_considered               2671         2667    -4.00000  PASS
+arm.state_chosen_TOUCH             2671         2667    -4.00000  PASS
+arm.state_touch_emitted            2671         2667    -4.00000  PASS
+arm.gain_TOUCH_over_margin         2675         2671    -4.00000  PASS
+
+decision counts by kind (cell.json score.diagnostics.decisions.by_kind):
+  decline                       5        6  FAIL (band 5% rel)
+  defer                         1        1  PASS (band 5% rel)
+  release_infeasible         1778     1952  FAIL (band 5% rel)
+  release_monitor            9114     8998  PASS (band 5% rel)
+  release_piece               146      145  PASS (band 5% rel)
+  release_recall              484      483  PASS (band 5% rel)
+  state_action               2671     2667  PASS (band 5% rel)
+  touch                      2671     2667  PASS (band 5% rel)
+
+DECISION-LOG MATCH (live runs are not byte-reproducible: compared = per-kind counts and per-opportunity kind-multiset agreement; N opportunities = union)
+  new vs ref : agreement 0.7212 over 12084 opportunities
+  calibration pair (same code, two runs) A vs B: agreement 0.7472 over 11996 opportunities = expected band
+  decision-log agreement vs calibration floor: FAIL (new >= calibration - 0.01)
+
+OVERALL: FAIL (5 failing checks)
+=== B: crashed-cell rerun check (completes; coordinator_result.json > 1 KB; result received; no REQUEST_LOG_INCOMPLETE / COORDINATOR_RESULT_MISSING; saturation rule lag_med_max < 5 s, ft2_p99 < 10 s)
+cell: /home/pragya/data/live2/d346_combined/runs/mooncake_n20_s4_1200s_h27_3t_L3_epg_rq30_fixrerun
+  PASS  coordinator_result.json > 1 KB                             8490 B
+  PASS  result_status == received                                  coord=received cell=received
+  PASS  rows == submitted (abandoned rows counted)                 rows=13784 submitted=13784 abandoned_rows=7388 rows_match_submitted=True
+  PASS  no REQUEST_LOG_INCOMPLETE / COORDINATOR_RESULT_MISSING flag flag=None request_log_complete=True
+  PASS  lag_med_max < 5.0 s                                        3.4670059999999694
+  PASS  ft2_p99 < 10.0 s                                           5.1297709999998915
+CRASHED-CELL RERUN CHECK ('completes, not saturated'): PASS
+RESULT A(policy)=FAIL B(completes, not saturated)=PASS
