@@ -1,0 +1,46 @@
+/home/pragya/data/live2/d347_perdevice/runs/mooncake_n20_s4_1200s_h27_3t_L3_epg_rq30_fixrerun2.pyspy_gil.txt: 5800 GIL-holding samples
+by thread: MainThread 3381 (58.3%), live2-http 2256 (38.9%), live2-coord-rx 163 (2.8%)
+share of samples with a frame matching:
+  _collect                                 252   4.3%
+  _epoch                                  2689  46.4%
+  _ingest                                   25   0.4%
+  _expire                                  203   3.5%
+  _maybe_decide                           2694  46.4%
+  _settle                                    6   0.1%
+  write                                    358   6.2%
+  _post                                   1668  28.8%
+  recv_msg                                 115   2.0%
+  _send_replies                              2   0.0%
+  observation                             1584  27.3%
+top 15 leaf frames:
+      374   6.4%  visible (cstate.py:543)
+      366   6.3%  visible (cstate.py:544)
+      364   6.3%  visible (cstate.py:542)
+      200   3.4%  believed_tier (cstate.py:159)
+      159   2.7%  is_dataclass (dataclasses.py:1214)
+      119   2.1%  <listcomp> (coordinator.py:2412)
+      103   1.8%  _frag (asyncbackend.py:58)
+      100   1.7%  is_idle (httpcore/_async/connection.py:195)
+       90   1.6%  <listcomp> (httpcore/_async/connection_pool.py:302)
+       90   1.6%  check (interface.py:355)
+       89   1.5%  is_idle (httpcore/_async/http11.py:289)
+       86   1.5%  is_closed (httpcore/_async/connection.py:200)
+       79   1.4%  <genexpr> (cstate.py:766)
+       77   1.3%  iterencode (json/encoder.py:257)
+       76   1.3%  has_expired (httpcore/_async/http11.py:286)
+top 15 inclusive functions:
+     5800 100.0%  thread
+     5060  87.2%  _bootstrap
+     5060  87.2%  run
+     4897  84.4%  _serve
+     3195  55.1%  <module>
+     3195  55.1%  spawn_main
+     3195  55.1%  _main
+     3194  55.1%  coordinator_process
+     2988  51.5%  tick
+     2694  46.4%  _maybe_decide
+     2689  46.4%  _epoch
+     1866  32.2%  _bootstrap_inner
+     1703  29.4%  run_forever
+     1702  29.3%  _run_once
+     1676  28.9%  _run

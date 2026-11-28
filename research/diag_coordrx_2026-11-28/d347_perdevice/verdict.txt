@@ -1,0 +1,107 @@
+preflight OK 2026-11-28T11:42:16-08:00 HEAD 29f1c56 orchestration 98c7452bfbb6dd0ed70ba945c08e86b5cd927398; FM_QUEUE=A pinned to cpus 0-7,9-15,64-71,73-79 port 8031 gpu GPU-4f1d7e47 pilot results/orchestration/live2/pilot
+pin: PASS  core sets disjoint (A 0-7,9-15,64-71,73-79, B 16-27,29-31,80-91,93-95)
+pin: PASS  queue A: all 6 pids in the tree have Cpus_allowed_list inside the set
+A rc=0 2026-11-28T12:03:36-08:00
+monitor A: 1 new records, exempt_other_queue absent in 0, non-empty in 0, ours_outside_job non-empty in 0 -> PASS
+pin: PASS  core sets disjoint (A 0-7,9-15,64-71,73-79, B 16-27,29-31,80-91,93-95)
+pin: PASS  queue A: all 8 pids in the tree have Cpus_allowed_list inside the set
+B rc=0 2026-11-28T12:25:02-08:00
+monitor B: 1 new records, exempt_other_queue absent in 0, non-empty in 0, ours_outside_job non-empty in 0 -> PASS
+  _collect                                 252   4.3%
+  _expire                                  203   3.5%
+       76   1.3%  has_expired (httpcore/_async/http11.py:286)
+cell A run_meta http_client_mode=perdevice
+cell B run_meta http_client_mode=perdevice
+queue-A setup: FM_QUEUE=A scoping reached the monitor in both cells: OK; pinning verified in both cells (every pid of the registered tree inside 0-7,9-15,64-71,73-79): OK
+=== A.1 per-device (_fixcheck2) vs the COMMITTED cell (bands: acc 0.015, on-time 0.008, AP@0 0.0027, AP@1 0.0007, n_requests 0.13 pct, +10 pct slack; decision-log agreement >= calibration floor - 0.01)
+ref: results/orchestration/live2/frozen_test/runs/covex-v6-fair-final-cand-tl_n16_s4_1200s_h27_3t_L3_epg_rq30_qp
+new: /home/pragya/data/live2/d347_perdevice/runs/covex-v6-fair-final-cand-tl_n16_s4_1200s_h27_3t_L3_epg_rq30_qp_fixcheck2
+
+metric                              ref          new       delta  verdict
+robot_acc_on_served             0.66129        0.664    +0.00271  PASS
+robot_cbd                      0.636364     0.643939    +0.00757  PASS
+robot_cloud_ontime             0.939394      0.94697    +0.00758  PASS
+ap@0.0                         0.024413     0.024928    +0.00051  PASS
+ap@0.5                         0.012852     0.014146    +0.00129  PASS
+ap@1.0                         0.009659     0.010227    +0.00057  PASS
+ap@1.5                         0.008644     0.009592    +0.00095  PASS
+assistive_ontime               0.988796     0.988796    +0.00000  PASS
+n_requests                        12415        12522  +107.00000  FAIL
+n_errors                              0            0    +0.00000  PASS
+dashcam_within_L           0.7328289697381843 0.7396293777626658    +0.00680  PASS
+cnt.submitted_touch                2671         2676    +5.00000  PASS
+cnt.completed_touch                2671         2676    +5.00000  PASS
+cnt.touch_issued                   2671         2676    +5.00000  PASS
+cnt.touch_considered               2671         2676    +5.00000  PASS
+arm.state_chosen_TOUCH             2671         2676    +5.00000  PASS
+arm.state_touch_emitted            2671         2676    +5.00000  PASS
+arm.gain_TOUCH_over_margin         2675         2680    +5.00000  PASS
+
+decision counts by kind (cell.json score.diagnostics.decisions.by_kind):
+  decline                       5        5  PASS (band 5% rel)
+  defer                         1        1  PASS (band 5% rel)
+  release_infeasible         1778     1747  PASS (band 5% rel)
+  release_monitor            9114     9217  PASS (band 5% rel)
+  release_piece               146      145  PASS (band 5% rel)
+  release_recall              484      484  PASS (band 5% rel)
+  state_action               2671     2676  PASS (band 5% rel)
+  touch                      2671     2676  PASS (band 5% rel)
+
+DECISION-LOG MATCH (live runs are not byte-reproducible: compared = per-kind counts and per-opportunity kind-multiset agreement; N opportunities = union)
+  new vs ref : agreement 0.7293 over 12094 opportunities
+  calibration pair (same code, two runs) A vs B: agreement 0.7472 over 11996 opportunities = expected band
+  decision-log agreement vs calibration floor: FAIL (new >= calibration - 0.01)
+
+OVERALL: FAIL (2 failing checks)
+=== A.2 per-device (_fixcheck2) vs the D346 BUNDLE cell (_fixcheck) (REF = bundle)
+ref: /home/pragya/data/live2/d346_combined/runs/covex-v6-fair-final-cand-tl_n16_s4_1200s_h27_3t_L3_epg_rq30_qp_fixcheck
+new: /home/pragya/data/live2/d347_perdevice/runs/covex-v6-fair-final-cand-tl_n16_s4_1200s_h27_3t_L3_epg_rq30_qp_fixcheck2
+
+metric                              ref          new       delta  verdict
+robot_acc_on_served               0.648        0.664    +0.01600  PASS
+robot_cbd                      0.636364     0.643939    +0.00757  PASS
+robot_cloud_ontime              0.94697      0.94697    +0.00000  PASS
+ap@0.0                         0.025183     0.024928    -0.00026  PASS
+ap@0.5                         0.013842     0.014146    +0.00030  PASS
+ap@1.0                         0.009819     0.010227    +0.00041  PASS
+ap@1.5                         0.009295     0.009592    +0.00030  PASS
+assistive_ontime               0.983193     0.988796    +0.00560  PASS
+n_requests                        12293        12522  +229.00000  FAIL
+n_errors                              0            0    +0.00000  PASS
+dashcam_within_L           0.72245834750085 0.7396293777626658    +0.01717  FAIL
+cnt.submitted_touch                2667         2676    +9.00000  PASS
+cnt.completed_touch                2667         2676    +9.00000  PASS
+cnt.touch_issued                   2667         2676    +9.00000  PASS
+cnt.touch_considered               2667         2676    +9.00000  PASS
+arm.state_chosen_TOUCH             2667         2676    +9.00000  PASS
+arm.state_touch_emitted            2667         2676    +9.00000  PASS
+arm.gain_TOUCH_over_margin         2671         2680    +9.00000  PASS
+
+decision counts by kind (cell.json score.diagnostics.decisions.by_kind):
+  decline                       6        5  FAIL (band 5% rel)
+  defer                         1        1  PASS (band 5% rel)
+  release_infeasible         1952     1747  FAIL (band 5% rel)
+  release_monitor            8998     9217  PASS (band 5% rel)
+  release_piece               145      145  PASS (band 5% rel)
+  release_recall              483      484  PASS (band 5% rel)
+  state_action               2667     2676  PASS (band 5% rel)
+  touch                      2667     2676  PASS (band 5% rel)
+
+DECISION-LOG MATCH (live runs are not byte-reproducible: compared = per-kind counts and per-opportunity kind-multiset agreement; N opportunities = union)
+  new vs ref : agreement 0.7386 over 12038 opportunities
+  calibration pair (same code, two runs) A vs B: agreement 0.7472 over 11996 opportunities = expected band
+  decision-log agreement vs calibration floor: PASS (new >= calibration - 0.01)
+
+OVERALL: FAIL (4 failing checks)
+A.3 skipped: /home/pragya/data/live2/d346_aacheck/runs/covex-v6-fair-final-cand-tl_n16_s4_1200s_h27_3t_L3_epg_rq30_qp_aacheck2 absent
+=== B: crashed-cell rerun check (completes; coordinator_result.json > 1 KB; result received; no REQUEST_LOG_INCOMPLETE / COORDINATOR_RESULT_MISSING; saturation rule lag_med_max < 5 s, ft2_p99 < 10 s)
+cell: /home/pragya/data/live2/d347_perdevice/runs/mooncake_n20_s4_1200s_h27_3t_L3_epg_rq30_fixrerun2
+  PASS  coordinator_result.json > 1 KB                             8497 B
+  PASS  result_status == received                                  coord=received cell=received
+  PASS  rows == submitted (abandoned rows counted)                 rows=13784 submitted=13784 abandoned_rows=5776 rows_match_submitted=True
+  PASS  no REQUEST_LOG_INCOMPLETE / COORDINATOR_RESULT_MISSING flag flag=None request_log_complete=True
+  PASS  lag_med_max < 5.0 s                                        0.02695199999993747
+  PASS  ft2_p99 < 10.0 s                                           2.9296229999999923
+CRASHED-CELL RERUN CHECK ('completes, not saturated'): PASS
+B lag_med_max=0.02695199999993747 s; the < 0.5 s TARGET: MET (a miss with PASS on the 5 s rule means the per-device client helped but did not remove the lag)
+RESULT A.1(vs committed)=FAIL A.2(vs bundle)=1 A.3(vs A/A unfixed)=NA (0 = PASS) B(completes, not saturated)=PASS mode-recorded=OK scoped=OK pinned=OK
