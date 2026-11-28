@@ -12,6 +12,8 @@ set -u
 CELL=${CELL:-cand}; SEED=${SEED:-4}; N=${N:-16}
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 . ${QUEUES_CONF:-$HERE/../../orchestration/queues.conf}
+# D345: a matching cell compares against a committed LETTER-format cell, so it pins the SS format whatever queues.local.conf holds for the held-out queue
+export FM_SS_FORMAT=${CHECK_SS_FORMAT:-letter} LIVE2_SS_TEXT_LOG=${CHECK_SS_TEXT_LOG:-0} FAIR_TABLE=${CHECK_FAIR_TABLE:-v1}
 REPO=${REPO:-$B_REPO}; cd "$REPO" || { echo "no repo $REPO"; exit 1; }
 RUNS=results/orchestration/live2/frozen_test/runs
 CAL=results/orchestration/live2/calibration/live2_calibration_dense_jpeg.json
@@ -41,7 +43,7 @@ case "$B_GPU_UUID" in GPU-????????-????-????-????-????????????) ;; *) die "B_GPU
 case "${B_CPUS:-}" in ""|FILL*|*[!0-9,-]*) die "B_CPUS unset / FILL (fill it in queues.local.conf): the cell runs pinned to queue B's core set";; esac
 git diff --quiet HEAD -- experiments || die "working tree differs from HEAD under experiments/"
 [ "$(git rev-parse HEAD:experiments)" = "${EXPECT_TREE_EXPERIMENTS:-$(git rev-parse HEAD:experiments)}" ] || die "experiments tree $(git rev-parse HEAD:experiments) != EXPECT_TREE_EXPERIMENTS (queue A's tree)"
-[ "$(git rev-parse HEAD:experiments/orchestration)" = "${EXPECT_TREE_ORCH:-98c7452bfbb6dd0ed70ba945c08e86b5cd927398}" ] || die "experiments/orchestration tree $(git rev-parse HEAD:experiments/orchestration) != the final configuration 98c7452bfbb6dd0ed70ba945c08e86b5cd927398 (bundle + per-device client + queue scoping + A migration; override only with EXPECT_TREE_ORCH)"
+[ "$(git rev-parse HEAD:experiments/orchestration)" = "${EXPECT_TREE_ORCH:-d73afce9e8b4635bade115edb2cbf9bde36481fa}" ] || die "experiments/orchestration tree $(git rev-parse HEAD:experiments/orchestration) != the final configuration 98c7452bfbb6dd0ed70ba945c08e86b5cd927398 (bundle + per-device client + queue scoping + A migration; override only with EXPECT_TREE_ORCH)"
 used=$(nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits -i $B_GPU_UUID | tr -d ' '); [ "${used:-99999}" -lt 2000 ] || die "GPU B holds ${used} MiB"
 ss -ltn "( sport = :$B_PORT )" | grep -q ":$B_PORT" && die "port $B_PORT in use"
 mkdir -p $RAW/runs $RAW/work

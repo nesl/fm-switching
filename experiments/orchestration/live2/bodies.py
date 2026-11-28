@@ -176,7 +176,8 @@ def build_body(*, kind: str, device_id: str, session_id: Optional[str], run_tag:
                est_tokens: int = 0, retain: bool = True,
                kv_transfer_params: Optional[Dict[str, Any]] = None,
                time_scale: float = 1.0, defer_images: bool = False,
-               dashcam_format: str = "oneframe") -> Dict[str, Any]:
+               dashcam_format: str = "oneframe",
+               ss_b: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """One chat-completions body.
 
     `frames` is a list of {"frame_ref": str, "path": Path or None}; `path` None means send the
@@ -204,6 +205,11 @@ def build_body(*, kind: str, device_id: str, session_id: Optional[str], run_tag:
             raise ValueError("an EP-G monitoring body carries at least one frame")
         header, question, options = monitor_header(len(frames), dashcam_format), SH_QUERY, ()
         gen = dict(SH_GEN)
+    elif kind == "recall" and ss_b is not None:
+        # D345 SS FORMAT B (ss_format.py): the profiled prompt verbatim, no recall template, the
+        # profile's generation parameters (temperature 0, max_tokens 24 / 16, seed 0 set below).
+        question, options = ss_b["text"], ()
+        gen = dict(temperature=0.0, max_tokens=int(ss_b["max_tokens"]))
     elif kind == "recall":
         if question:
             question, options = recall_question_text(question, options), ()
@@ -224,6 +230,8 @@ def build_body(*, kind: str, device_id: str, session_id: Optional[str], run_tag:
     )
     if stream:
         body["stream_options"] = {"include_usage": True}
+    if kind == "recall" and ss_b is not None:
+        body["seed"] = int(ss_b["seed"])
     # D150 / D164 per-request host-offload controls. A REAL vLLM field, so it must survive
     # strip_internal (which drops only `_live2` and the fm_* stub hints) and reach the engine.
     if kv_transfer_params:

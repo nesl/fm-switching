@@ -10,6 +10,7 @@ Only `post` is overridden, because live2 sends the committed StudyRH7 wire form 
 `cache_salt` instead of StudyLIVE1's token-count placeholder body.
 """
 import json
+import os
 import sys
 import time
 import urllib.request
@@ -81,6 +82,7 @@ class Live2Backend(HttpBackend):
         err = None
         chunks: List[Dict[str, Any]] = []
         text_parts: List[str] = []
+        finish_reason: Optional[str] = None
         try:
             with urllib.request.urlopen(req, timeout=600) as r:
                 status = r.status
@@ -102,13 +104,16 @@ class Live2Backend(HttpBackend):
                             text_parts.append(piece)
                         if ch.get("logprobs"):
                             chunks.append(dict(logprobs=ch["logprobs"]))
+                        if ch.get("finish_reason"):
+                            finish_reason = ch["finish_reason"]
         except Exception as e:                                        # noqa: BLE001
             err = f"{type(e).__name__}: {e}"
             status = getattr(e, "code", None)
         total = time.time() - t0
         return dict(request_id=sub.request_id, kind=sub.kind, sent_s=sub.sent_s,
                     ttft_s=ttft, total_s=total, http_status=status, error=err,
-                    usage=usage, text="".join(text_parts), chunks=chunks, sub=sub)
+                    usage=usage, text="".join(text_parts), chunks=chunks, sub=sub,
+                    **({"finish_reason": finish_reason} if os.environ.get("LIVE2_SS_TEXT_LOG", "0") == "1" else {}))
 
     def submit_live2(self, sub: Live2Submission):
         return self.pool.submit(self.post_live2, sub)

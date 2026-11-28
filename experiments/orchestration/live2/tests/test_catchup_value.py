@@ -125,6 +125,7 @@ class T(unittest.TestCase):
         g = CV._gaps()
         self.assertAlmostEqual(g["recall"], LS.ACC_QF - LS.ACC_DEVICE, places=12)
         self.assertAlmostEqual(g["recall"], 0.311067, places=6)
+        # v1 letter-template constant: dev only (default table v1; test must run with FAIR_TABLE unset)
         self.assertAlmostEqual(g["assistance"], 0.621881 - 0.547985, places=6)
         self.assertNotIn("alert", g)                                  # no uncommitted 1.0 unit
 

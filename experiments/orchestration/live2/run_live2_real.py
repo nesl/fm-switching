@@ -48,6 +48,9 @@ for _p in (str(HERE), str(HERE / "fleet"), str(HERE / "scorer"), str(HERE / "hyb
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
+import ss_format as SSF  # noqa: E402  D345: validates FM_SS_FORMAT at import; an unknown value raises before any server starts
+SSF.resolve()
+
 
 
 def _instrument_placement(st):
@@ -514,6 +517,9 @@ def run(a) -> Dict[str, Any]:
         epg_cap_frames=tmeta.get("epg_cap_frames"),
         epg_refresh_rule=tmeta.get("epg_refresh_rule"),
         model=a.model, split_processes=bool(a.split), is_measurement=False,
+        # D345: the SS prompt format and the SS answer-text log this cell runs under, resolved from the env (an
+        # unknown FM_SS_FORMAT raised at import). The split child reports what ITS coordinator resolved (run_meta).
+        **SSF.provenance(),
         # D266 item 2: the RESOLVED trace directory, so a validator never has to glob for it, and
         # the outage exactly as the generator recorded it, so the cell carries its own victims,
         # window and placement rule without a second file being located first.
@@ -636,6 +642,16 @@ def run(a) -> Dict[str, Any]:
                          "n_recall_first_token", "n_recall_letter_differs", "recall_letter_diffs",
                          "n_monitor_score_differs")}
     rm["callback_errors"] = (res.get("backend") or {}).get("n_callback_errors")
+    # D345 Step 2b: what the runner resolved, what the coordinator object that built the bodies resolved,
+    # and how many SS bodies it built in format B (must be > 0 under B whenever SS requests were submitted).
+    rm.update(SSF.provenance())
+    rm["heldout"] = getattr(a, "_heldout", None)
+    rm["ss_format_coordinator"] = res.get("ss_format")
+    rm["ss_text_log_coordinator"] = res.get("ss_text_log")
+    rm["n_ss_b_bodies"] = res.get("n_ss_b_bodies")
+    rm["ss_format_arrived"] = (res.get("ss_format") == SSF.resolve()) and (res.get("ss_text_log") == SSF.text_log_on())
+    if SSF.text_log_on():
+        rm["ss_text_rejoined"] = _ss_text_rejoin(rdir)
     if (res.get("backend") or {}).get("http_client_mode") is not None:      # live path only: a dry run keeps its run_meta unchanged
         rm["http_client_mode"] = res["backend"]["http_client_mode"]
     (rdir / "run_meta.json").write_text(json.dumps(rm, indent=2, sort_keys=True) + "\n")
@@ -687,6 +703,33 @@ def run(a) -> Dict[str, Any]:
         out["switches"] = sw_rec
     (rdir / "cell.json").write_text(json.dumps(out, indent=1, default=str) + "\n")
     return out
+
+
+def _ss_text_rejoin(rdir: Path) -> Optional[int]:
+    """D345: after the run (and after a split child has exited) add `ss_answer_text` / `ss_prompt_format` to every
+    outcomes.jsonl row whose delivered request has a ss_text.jsonl row and does not carry them yet. Idempotent;
+    changes no other key. Returns the number of rows that carry the text, or None with no log."""
+    tp, op = rdir / "ss_text.jsonl", rdir / "outcomes.jsonl"
+    if not tp.exists() or not op.exists():
+        return None
+    by = {}
+    for ln in tp.read_text().splitlines():
+        if ln.strip():
+            r = json.loads(ln)
+            by[r["request_id"]] = r
+    rows, n = [], 0
+    for ln in op.read_text().splitlines():
+        if not ln.strip():
+            continue
+        o = json.loads(ln)
+        cp = o.get("cloud_payload")
+        t = by.get(cp.get("request_id")) if isinstance(cp, dict) else None
+        if t is not None:
+            o["ss_answer_text"], o["ss_prompt_format"] = t.get("answer_text"), t.get("prompt_format")
+            n += 1
+        rows.append(json.dumps(o, sort_keys=True, separators=(",", ":")))
+    op.write_text("\n".join(rows) + ("\n" if rows else ""))
+    return n
 
 
 def _reconcile_delivered(rdir: Path) -> Dict[str, Any]:
@@ -912,6 +955,7 @@ def _start_server(a):
 
 def main(argv=None) -> int:
     a = build_parser().parse_args(argv)
+    a._heldout = SSF.heldout_guard(a.seed)     # D345: a held-out cell refuses here unless FM_SS_FORMAT=B and LIVE2_SS_TEXT_LOG=1
     # D147: set the robot deadline ONCE, before any module reads it: trace generation reads DS.ROBOT_DEADLINE_S at call
     # time and the scorer binds it at import (it is imported lazily, after this line).
     import data_sources as _DS

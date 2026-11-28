@@ -45,7 +45,7 @@ UNITS. `harm_on_time` returns D177 on-time answers (sum_j w_j x (p_before - p_af
 above is in accuracy units, so each harmed row's on-time loss is converted by ITS OWN type's
 cloud-over-device gap, the same logic as the gain: recall rows by ACC_QF - ACC_DEVICE;
 single-shot rows by `single_shot|cloud|COLD` minus `single_shot|device|NA` (oracle_fair_table.json,
-0.621881 - 0.547985 = 0.073896); DASHCAM (`alert`) rows contribute NO harm term (D330 item 3: no
+0.621881 - 0.547985 = 0.073896 under table v1, the default; link_sync.FAIR_TABLE / env FAIR_TABLE=v2 reads the v2 pair instead); DASHCAM (`alert`) rows contribute NO harm term (D330 item 3: no
 committed accuracy gap exists, no uncommitted unit is used; dashcam stays with C5). Both
 nets (accuracy units, on-time units) are recorded on every row; the gate reads the accuracy one.
 

@@ -39,8 +39,10 @@ EARLY (`plan_sync` cannot choose WAIT either). That expectation is part of the r
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import math
+import os
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -54,7 +56,19 @@ PRIOR_GAP_S = 30.0               # robot question gap prior (the rq30 re-ask mea
 DECISION_PERIOD_S = 0.1
 ROBOT_DEADLINE_S = 3.0           # D147, committed
 
-_ORACLE = Path(__file__).resolve().parents[3] / "results/orchestration/live2/oracle/oracle_fair_table.json"
+# FAIR table: v1 (default, the committed dev table) or v2 (D345 format-B table) via env FAIR_TABLE.
+# This is a POLICY price input (live arms), not a scorer: a held-out run must set the same table here
+# as in the scorer's --fair-table, or the policy and the scorer value SS differently.
+FAIR_TABLE = os.environ.get("FAIR_TABLE", "v1").lower()
+_SHA = {"v1": "f67be762b15762e44d0cb1bbad9924599f896cc07e3bb4b6cf0c91c4b408c562",
+        "v2": "b7261deaf9e89953d53b82bf08e8dba52f8576f168ab1debff493710b9d7161f"}
+if FAIR_TABLE not in _SHA:
+    raise SystemExit("FAIR_TABLE must be v1 or v2, got %r" % FAIR_TABLE)
+_ORACLE = Path(__file__).resolve().parents[3] / ("results/orchestration/live2/oracle/oracle_fair_table%s.json"
+                                                  % ("_v2" if FAIR_TABLE == "v2" else ""))
+if hashlib.sha256(_ORACLE.read_bytes()).hexdigest() != _SHA[FAIR_TABLE]:
+    raise SystemExit("FAIR TABLE %s MISMATCH: %s. ABORT." % (FAIR_TABLE, _ORACLE))
+FAIR_TABLE_TAG = "[TABLE=%s] sha256 %s" % (FAIR_TABLE, _SHA[FAIR_TABLE])
 
 
 def _oracle(key: str) -> Tuple[float, int, int]:

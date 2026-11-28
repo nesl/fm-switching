@@ -28,10 +28,19 @@ import canon as C  # noqa: E402
 import episodic_lib as E  # noqa: E402
 import dashcam_episodic as DC  # noqa: E402
 from _provenance import stamp  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import fair_guard as FG  # noqa: E402
 
 SEEDS = [4, 5, 6, 7]
-LP = json.load(open(REPO / "results/orchestration/live2/oracle/oracle_lp_opt.json"))["results"]
-SS_ACC_CLOUD, SS_ACC_DEVICE = 0.621881, 0.547985
+# the LP oracle values embed the SS gain of the table they were built under: v2 reads oracle_lp_opt_fairv2.json
+# (oracle_lp_run.py --fair-table v2) and fails if it is absent, never the v1 file with v2 policy gains
+LP = json.load(open(REPO / "results/orchestration/live2/oracle" / FG.out_name("oracle_lp_opt.json")))["results"]
+FAIR_TABLE = FG.selected()  # --fair-table / env FAIR_TABLE; default v1 (dev)
+if FAIR_TABLE == "v1":
+    SS_ACC_CLOUD, SS_ACC_DEVICE = 0.621881, 0.547985   # v1 letter-template constants: dev only
+else:
+    _c = FG.consts(FAIR_TABLE)
+    SS_ACC_CLOUD, SS_ACC_DEVICE = _c["A_SC"], _c["A_SD"]
 SS_FAIR_GAIN = SS_ACC_CLOUD - SS_ACC_DEVICE
 # DEV per-tier episode accuracy (stage 2): crash TPR, no-crash TNR
 TIER = {"device": {"tpr": 0.155556, "tnr": 0.888889}, "cloud": {"tpr": 0.288889, "tnr": 0.888889}}
@@ -175,6 +184,7 @@ def arm_realized(arm_raw, seed, tag):
 
 
 def main():
+    FG.guard(FG.seed_names(SEEDS))
     arms = list(E.ARMS)
     out = {"_what": "StudyORACLE stages 5-6: per-arm share, positive control, STOP gate. Each arm's "
                     "FAIR share values its served items with the SAME expected-accuracy valuation as "
@@ -250,8 +260,9 @@ def main():
                        "PASS: HINDSIGHT >= FAIR >= every arm (matched valuations); no share>1"))
     out["_provenance"] = stamp(script="oracle_shares.py", model="qwen3vl32b", device="jetson_orin")
     outdir = REPO / "results/orchestration/live2/oracle"
-    (outdir / "oracle_shares.json").write_text(json.dumps(out, indent=1, default=float))
-    print("wrote", outdir / "oracle_shares.json")
+    _n = FG.out_name("oracle_shares.json", FAIR_TABLE)
+    (outdir / _n).write_text(json.dumps(out, indent=1, default=float))
+    print("wrote", outdir / _n)
     print("VERDICT:", out["verdict"])
     print("STOP flags:", len(stop_flags), "| control failures:", len(control_fail))
     for f in stop_flags[:10]:

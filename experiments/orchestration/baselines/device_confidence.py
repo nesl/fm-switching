@@ -39,6 +39,12 @@ F4 = ROOT / "results/device/study_f4/partA_accuracy.jsonl"
 # value for a single-shot question until it does.
 SS2 = ROOT / "results/casestudy/study_ss2/ss2_device_confidence.json"
 
+# D345 format B: under FM_SS_FORMAT=B the single-shot confidences come from the Orin format-B table instead
+# (same schema as SS2; written by experiments/fidelity/ss2_b_device_confidence.py). FM_SS_CONF_B_PATH overrides the path.
+# While the file is absent, a confidence-reading arm under B raises (letter is untouched, arms that do not read SS
+# confidence never reach this).
+SS2_B_PLACEHOLDER = ROOT / "results/casestudy/study_ss2/ss2_device_confidence_B.json"
+
 _PRIMARY: Optional[Dict[str, float]] = None
 _SECONDARY: Optional[Dict[str, float]] = None
 
@@ -103,8 +109,17 @@ def _load_ss2() -> Dict[str, float]:
     global _SS2
     if _SS2 is None:
         out: Dict[str, float] = {}
-        if SS2.exists():
-            doc = json.loads(SS2.read_text())
+        import os
+        src = SS2
+        if os.environ.get("FM_SS_FORMAT") == "B":
+            src = Path(os.environ.get("FM_SS_CONF_B_PATH") or SS2_B_PLACEHOLDER)
+            if not src.exists():
+                raise RuntimeError(
+                    "FM_SS_FORMAT=B: the format-B single-shot device-confidence table is absent (%s; set FM_SS_CONF_B_PATH "
+                    "to the committed Orin B table). A confidence-reading arm must not fall back to the letter-era "
+                    "table under B." % src)
+        if src.exists():
+            doc = json.loads(src.read_text())
             for q, v in (doc.get("confidence") or {}).items():
                 out[str(q)] = max(0.0, min(float(v), 1.0))
         _SS2 = out

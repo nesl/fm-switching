@@ -5,7 +5,7 @@ Units come from oracle_lp_run.build_units (the arm-independent trace population)
 - recall: FAIR gain = acc[recall, cloud, WITH_HISTORY] - acc[recall, device] for every unit (the
   oracle serves with history, the best context); FAIR floor = acc[recall, device] per unit.
   HINDSIGHT unchanged (realised [cloud right] - [device right]).
-- single_shot: FAIR gain unchanged (acc_cloud - acc_device = 0.073896), HINDSIGHT realised.
+- single_shot: FAIR gain unchanged (v1: acc_cloud - acc_device = 0.073896, a v1 constant, dev only; v2 reads the table via oracle_lp_run), HINDSIGHT realised.
 - dashcam: episode units and floor from build_units under the thresholds of DASH_THRESH
   (instant = committed score_cell; live_dev = recalibrated on DEV clips, D6).
 Capacity T per condition: 1x 17945.2 (D230 12), h0.5 11619.8 (measured here). kv0.5r is retired.
@@ -22,6 +22,7 @@ for p in ("experiments/analysis/oracle", "experiments/analysis/episodic", "exper
     sys.path.insert(0, str(REPO / p))
 import oracle_lp_run as LR  # noqa: E402
 import oracle_bootstrap as OB  # noqa: E402
+import fair_guard as FG  # noqa: E402
 from oracle_lp import Unit  # noqa: E402
 from _provenance import stamp  # noqa: E402
 
@@ -41,6 +42,7 @@ def revalue(units, floor):
 
 
 def main():
+    FG.guard(FG.seed_names([4, 5, 6, 7]))
     tier, _, _ = LR.dev_tier()
     if MODE == "live_dev":
         t = json.load(open(REPO / "results/orchestration/live2/oracle/dashcam_thresholds_live_dev.json"))["tiers"]
@@ -80,7 +82,7 @@ def main():
             print(mem, f"s{s}", {k: v for k, v in seedres["scales"]["T"]["FAIR"]["pooled"].items()})
         out["conds"][mem] = cres
     out["_provenance"] = stamp(script="oracle_lp_d270.py", model="none", device="jetson_orin")
-    name = "oracle_lp_d270" + ("" if MODE == "instant" else "_" + MODE) + ".json"
+    name = FG.out_name("oracle_lp_d270" + ("" if MODE == "instant" else "_" + MODE) + ".json", OB.FAIR_TABLE)
     (REPO / "results/orchestration/live2/oracle" / name).write_text(json.dumps(out, indent=1, default=float))
     print("wrote", name)
 

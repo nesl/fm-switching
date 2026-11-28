@@ -196,6 +196,15 @@ cell() {   # arm n seed [tag]
   local d=$RAW/runs/$name
   if [ -f $OUT/$name/cell.json ]; then log "skip $name: already run"; jq -c '{err, run_valid, digests_equal, n_errors} | . + {valid:((.err==null) and (.run_valid==true) and (.digests_equal==true))}' $OUT/$name/cell.json; return; fi
   if [ "$(diskfree_gb)" -lt 50 ]; then log "DISK below 50 GB: not launching $name"; echo '{"valid":false,"skipped":"disk"}'; return; fi
+  # D345 SS-format guard: a HELD-OUT cell (seeds 1, 2, 3, 8) runs ONLY with FM_SS_FORMAT=B and LIVE2_SS_TEXT_LOG=1 (cloud prompt + Orin device table
+  # + answer-text log); FM_HELDOUT=1 is the explicit marker the harness guard (live2/ss_format.py heldout_guard) reads. Dev cells unset it.
+  case "$seed" in
+    1|2|3|8) export FM_HELDOUT=1
+      if [ "${FM_SS_FORMAT:-}" != B ] || [ "${LIVE2_SS_TEXT_LOG:-}" != 1 ] || [ "${FAIR_TABLE:-}" != v2 ]; then
+        log "REFUSE held-out $name: FM_SS_FORMAT=[${FM_SS_FORMAT:-}] LIVE2_SS_TEXT_LOG=[${LIVE2_SS_TEXT_LOG:-}] FAIR_TABLE=[${FAIR_TABLE:-}] (need B, 1 and v2): NOT launching"; echo '{"valid":false,"skipped":"ss_format_guard"}'; return
+      fi;;
+    *) unset FM_HELDOUT;;
+  esac
   local ssargs=$(cat $OUT/SS_POOL_ARGS 2>/dev/null)
   # D147 (user ruling 2026-11-20): a cell tagged _L3 runs at robot deadline 3 s (SS 2 s and dashcam 1 s unchanged)
   # v31 (D191 (3), recall deadline 2.5 s edge condition): the robot deadline is read from the tag's _L<seconds> token,

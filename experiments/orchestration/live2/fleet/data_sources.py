@@ -309,8 +309,82 @@ def dashcam_append_ttft_s() -> Dict[int, float]:
 
 
 def single_shot_total_s() -> Dict[str, float]:
-    """Measured Orin single-shot COMPLETION latency per question (D146 (1) counts at completion)."""
+    """Measured Orin single-shot COMPLETION latency per question (D146 (1) counts at completion).
+
+    FM_SS_FORMAT=B (D345): the Orin profile pass's per-question `total_s` (completion) for the SAME question and
+    the SAME JPEG bytes, RefSpatial from format B, RealWorldQA from the frames-based A pass; all 1,042 or it raises."""
+    if ss_format_name() == "B":
+        return {q: float(r["total_s"]) for q, r in ss2_orin_b_rows().items()}
     return {str(k): float(v) for k, v in _devlat()["single_shot_total_s"].items()}
+
+
+# ---------------------------------------------------------------- D345 SS FORMAT B, device side
+SS2_ORIN_B_DIR = ROOT / "results/fidelity/ss2_prompt_profile_2026-11-28/orin_frames_by_ref"
+SS2_ORIN_B_FILES = (("refspatial", "B", "ss2_prompt_profile_Bharness_qwen3vl4b_jetson_orin_perquestion.jsonl"),
+                    ("realworldqa", "A", "ss2_prompt_profile_Aharness_qwen3vl4b_jetson_orin_perquestion.jsonl"))
+SS2_ORIN_B_HEADLINE = {"refspatial": 91, "rwq_mcq": 315, "rwq_ff": 232}      # correct counts, D345 profile
+_ORIN_B = None
+
+
+def ss_format_name() -> str:
+    """FM_SS_FORMAT, validated by live2/ss_format.py (an unknown value raises)."""
+    import sys as _sys
+    _d = str(HERE.parent)
+    if _d not in _sys.path:
+        _sys.path.insert(0, _d)
+    import ss_format as _SSF
+    return _SSF.resolve()
+
+
+def ss2_orin_b_sources() -> List[Dict[str, Any]]:
+    return [dict(dataset=ds, profile_format=fmt, path=str((SS2_ORIN_B_DIR / fn).relative_to(ROOT)),
+                 sha256=hashlib.sha256((SS2_ORIN_B_DIR / fn).read_bytes()).hexdigest())
+            for ds, fmt, fn in SS2_ORIN_B_FILES]
+
+
+def ss2_orin_b_rows() -> Dict[str, Dict[str, Any]]:
+    """qid -> the Orin profile row (text, score dict, total_s, served_model), exactly 1,042 of them or a raise.
+
+    device_score semantics: the SAME dict shape the old table carried (`score` with `point_accuracy` for RefSpatial,
+    `exact_match` for RealWorldQA; scorer.assistive_value reads `sc[metric]`), taken from the profiler's own kit
+    score field; correct = score >= 0.5 reproduces 91 / 315 / 232 or this raises."""
+    global _ORIN_B
+    if _ORIN_B is not None:
+        return _ORIN_B
+    import json as _j
+    out: Dict[str, Dict[str, Any]] = {}
+    host = None
+    for ds, fmt, fn in SS2_ORIN_B_FILES:
+        p = SS2_ORIN_B_DIR / fn
+        require(p, f"Orin SS format-B device pass ({ds}, profile format {fmt})")
+        meta = _j.loads((SS2_ORIN_B_DIR / fn.replace("_perquestion.jsonl", ".json")).read_text())
+        host = (meta.get("_provenance") or {}).get("device")
+        for ln in p.read_text().splitlines():
+            if not ln.strip():
+                continue
+            r = _j.loads(ln)
+            if (r.get("subset") == "refspatial") != (ds == "refspatial") or r.get("format") != fmt or r.get("wrap") != "harness":
+                continue
+            if r.get("http_status") != 200 or r.get("total_s") is None or not isinstance(r.get("score"), dict) \
+                    or not r["score"].get("scorable", False):
+                raise MissingInput(f"Orin format-B row {r.get('qid')!r} is not a scored 200 answer: STOP")
+            out[r["qid"]] = dict(text=r.get("text"), score=r["score"], total_s=float(r["total_s"]),
+                                 served_model=r.get("served_model"), subset=r["subset"], _device=host)
+    want = {r["qid"] for ds, man, _d, _n in SS2_SOURCES for r in
+            (_j.loads(l) for l in man.read_text().splitlines() if l.strip())}
+    if set(out) != want:
+        raise MissingInput(f"Orin format-B table covers {len(out)} of {len(want)} StudySS2 qids; missing "
+                           f"{sorted(want - set(out))[:3]}, extra {sorted(set(out) - want)[:3]}: STOP (no fallback)")
+    got = {}
+    for q, r in out.items():
+        key = "point_accuracy" if r["subset"] == "refspatial" else "exact_match"
+        if key not in r["score"]:
+            raise MissingInput(f"Orin format-B row {q!r} score has no {key}: STOP")
+        got[r["subset"]] = got.get(r["subset"], 0) + (1 if float(r["score"][key]) >= 0.5 else 0)
+    if got != SS2_ORIN_B_HEADLINE:
+        raise MissingInput(f"Orin format-B table does not reproduce its correct counts: got {got}, expected {SS2_ORIN_B_HEADLINE}")
+    _ORIN_B = out
+    return out
 
 
 def device_recall_warm_latency_s() -> Dict[str, float]:
@@ -582,6 +656,7 @@ SS2_SOURCES = (("refspatial", SS2_DIR / "refspatial_manifest.jsonl",
                 SS2_DIR / "realworldqa_device.json", 765))
 SS_QUESTION_SETS = ("ss1", "ss2")
 _SS2 = None
+_SS2_FMT = None
 _SS2_SPLIT = None
 
 
@@ -618,10 +693,15 @@ def ss2_questions(part: str = "eval", verify: bool = True) -> List[Dict[str, Any
 
     `verify=True` re-derives each file's own committed `n` before use.
     """
-    global _SS2
+    global _SS2, _SS2_FMT
     if part not in ("dev", "eval"):
         raise ValueError("part %r must be 'dev' or 'eval'" % (part,))
+    _fmt = ss_format_name()
+    if _SS2 is not None and _SS2_FMT != _fmt:
+        _SS2 = None
     if _SS2 is None:
+        _SS2_FMT = _fmt
+        _orin_b = ss2_orin_b_rows() if _fmt == "B" else None
         sp = ss2_split()["per_dataset"]
         out: Dict[str, List[Dict[str, Any]]] = dict(dev=[], eval=[])
         for name, man, dev_f, n_expect in SS2_SOURCES:
@@ -643,6 +723,12 @@ def ss2_questions(part: str = "eval", verify: bool = True) -> List[Dict[str, Any
                 a = ans.get(r["qid"])
                 if a is None:
                     continue
+                if _orin_b is not None:
+                    # D345 FORMAT B: the DEVICE side comes from the Orin format-B / frames-based A harness-wrap
+                    # profile pass (identical JPEG bytes as the cloud), never a silent fallback to the letter-era
+                    # table: a missing row RAISES in ss2_orin_b_rows. prompt_tokens stays the committed value
+                    # (a pricing input, not part of the device table), see the D345 report.
+                    a = dict(a, answer=_orin_b[r["qid"]]["text"], score=_orin_b[r["qid"]]["score"])
                 w = which.get(r["qid"])
                 if w is None:
                     raise MissingInput("StudySS2 question %r is in no split part" % r["qid"])
@@ -667,8 +753,10 @@ def ss2_questions(part: str = "eval", verify: bool = True) -> List[Dict[str, Any
                     image_area_px=int(r["width"]) * int(r["height"]),
                     device_answer=a.get("answer"),
                     device_score=(a.get("score") or {}),
-                    device_model=d.get("model"), device_tier=d.get("tier"),
-                    device_host=prov.get("device") or "unconfirmed",
+                    device_model=(_orin_b[r["qid"]]["served_model"] if _orin_b is not None else d.get("model")),
+                    device_tier=d.get("tier"),
+                    device_host=((_orin_b[r["qid"]]["_device"] if _orin_b is not None else None)
+                                 or prov.get("device") or "unconfirmed"),
                     device_cold_per_image=(
                         "NOT cold wherever images repeat. StudySS2 measured, within-image on the "
                         "61 shared RefSpatial images with prompt tokens held at 335 against 337, "
