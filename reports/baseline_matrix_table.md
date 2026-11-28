@@ -1,3 +1,5 @@
+> **OLD DATA: harness unfixed (D346).** Cells flagged in reports/OLD_DATA_cells_D346.md are annotated on their lines; nothing is deleted.
+
 # The baseline matrix: the bar for the D179 shares result
 
 Assembled READ-ONLY from committed cells on `1fd244ad83a4dc62fd4dd89016cca44c574104e2` (`1fd244ad83a4dc62fd4dd89016cca44c574104e2`) by `experiments/orchestration/live2/baseline_matrix_table.py`. No cell was run, no arm was changed, nothing was recomputed from a working tree: every number is read through `git show` out of the cell's own `cell.json`, `header.json` and `run_meta.json`.
@@ -22,8 +24,8 @@ Columns, with the field each is read from:
 
 | cell | field | prior | this run | ratio | hits/n prior | hits/n this run | floor prior | floor this run | cloud standing prior | cloud standing this run | agree |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| `confidence-cascade_n16_s6_1200s_h27_3t_L3_epg_rq30` | robot_headline.correct_answers_delivered_by_deadline | 0.0579 | 0.0579 | 1.0000 | 7 of 121 | 7 of 121 | 0.0579 | 0.0579 | 0 | 0 | yes |
-| `always-cloud-fcfs_n16_s6_1200s_h27_3t_L3_epg_rq30` | robot_headline.correct_answers_delivered_by_deadline | 0.0826 | 0.0826 | 1.0000 | 10 of 121 | 10 of 121 | 0.0579 | 0.0579 | 3 | 3 | yes |
+| `confidence-cascade_n16_s6_1200s_h27_3t_L3_epg_rq30` | robot_headline.correct_answers_delivered_by_deadline | 0.0579 | 0.0579 | 1.0000 | 7 of 121 | 7 of 121 | 0.0579 | 0.0579 | 0 | 0 | yes |  [OLD DATA: harness unfixed (D346)]
+| `always-cloud-fcfs_n16_s6_1200s_h27_3t_L3_epg_rq30` | robot_headline.correct_answers_delivered_by_deadline | 0.0826 | 0.0826 | 1.0000 | 10 of 121 | 10 of 121 | 0.0579 | 0.0579 | 3 | 3 | yes |  [OLD DATA: harness unfixed (D346)]
 | `simplestream_n16_s4_1200s_h27_3t_L3_epg_rq30` | robot_headline.correct_answers_delivered_by_deadline | 0.1439 | 0.1439 | 1.0000 | 19 of 132 | 19 of 132 | 0.3712 | 0.3712 | 132 | 132 | yes |
 | `streamscout_n16_s4_1200s_h27_3t_L3_epg_rq30` | robot_headline.correct_answers_delivered_by_deadline | 0.1364 | 0.1364 | 1.0000 | 18 of 132 | 18 of 132 | 0.3712 | 0.3712 | 132 | 132 | yes |
 
@@ -44,7 +46,7 @@ Verified, not assumed, and verified over ALL cells of the seed INCLUDING the two
 
 20 scored arms over 70 cells. `floor` repeats the seed's arm-independent device-only floor on every row ON PURPOSE: several arms sit exactly on it, and a reader who cannot see the floor cannot tell a working arm from an inert one. `cloud std` is `n_cloud_standing`: an arm with zero cloud standing is scoring the device floor whatever its mechanism did.
 
-Of those 70 cells, **21 sit exactly ON their seed's floor**, 44 are above it and 5 are below it (below is flagged in its own section). **5 have ZERO cloud standing**: `attentionstore-prefetch_n16_s7_1200s_h27_3t_L3_epg_rq30`, `confidence-cascade_n16_s5_1200s_h27_3t_L3_epg_rq30`, `confidence-cascade_n16_s6_1200s_h27_3t_L3_epg_rq30`, `confidence-cascade_n16_s7_1200s_h27_3t_L3_epg_rq30`, `querystream-proactive_n16_s7_1200s_h27_3t_L3_epg_rq30`. These cells score the DEVICE FLOOR whatever their mechanism did: no cloud answer stands, so the headline cannot differ from the arm-independent floor. That is not by itself a port-rule failure (an arm may have escalated and had every answer arrive late, which is `confidence-cascade`'s case and is a RERUN item under D154 (5)), but it IS the signature that a number carries no information about the arm.
+Of those 70 cells, **21 sit exactly ON their seed's floor**, 44 are above it and 5 are below it (below is flagged in its own section). **5 have ZERO cloud standing**: `attentionstore-prefetch_n16_s7_1200s_h27_3t_L3_epg_rq30`, `confidence-cascade_n16_s5_1200s_h27_3t_L3_epg_rq30`, `confidence-cascade_n16_s6_1200s_h27_3t_L3_epg_rq30`, `confidence-cascade_n16_s7_1200s_h27_3t_L3_epg_rq30`, `querystream-proactive_n16_s7_1200s_h27_3t_L3_epg_rq30`. These cells score the DEVICE FLOOR whatever their mechanism did: no cloud answer stands, so the headline cannot differ from the arm-independent floor. That is not by itself a port-rule failure (an arm may have escalated and had every answer arrive late, which is `confidence-cascade`'s case and is a RERUN item under D154 (5)), but it IS the signature that a number carries no information about the arm.  [OLD DATA: harness unfixed (D346)]
 
 | arm | seed | by_deadline | hits/n | floor | floor hits/n | vs floor | rel | cloud std | robot on-time | SS on-time | dashcam | capacity | run_valid | sha |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|

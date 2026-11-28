@@ -1,0 +1,84 @@
+# OLD DATA: harness unfixed (D346). Annotation only; nothing deleted
+
+User ruling D349 (2026-11-28): the cells below were run on the harness whose coordinator child saturates (D346); they are tagged **OLD DATA: harness unfixed (D346)** wherever they are cited (figures, tables, captions, INDEX, EXPERIMENTS) until they are rerun on the fixed harness. SATURATED = 62, MARGINAL = 16 (rule and validation: `research/study_d346_saturation_list.md`; per-cell metrics: `results/orchestration/saturation/saturation_by_cell.csv`).
+
+| cell | arm | n | seed | class | why | cited in |
+|---|---|---|---|---|---|---|
+| attentionstore-prefetch_n16_s4_1200s_h27_3t_L3_epg_rq30 | attentionstore-prefetch | 16 | 4 | MARGINAL | ft2tail>10s | reports/figdata/F1.csv;reports/figdata/F13.csv;reports/figdata/F14.csv;reports/figdata/F2.csv;reports/figdata/F4.csv;reports/figdata/READINESS.md;reports/figures/table1.csv |
+| attentionstore-prefetch_n16_s4_1200s_h27_3t_kv0.5_L3_epg_rq30 | attentionstore-prefetch | 16 | 4 | MARGINAL | ft2tail>10s | reports/figdata/F13.csv;reports/figdata/F14.csv;reports/figdata/F8.csv;reports/figures/frontier_data_README.md |
+| attentionstore-prefetch_n16_s5_1200s_h27_3t_L3_epg_rq30 | attentionstore-prefetch | 16 | 5 | MARGINAL | ft2tail>10s | reports/figdata/F1.csv;reports/figdata/F13.csv;reports/figdata/F14.csv;reports/figdata/F2.csv;reports/figdata/F4.csv;reports/figures/table1.csv |
+| attentionstore-prefetch_n16_s7_1200s_h27_3t_L3_epg_rq30 | attentionstore-prefetch | 16 | 7 | MARGINAL | ft2tail>10s | reports/baseline_matrix_table.md;reports/figdata/F1.csv;reports/figdata/F13.csv;reports/figdata/F14.csv;reports/figdata/F2.csv;reports/figdata/F4.csv;reports/figures/table1.csv |
+| b7-edf-feasibility_n20_s0_1200s_h27_3t | b7-edf-feasibility | 20 | 0 | MARGINAL | lag>=1+ft2>3.1+ft2tail>10s | reports/study_prefix_race_audit.md |
+| b7-edf-feasibility_n20_s0_1200s_h27_3t_rerun | b7-edf-feasibility | 20 | 0 | MARGINAL | lag>=1+ft2>3.1+ft2tail>10s | reports/study_prefix_race_audit.md |
+| confidence-cascade_n16_s4_1200s_h27_3t_L3_epg_rq30 | confidence-cascade | 16 | 4 | MARGINAL | lag>=1+ft2tail>10s | results/INDEX.md |
+| covex-v6-fair-final_n16_s5_1200s_h27_3t_kv0.5r_L3_epg_rq30 | covex-v6-fair-final | 16 | 5 | MARGINAL | incomplete-log-flag-only(metrics clean) | reports/figdata/F13.csv;reports/figdata/F14.csv;reports/figdata/F8.csv |
+| covex-v6-fair-final_n32_s4_1200s_h27_3t_c3-11-2_L3_epg_rq30_out-k22-d188_evid-t5295_link_sync | covex-v6-fair-final | 32 | 4 | MARGINAL | backlog>=500 | research/AUTONOMOUS_LOOP_2026-11-26.md |
+| eco-llm_n16_s6_1200s_h27_3t_L3_epg_rq30 | eco-llm | 16 | 6 | MARGINAL | lag>=1 | - |
+| kvflow-prefetch_n16_s5_1200s_h27_3t_L3_epg_rq30 | kvflow-prefetch | 16 | 5 | MARGINAL | lag>=1+ft2tail>10s | reports/figdata/F1.csv;reports/figdata/F13.csv;reports/figdata/F14.csv;reports/figdata/F2.csv;reports/figdata/F4.csv;reports/figures/table1.csv |
+| kvflow-prefetch_n16_s6_1200s_h27_3t_L3_epg_rq30 | kvflow-prefetch | 16 | 6 | MARGINAL | ft2tail>10s | reports/figdata/F1.csv;reports/figdata/F13.csv;reports/figdata/F14.csv;reports/figdata/F2.csv;reports/figdata/F4.csv;reports/figures/table1.csv |
+| lmcache_n16_s5_1200s_h27_3t_L3_epg_rq30 | lmcache | 16 | 5 | MARGINAL | ft2tail>10s | reports/figdata/F1.csv;reports/figdata/F13.csv;reports/figdata/F14.csv;reports/figdata/F2.csv;reports/figdata/F4.csv;reports/figures/table1.csv;results/INDEX.md |
+| lmcache_n16_s7_1200s_h27_3t_L3_epg_rq30 | lmcache | 16 | 7 | MARGINAL | ft2tail>10s | reports/figdata/F1.csv;reports/figdata/F13.csv;reports/figdata/F14.csv;reports/figdata/F2.csv;reports/figdata/F4.csv;reports/figures/table1.csv;results/INDEX.md |
+| mooncake_n16_s4_1200s_h27_3t_kv0.25_L3_epg_rq30 | mooncake | 16 | 4 | MARGINAL | lag>=1 | reports/figdata/F13.csv;reports/figdata/F14.csv;reports/figdata/F8.csv;reports/figures/frontier_data_README.md |
+| warm-all-lru_n16_s4_1200s_h27_3t_L3_cal1f | warm-all-lru | 16 | 4 | MARGINAL | lag>=1+ft2tail>10s | reports/study_counterfactual.md;reports/study_prefix_race_audit.md;reports/study_race_fix.md |
+| always-cloud-fcfs_n16_s4_1200s_h27_3t_kv0.5_L3_epg_rq30 | always-cloud-fcfs | 16 | 4 | SATURATED | lag>=5+ft2>=10 | reports/figdata/F13.csv;reports/figdata/F14.csv;reports/figdata/F8.csv;reports/figures/frontier_data_README.md |
+| always-cloud-fcfs_n16_s4_1200s_h27_3t_L3_epg_rq30 | always-cloud-fcfs | 16 | 4 | SATURATED | lag>=5 | reports/figdata/F1.csv;reports/figdata/F13.csv;reports/figdata/F14.csv;reports/figdata/F2.csv;reports/figdata/F4.csv;reports/figdata/READINESS.md;reports/figures/table1.csv |
+| always-cloud-fcfs_n16_s5_1200s_h27_3t_L3_epg_rq30_rerun | always-cloud-fcfs | 16 | 5 | SATURATED | lag>=5 | reports/figdata/F1.csv;reports/figdata/F13.csv;reports/figdata/F14.csv;reports/figdata/F2.csv;reports/figdata/F4.csv;reports/figures/frontier_data_README.md;reports/figures/table1.csv |
+| always-cloud-fcfs_n16_s5_1200s_h27_3t_kv0.5_L3_epg_rq30 | always-cloud-fcfs | 16 | 5 | SATURATED | lag>=5 | reports/figdata/F13.csv;reports/figdata/F14.csv;reports/figdata/F8.csv;reports/figures/frontier_data_README.md |
+| always-cloud-fcfs_n16_s6_1200s_h27_3t_L3_epg_rq30 | always-cloud-fcfs | 16 | 6 | SATURATED | lag>=5 | reports/baseline_matrix_table.md;reports/figdata/F1.csv;reports/figdata/F13.csv;reports/figdata/F14.csv;reports/figdata/F2.csv;reports/figdata/F4.csv;reports/figures/table1.csv |
+| always-cloud-fcfs_n16_s7_1200s_h27_3t_L3_epg_rq30 | always-cloud-fcfs | 16 | 7 | SATURATED | lag>=5 | reports/figdata/F1.csv;reports/figdata/F13.csv;reports/figdata/F14.csv;reports/figdata/F2.csv;reports/figdata/F4.csv;reports/figures/table1.csv;reports/study_d176_headline.md |
+| b7-edf-feasibility_n16_s4_1200s_h27_3t_L3_epg_rq30 | b7-edf-feasibility | 16 | 4 | SATURATED | lag>=5 | reports/figdata/F1.csv;reports/figdata/F13.csv;reports/figdata/F14.csv;reports/figdata/F2.csv;reports/figdata/F4.csv;reports/figdata/READINESS.md;reports/figures/table1.csv;results/INDEX.md |
+| b7-edf-feasibility_n16_s4_1200s_h27_3t_kv0.5_L3_epg_rq30 | b7-edf-feasibility | 16 | 4 | SATURATED | lag>=5+ft2>=10 | reports/figdata/F13.csv;reports/figdata/F14.csv;reports/figdata/F8.csv;reports/figures/frontier_data_README.md;results/INDEX.md |
+| b7-edf-feasibility_n16_s4_1200s_h27_3t_L3_epg_rq30_ms_rerun | b7-edf-feasibility | 16 | 4 | SATURATED | lag>=5+ft2>=10 | reports/figdata/F13.csv;reports/figdata/F14.csv |
+| b7-edf-feasibility_n16_s5_1200s_h27_3t_L3_epg_rq30_ms_rerun | b7-edf-feasibility | 16 | 5 | SATURATED | lag>=5 | reports/figdata/F13.csv;reports/figdata/F14.csv |
+| b7-edf-feasibility_n16_s5_1200s_h27_3t_kv0.5_L3_epg_rq30 | b7-edf-feasibility | 16 | 5 | SATURATED | lag>=5 | reports/figdata/F13.csv;reports/figdata/F14.csv;reports/figdata/F8.csv;reports/figures/frontier_data_README.md;results/INDEX.md |
+| b7-edf-feasibility_n16_s5_1200s_h27_3t_L3_epg_rq30 | b7-edf-feasibility | 16 | 5 | SATURATED | lag>=5+ft2>=10 | reports/figdata/F1.csv;reports/figdata/F13.csv;reports/figdata/F14.csv;reports/figdata/F2.csv;reports/figdata/F4.csv;reports/figures/table1.csv;results/INDEX.md |
+| confidence-cascade_n16_s5_1200s_h27_3t_L3_epg_rq30 | confidence-cascade | 16 | 5 | SATURATED | lag>=5 | reports/baseline_matrix_table.md;results/INDEX.md |
+| confidence-cascade_n16_s6_1200s_h27_3t_L3_epg_rq30 | confidence-cascade | 16 | 6 | SATURATED | lag>=5 | reports/baseline_matrix_table.md;results/INDEX.md |
+| confidence-cascade_n16_s7_1200s_h27_3t_L3_epg_rq30 | confidence-cascade | 16 | 7 | SATURATED | lag>=5 | reports/baseline_matrix_table.md;results/INDEX.md |
+| eco-llm_n16_s4_1200s_h27_3t_L2.5_epg_rq30 | eco-llm | 16 | 4 | SATURATED | lag>=5 | - |
+| eco-llm_n16_s4_1200s_h27_3t_kv0.25_L3_epg_rq30 | eco-llm | 16 | 4 | SATURATED | lag>=5 | reports/figdata/F13.csv;reports/figdata/F14.csv;reports/figdata/F8.csv;reports/figures/frontier_data_README.md;results/INDEX.md |
+| eco-llm_n16_s4_1200s_h27_3t_L3_epg_rq30 | eco-llm | 16 | 4 | SATURATED | lag>=5+ft2>=10 | - |
+| eco-llm_n16_s4_1200s_h27_3t_L3_epg_rq30_rerun | eco-llm | 16 | 4 | SATURATED | lag>=5+ft2>=10 | reports/figdata/F1.csv;reports/figdata/F13.csv;reports/figdata/F14.csv;reports/figdata/F2.csv;reports/figdata/F4.csv;reports/figdata/READINESS.md;reports/figures/frontier_data_README.md;reports/figures/table1.csv |
+| eco-llm_n16_s5_1200s_h27_3t_L3_epg_rq30 | eco-llm | 16 | 5 | SATURATED | lag>=5 | reports/figdata/F1.csv;results/INDEX.md |
+| eco-llm_n16_s5_1200s_h27_3t_L3_epg_rq30_rerun_rerun | eco-llm | 16 | 5 | SATURATED | lag>=5 | reports/figdata/F13.csv;reports/figdata/F14.csv;results/INDEX.md |
+| eco-llm_n16_s6_1200s_h27_3t_L3_epg_rq30_rerun | eco-llm | 16 | 6 | SATURATED | crash-signature+lag>=5 | reports/figdata/F1.csv;reports/figdata/F13.csv;reports/figdata/F14.csv;reports/figdata/F2.csv;reports/figdata/F4.csv;reports/figures/frontier_data_README.md;reports/figures/table1.csv |
+| eco-llm_n20_s4_1200s_h27_3t_L3_epg_rq30 | eco-llm | 20 | 4 | SATURATED | crash-signature+lag>=5+ft2>=10 | - |
+| eco-llm_n24_s4_1200s_h27_3t_L3_epg_rq30 | eco-llm | 24 | 4 | SATURATED | crash-signature+lag>=5+ft2>=10 | - |
+| kvflow-prefetch_n16_s4_1200s_h27_3t_L3_epg_rq30 | kvflow-prefetch | 16 | 4 | SATURATED | lag>=5 | reports/figdata/F1.csv;reports/figdata/F13.csv;reports/figdata/F14.csv;reports/figdata/F2.csv;reports/figdata/F4.csv;reports/figdata/READINESS.md;reports/figures/table1.csv |
+| kvflow-prefetch_n16_s7_1200s_h27_3t_L3_epg_rq30 | kvflow-prefetch | 16 | 7 | SATURATED | lag>=5 | reports/figdata/F1.csv;reports/figdata/F13.csv;reports/figdata/F14.csv;reports/figdata/F2.csv;reports/figdata/F4.csv;reports/figures/table1.csv |
+| mooncake_n16_s4_1200s_h27_3t_L3_epg_rq30_out-k3-d120 | mooncake | 16 | 4 | SATURATED | crash-signature+lag>=5 | reports/figdata/F13.csv;reports/figdata/F14.csv |
+| mooncake_n16_s4_1200s_h27_3t_L5_epg_rq30 | mooncake | 16 | 4 | SATURATED | lag>=5+ft2>=10 | - |
+| mooncake_n16_s4_1200s_h27_3t_L3_epg_rq30 | mooncake | 16 | 4 | SATURATED | lag>=5+ft2>=10 | reports/figdata/F1.csv;reports/figdata/F13.csv;reports/figdata/F14.csv;reports/figdata/F2.csv;reports/figdata/F4.csv;reports/figdata/READINESS.md;reports/figures/l25_recut.csv;reports/figures/table1.csv;results/INDEX.md |
+| mooncake_n16_s4_1200s_h27_3t_L3_epg_rq30_out-k5-d120 | mooncake | 16 | 4 | SATURATED | lag>=5+ft2>=10 | reports/figdata/F13.csv;reports/figdata/F14.csv |
+| mooncake_n16_s4_1200s_h27_3t_kv0.5_L3_epg_rq30 | mooncake | 16 | 4 | SATURATED | lag>=5+ft2>=10 | reports/figdata/F13.csv;reports/figdata/F14.csv;reports/figdata/F8.csv;reports/figures/frontier_data_README.md;results/INDEX.md |
+| mooncake_n16_s5_1200s_h27_3t_L3_epg_rq30 | mooncake | 16 | 5 | SATURATED | lag>=5 | reports/figdata/F1.csv;reports/figdata/F13.csv;reports/figdata/F14.csv;reports/figdata/F2.csv;reports/figdata/F4.csv;reports/figures/table1.csv;results/INDEX.md |
+| mooncake_n16_s5_1200s_h27_3t_kv0.5_L3_epg_rq30 | mooncake | 16 | 5 | SATURATED | lag>=5 | reports/figdata/F13.csv;reports/figdata/F14.csv;reports/figdata/F8.csv;reports/figures/frontier_data_README.md |
+| mooncake_n16_s6_1200s_h27_3t_L3_epg_rq30 | mooncake | 16 | 6 | SATURATED | lag>=5 | reports/figdata/F1.csv;reports/figdata/F13.csv;reports/figdata/F14.csv;reports/figdata/F2.csv;reports/figdata/F4.csv;reports/figures/table1.csv;results/INDEX.md |
+| mooncake_n20_s4_1200s_h27_3t_L3_epg_rq30 | mooncake | 20 | 4 | SATURATED | crash-signature+lag>=5+ft2>=10 | research/study_d346_coordrx_diagnosis.md |
+| mooncake_n24_s4_1200s_h27_3t_L3_epg_rq30 | mooncake | 24 | 4 | SATURATED | crash-signature+lag>=5+ft2>=10 | - |
+| mooncake_n32_s4_1200s_h27_3t_c3-11-2_L3_epg_rq30_rep2 | mooncake | 32 | 4 | SATURATED | crash-signature+lag>=5+ft2>=10 | - |
+| mooncake_n32_s4_1200s_h27_3t_c3-11-2_L3_epg_rq30 | mooncake | 32 | 4 | SATURATED | crash-signature+lag>=5+ft2>=10 | - |
+| querystream-proactive_n16_s4_1200s_h27_3t_L3_epg | querystream-proactive | 16 | 4 | SATURATED | lag>=5 | results/INDEX.md |
+| querystream-proactive_n16_s4_1200s_h27_3t_kv0.5_L3_epg_rq30 | querystream-proactive | 16 | 4 | SATURATED | lag>=5+ft2>=10 | reports/figdata/F13.csv;reports/figdata/F14.csv;reports/figdata/F8.csv;reports/figures/frontier_data_README.md |
+| querystream-proactive_n16_s4_1200s_h27_3t_L3_epg_rq30 | querystream-proactive | 16 | 4 | SATURATED | lag>=5+ft2>=10 | reports/figdata/F1.csv;reports/figdata/F13.csv;reports/figdata/F14.csv;reports/figdata/F2.csv;reports/figdata/F4.csv;reports/figdata/READINESS.md;reports/figures/table1.csv |
+| querystream-proactive_n16_s5_1200s_h27_3t_L3_epg_rq30 | querystream-proactive | 16 | 5 | SATURATED | lag>=5 | reports/figdata/F1.csv;reports/figdata/F13.csv;reports/figdata/F14.csv;reports/figdata/F2.csv;reports/figdata/F4.csv;reports/figures/table1.csv |
+| querystream-proactive_n16_s5_1200s_h27_3t_L3_epg | querystream-proactive | 16 | 5 | SATURATED | lag>=5+ft2>=10 | reports/study_saturation_knee.md;results/INDEX.md |
+| querystream-proactive_n16_s5_1200s_h27_3t_kv0.5_L3_epg_rq30 | querystream-proactive | 16 | 5 | SATURATED | lag>=5 | reports/figdata/F13.csv;reports/figdata/F14.csv;reports/figdata/F8.csv;reports/figures/frontier_data_README.md |
+| querystream-proactive_n16_s6_1200s_h27_3t_L3_epg_rq30 | querystream-proactive | 16 | 6 | SATURATED | lag>=5 | reports/figdata/F1.csv;reports/figdata/F13.csv;reports/figdata/F14.csv;reports/figdata/F2.csv;reports/figdata/F4.csv;reports/figures/table1.csv |
+| querystream-proactive_n16_s7_1200s_h27_3t_L3_epg_rq30 | querystream-proactive | 16 | 7 | SATURATED | lag>=5 | reports/baseline_matrix_table.md;reports/figdata/F1.csv;reports/figdata/F13.csv;reports/figdata/F14.csv;reports/figdata/F2.csv;reports/figdata/F4.csv;reports/figures/table1.csv |
+| simplestream_n20_s4_1200s_h27_3t_L3_epg_rq30_rep2 | simplestream | 20 | 4 | SATURATED | crash-signature+lag>=5+ft2>=10 | - |
+| simplestream_n20_s4_1200s_h27_3t_L3_epg_rq30 | simplestream | 20 | 4 | SATURATED | crash-signature+lag>=5+ft2>=10 | research/AUTONOMOUS_LOOP_2026-11-26.md;research/OVERNIGHT_HANDOFF_H100.md |
+| simplestream_n24_s4_1200s_h27_3t_L3_epg_rq30 | simplestream | 24 | 4 | SATURATED | crash-signature+lag>=5+ft2>=10 | - |
+| warm-all-lru_n16_s4_1200s_h27_3t_L3_epg_rf | warm-all-lru | 16 | 4 | SATURATED | lag>=5+ft2>=10 | reports/study_prefix_race_audit.md;reports/study_v5_rules.md;results/INDEX.md |
+| warm-all-lru_n16_s4_1200s_h27_3t_L3_epg_rq30 | warm-all-lru | 16 | 4 | SATURATED | lag>=5 | reports/figdata/F1.csv;reports/figdata/F13.csv;reports/figdata/F14.csv;reports/figdata/F2.csv;reports/figdata/F4.csv;reports/figdata/READINESS.md;reports/figures/table1.csv;results/INDEX.md |
+| warm-all-lru_n16_s4_1200s_h27_3t_kv0.5_L3_epg_rq30 | warm-all-lru | 16 | 4 | SATURATED | lag>=5+ft2>=10 | reports/figdata/F13.csv;reports/figdata/F14.csv;reports/figdata/F8.csv;reports/figures/frontier_data_README.md |
+| warm-all-lru_n16_s4_1200s_h27_3t_kv0.25_L3_epg_rf | warm-all-lru | 16 | 4 | SATURATED | lag>=5+ft2>=10 | reports/study_prefix_race_audit.md;results/INDEX.md |
+| warm-all-lru_n16_s4_1200s_h27_3t_L3_epg | warm-all-lru | 16 | 4 | SATURATED | lag>=5 | reports/study_policy_v2_gate.md;reports/study_prefix_race_audit.md |
+| warm-all-lru_n16_s4_1200s_h27_3t_L3_cal1f_rf | warm-all-lru | 16 | 4 | SATURATED | lag>=5+ft2>=10 | results/INDEX.md |
+| warm-all-lru_n16_s5_1200s_h27_3t_kv0.5_L3_epg_rq30 | warm-all-lru | 16 | 5 | SATURATED | lag>=5+ft2>=10 | reports/figdata/F13.csv;reports/figdata/F14.csv;reports/figdata/F8.csv;reports/figures/frontier_data_README.md;results/INDEX.md |
+| warm-all-lru_n16_s5_1200s_h27_3t_L3_epg_rerun | warm-all-lru | 16 | 5 | SATURATED | lag>=5+ft2>=10 | results/INDEX.md |
+| warm-all-lru_n16_s5_1200s_h27_3t_L3_epg_rq30 | warm-all-lru | 16 | 5 | SATURATED | lag>=5+ft2>=10 | reports/figdata/F1.csv;reports/figdata/F13.csv;reports/figdata/F14.csv;reports/figdata/F2.csv;reports/figdata/F4.csv;reports/figures/table1.csv;results/INDEX.md |
+| warm-all-lru_n16_s6_1200s_h27_3t_L3_epg_rq30 | warm-all-lru | 16 | 6 | SATURATED | lag>=5+ft2>=10 | reports/figdata/F1.csv;reports/figdata/F13.csv;reports/figdata/F14.csv;reports/figdata/F2.csv;reports/figdata/F4.csv;reports/figures/table1.csv;results/INDEX.md |
+| warm-all-lru_n16_s7_1200s_h27_3t_L3_epg_rq30 | warm-all-lru | 16 | 7 | SATURATED | lag>=5+ft2>=10 | reports/figdata/F1.csv;reports/figdata/F13.csv;reports/figdata/F14.csv;reports/figdata/F2.csv;reports/figdata/F4.csv;reports/figures/table1.csv;results/INDEX.md |
+| warm-all-lru-reactive_n20_s4_1200s_h27_3t_L3_epg_ls20 | warm-all-lru-reactive | 20 | 4 | SATURATED | lag>=5+ft2>=10 | results/INDEX.md |
+| warm-all-lru-reactive_n20_s5_1200s_h27_3t_L3_epg_ls20 | warm-all-lru-reactive | 20 | 5 | SATURATED | lag>=5+ft2>=10 | results/INDEX.md |

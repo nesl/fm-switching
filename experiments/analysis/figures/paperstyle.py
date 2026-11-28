@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import subprocess
 from pathlib import Path
@@ -118,6 +119,32 @@ def status_tag(statuses) -> str | None:
     return None
 
 
+# ---- D346 harness annotation (D349): cells listed in reports/OLD_DATA_cells_D346.md are annotated, never deleted ----
+D346_TAG = "OLD DATA: harness unfixed (D346)"
+D346_LIST = REPO / "reports/OLD_DATA_cells_D346.md"
+
+
+def d346_cells() -> set:
+    """Cell names flagged SATURATED or MARGINAL in the D346 list (first column of each table row)."""
+    cells = set()
+    for line in D346_LIST.read_text().splitlines():
+        if line.startswith("| ") and ("SATURATED" in line or "MARGINAL" in line):
+            cells.add(line.split("|")[1].strip())
+    return cells
+
+
+def d346_hits(rows, extra_cells=()) -> list:
+    """Flagged cells a figure uses: run_dir basenames of its plotted rows, plus explicit extra cell names."""
+    flagged = d346_cells()
+    hits = set(c for c in extra_cells if c in flagged)
+    for r in rows or []:
+        if isinstance(r, dict) and r.get("run_dir"):
+            base = os.path.basename(str(r["run_dir"]).rstrip("/"))
+            if base in flagged:
+                hits.add(base)
+    return sorted(hits)
+
+
 def legend_label(arm: str) -> str:
     """Legend text with status, e.g. 'COVEX (old: rung 3)' or 'COVEX (dev)'."""
     if arm in COVEX_DEV:
@@ -156,11 +183,13 @@ def style_axes(ax, xgrid: bool = True):
     ax.tick_params(axis="both", length=0, labelsize=FS_TEXT, colors=COLORS["ink"])
 
 
-def add_status_tag(fig, statuses, mode: str):
-    """Small grey corner tag: OLD DATA / DEV DATA; nothing for FINAL."""
+def add_status_tag(fig, statuses, mode: str, d346=()):
+    """Small grey corner tags: OLD DATA / DEV DATA (top), and the D346 harness tag when a flagged cell is used."""
     tag = status_tag(statuses)
     if tag:
         fig.text(0.99, 0.985, tag, ha="right", va="top", fontsize=5.5, color=COLORS["tag"])
+    if d346:
+        fig.text(0.99, 0.945 if tag else 0.985, D346_TAG, ha="right", va="top", fontsize=5.5, color=COLORS["tag"])
     return tag
 
 
@@ -188,28 +217,31 @@ def fix_pgf_right_labels(path: Path) -> int:
 
 
 def save_figure(build, stem: str, width_in: float, height_in: float, statuses, rows, caption_body: str,
-                extra=None):
+                extra=None, d346_cells=()):
     """build(fig, mode) draws into fig. Writes FNN.pgf (fixed-edge labels), FNN.png (agg, 300 dpi),
     FNN.caption.txt (status-prefixed caption), FNN.rows.json (provenance). Returns the caption text."""
     rc_setup()
     OUTDIR.mkdir(parents=True, exist_ok=True)
+    hits = d346_hits(rows, d346_cells)
     fig = new_figure(width_in, height_in, "pgf")
     build(fig, "pgf")
     tag = status_tag(statuses)
-    if tag:
-        add_status_tag(fig, statuses, "pgf")
+    if tag or hits:
+        add_status_tag(fig, statuses, "pgf", hits)
     pgf = OUTDIR / f"{stem}.pgf"
     fig.savefig(pgf)
     fix_pgf_right_labels(pgf)
     fig2 = new_figure(width_in, height_in, "agg")
     build(fig2, "agg")
-    if tag:
-        add_status_tag(fig2, statuses, "agg")
+    if tag or hits:
+        add_status_tag(fig2, statuses, "agg", hits)
     fig2.savefig(OUTDIR / f"{stem}.png", dpi=300)
     prefix = f"[PLACEHOLDER: {tag or 'FINAL'}{', ' + extra if extra else ''}] "
+    if hits:
+        prefix = f"[{D346_TAG}] " + prefix
     caption = prefix + caption_body
     (OUTDIR / f"{stem}.caption.txt").write_text(caption + "\n")
-    write_rows(stem, rows, statuses, extra)
+    write_rows(stem, rows, statuses, extra, hits)
     return caption
 
 
@@ -221,9 +253,10 @@ def sha256(path) -> str:
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def write_rows(stem: str, rows, statuses, extra=None):
+def write_rows(stem: str, rows, statuses, extra=None, d346=()):
     """Provenance JSON: every plotted row with its status, arm, seed, run_dir, run_commit, pipeline sha."""
     out = {"figure": stem, "git_sha": git_sha(), "status_tag": status_tag(statuses) or "FINAL",
+           "d346_tag": D346_TAG if d346 else None, "d346_flagged_cells": list(d346),
            "device_color_note": DEVICE_PURPLE_NOTE, "extra": extra, "rows": rows}
     (OUTDIR / f"{stem}.rows.json").write_text(json.dumps(out, indent=1, default=str))
 
