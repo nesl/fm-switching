@@ -1,0 +1,88 @@
+== (3) CONFIG READ-BACK TABLE (strict readers the coordinator uses; True/False) ==
+switch                noplan    rung3     p0b       cand-tl   
+plan_state            False     True      True      True      
+offload_controls      True      True      True      True      
+touch_requests        True      True      True      True      
+state_priced_costs    True      True      True      True      
+belief_apply          True      True      True      True      
+deficit_feed          True      True      True      True      
+ordering              True      True      True      True      
+split                 True      True      True      True      
+release_recheck       True      True      True      True      
+planner_reads_feed    True      True      True      True      
+qcache_key_fix        True      True      True      True      
+d162_pricing          True      True      True      True      
+predictive_belief     False     False     True      True      
+engine_resync         False     False     True      True      
+pb_wire_tokens        False     False     True      True      
+pb_host_engine_model  False     False     True      True      
+book_belief           False     False     True      True      
+la_arrival            False     False     False     True      
+pb_touch_guard        False     False     False     True      
+catchup_prefill       False     False     False     False     
+_qp (harness tag)     no        no        no        YES (cell tag)
+
+final_ladder_one_cell `switches_read_back`:
+  noplan   {"qcache_key_fix_D188": true, "release_recheck_D179_4": true, "release_recheck_types": ["alert"]}
+  rung3    {"qcache_key_fix_D188": true, "release_recheck_D179_4": true, "release_recheck_types": ["alert"]}
+  p0b      {"qcache_key_fix_D188": true, "release_recheck_D179_4": true, "release_recheck_types": ["alert"]}
+  cand-tl  {"qcache_key_fix_D188": true, "release_recheck_D179_4": true, "release_recheck_types": ["alert"]}
+
+== consecutive diffs of the switch table (must be EXACTLY the named component) ==
+  noplan   -> rung3    differs in ['plan_state']  expected ['plan_state']  PASS
+  rung3    -> p0b      differs in ['book_belief', 'engine_resync', 'pb_host_engine_model', 'pb_wire_tokens', 'predictive_belief']  expected ['book_belief', 'engine_resync', 'pb_host_engine_model', 'pb_wire_tokens', 'predictive_belief']  PASS
+  p0b      -> cand-tl  differs in ['la_arrival', 'pb_touch_guard']  expected ['la_arrival', 'pb_touch_guard']  PASS
+
+== consecutive diffs of EVERY scalar instance attribute on arm / arm._rules / arm._rules._base ==
+  noplan   -> rung3    1 attribute(s) differ:
+      arm.plan_state                               False -> True
+  rung3    -> p0b      5 attribute(s) differ:
+      arm.live2_book_belief_uncached               '<absent>' -> True
+      arm.live2_pb_engine_resync                   '<absent>' -> True
+      arm.live2_pb_host_engine_model               '<absent>' -> True
+      arm.live2_pb_wire_tokens                     '<absent>' -> True
+      arm.live2_predictive_belief                  '<absent>' -> True
+  p0b      -> cand-tl  4 attribute(s) differ:
+      arm.live2_la_arrival_admission               '<absent>' -> True
+      arm.live2_pb_touch_guard                     '<absent>' -> True
+      base.live2_la_arrival_admission              '<absent>' -> True
+      rules.live2_la_arrival_admission             '<absent>' -> True
+
+== consecutive diffs of live2_describe() (flattened, arm/arm_version removed) ==
+  noplan   -> rung3    1 key(s): ['covex_v6_state.plan_state']
+  rung3    -> p0b      0 key(s): []
+  p0b      -> cand-tl  0 key(s): []
+
+== (2) SEEDED COUNTERS (published zero, present AND 0 at construction) ==
+  covex-v6-fair-final-noplan: published zero keys 6: ['state_decisions', 'state_deviations', 'state_hold_back_enacted', 'state_slice_enacted', 'state_touch_emitted', 'submitted_touch']
+  covex-v6-fair-final-p0b: published zero keys 7: ['la_arrival_evals', 'la_decision_changed_vs_isolated', 'la_est_greater', 'la_est_isolated_milli_sum', 'la_est_loadaware_milli_sum', 'la_queued_ahead_positive', 'la_queued_ahead_tokens_sum']
+  rung3    control arm carries NO seeded key at construction: True
+  cand-tl  control arm carries NO seeded key at construction: True
+
+== (1) NEGATIVE CONTROLS: a flipped switch must make the constructor / read-back RAISE ==
+  PASS raises(Ablati) make_noplan with make_rung3 forcing touch_requests=False   covex-v6-fair-final-noplan (noplan) switch read-back mismatch: touch_requests read False (bool), expected True
+  PASS raises(Ablati) make_noplan with make_rung3 forcing offload_controls=False covex-v6-fair-final-noplan (noplan) switch read-back mismatch: offload_controls read False (bool), expected Tr
+  PASS raises(Ablati) make_noplan with make_rung3 forcing state_priced_costs=False covex-v6-fair-final-noplan (noplan) switch read-back mismatch: state_priced_costs read False (bool), expected 
+  PASS raises(Ablati) make_noplan with make_rung3 forcing belief_apply=False     covex-v6-fair-final-noplan (noplan) switch read-back mismatch: belief_apply read False (bool), expected True
+  PASS raises(Ablati) make_noplan with make_rung3 forcing plan_state=True        covex-v6-fair-final-noplan (noplan) switch read-back mismatch: plan_state read True (bool), expected False
+  PASS raises(Ablati) make_p0b with make_rung3 forcing book_belief=False         covex-v6-fair-final-p0b (p0b) switch read-back mismatch: book_belief read False (bool), expected True
+  PASS raises(Ladder) make_p0b with make_rung3 forcing engine_resync=False       pb_host_engine_model requires predictive_belief and engine_resync
+  PASS raises(Ablati) make_p0b with make_rung3 forcing pb_wire_tokens=False      covex-v6-fair-final-p0b (p0b) switch read-back mismatch: pb_wire_tokens read False (bool), expected True
+  PASS raises(Ablati) make_p0b with make_rung3 forcing pb_host_engine_model=False covex-v6-fair-final-p0b (p0b) switch read-back mismatch: pb_host_engine_model read False (bool), expected True
+  PASS raises(Ablati) make_p0b with make_rung3 forcing la_arrival=True           covex-v6-fair-final-p0b (p0b) switch read-back mismatch: la_arrival read True (bool), expected False
+  PASS raises(Ablati) make_p0b with make_rung3 forcing pb_touch_guard=True       covex-v6-fair-final-p0b (p0b) switch read-back mismatch: pb_touch_guard read True (bool), expected False
+  PASS raises(Ladder) make_p0b with make_rung3 forcing predictive_belief=False   engine_resync requires predictive_belief
+  PASS raises(Ablati) post-construction flip of live2_touch_requests on noplan   covex-v6-fair-final-noplan (noplan) switch read-back mismatch: touch_requests read False (bool), expected True
+  PASS raises(Ablati) post-construction flip of live2_pb_touch_guard on p0b      covex-v6-fair-final-p0b (p0b) switch read-back mismatch: pb_touch_guard read True (bool), expected False
+  PASS raises(Ablati) la_arrival set on the inner HybridArm only (chain disagreement) la_arrival disagrees across the delegation chain: [False, False, True]
+  PASS raises(Ablati) caller passes plan_state=True to noplan                    covex-v6-fair-final-noplan fixes ['plan_state', 'offload_controls', 'touch_requests', 'state_priced_costs', 'b
+  PASS raises(Ablati) caller passes la_arrival=True to p0b                       covex-v6-fair-final-p0b fixes ['predictive_belief', 'book_belief', 'engine_resync', 'pb_wire_tokens', 'pb_host
+  PASS raises(Ablati) positive control inverse: rung3 read as noplan             covex-v6-fair-final (noplan) switch read-back mismatch: plan_state read True (bool), expected False
+  PASS positive control: committed covex-v6-fair-final reads back as rung3
+  PASS positive control: committed covex-v6-fair-final-cand-tl reads back as candtl
+
+== registry ==
+  covex-v6-fair-final-noplan     registered=True factory_flag=True
+  covex-v6-fair-final-p0b        registered=True factory_flag=True
+  PASS typo name raises KeyError: "unknown arm 'covex-v6-fair-final-noplna'; known: ['always-c
+ALL PASS

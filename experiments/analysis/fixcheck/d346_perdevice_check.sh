@@ -24,8 +24,9 @@ cd "$REPO" || { echo "no repo $REPO"; exit 1; }
 # ---- expected trees of the FINAL configuration (computed on flash in a scratch repo: origin/main d2e5cc68 + queueB_full_rebased.patch + queueB_A_migration.patch;
 #      BEFORE this change: orchestration 45706220 (bundle + per-device client), live2 2f5943ce unchanged; the earlier values of this script: orchestration 45706220).
 # USER RULING D: EXP_ORCH and EXP_LIVE2 below are the trees AFTER the single-type RATIOS_3 keys (1:0:0, 0:1:0, 0:0:1; fleet/trace.py + fleet/tests/test_ratios3_single_type.py); previously orchestration abc4c58b, live2 27b98da4.
-EXP_ORCH=888340cc821a098f63f23eb199cf62c16d2d10e6
-EXP_LIVE2=30f9041d4378a2a03016b9f01626bde8b1649c18
+# D354 ablation arms (new live2/arms_v6ablate.py + a 7-line registration hook in live2/arms.py): EXP_ORCH and EXP_LIVE2 are the trees AFTER it; previously orchestration 888340cc, live2 30f9041d.
+EXP_ORCH=23b70b44e2128257d4a5536fc80985272bb937c9
+EXP_LIVE2=236f9e3bdf949c382349eae4979f076212d0c371
 EXP_LIB=b84c63cb663be2ed007541c64c82532b116003f0
 EXP_SEMBER=ee3970cba579a939f3696aa05a3c93893122377a
 EXP_COST=17474b56859f48042c33ac9c93285432fb745eeb

@@ -1,0 +1,15 @@
+modules in the noplan arm's class chain: ['arms_final_ladder', 'arms_v5rules2', 'arms_v6c5', 'arms_v6fairfeed', 'arms_v6rr', 'arms_v6state', 'hybrid.hybrid_arm']
+PRODUCERS of a KEEP_GPU_WARM SessionAction in that chain:
+   arms_v6state.py:902  extra.append(SessionAction(session_id=sid, action="KEEP_GPU_WARM"))
+planner early return at arms_v6state.py:765 precedes the producer at :902 -> unreachable with plan_state False: True
+coordinator read sites of the four kept-on flags:
+   coordinator.py:294  self._offload_controls = OP.arm_enables(arm)
+   coordinator.py:298  self._touch_requests = TP.arm_enables(arm)
+   coordinator.py:300  self._state_priced_costs = TP.arm_enables_state_pricing(arm)
+   coordinator.py:435  self._belief_apply = bool(BELIEF_CORRECTION == "apply"
+   coordinator.py:492  offload_controls=self._offload_controls,
+   coordinator.py:1234  if self._touch_requests:
+   coordinator.py:1276  if (self._d261_cold_unlatch and self._belief_apply
+   coordinator.py:1683  if self._state_priced_costs:
+   coordinator.py:2017  kv_transfer_params=OP.params_for(d.type, self._offload_controls),
+   coordinator.py:2335  if not self._belief_apply:
