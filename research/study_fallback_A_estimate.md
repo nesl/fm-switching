@@ -1,0 +1,3 @@
+Fallback A estimate (backlog thinning on reconnect). All file:line read from origin/main c0bf89b9. All hours/times ESTIMATES. Nothing built.
+Touch points: fleet/trace.py:1112-1138 (deferral, t->t_out1 at 1122; marks 1133); fleet/emulator.py:407 _plan_link_events, 459 _on_sync_pull, 486 _history_arrived_held, 677 history_batch dispatch, 515 _upload; links.py:157 send; cstate.py:411 history_append, 428 link_sync_release; coordinator.py:1878 refs=list(s.frames), 1650-1656 piece build, 2037 pb_wire_tokens; predictive_belief.py:142,477.
+Accuracy anchor: reports/study_rh1_history_ladder.md: RICH 50% frames -6.98pp [-9.42,-4.53], 25% -9.47pp [-12.46,-6.48] vs K1 (n=845, 32B, 1fps video, whole-session thinning).
