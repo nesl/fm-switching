@@ -19,7 +19,7 @@ cd "$REPO" || { echo "no repo $REPO"; exit 1; }
 # ---- expected trees AFTER the bundle (computed on flash in a scratch repo from origin/main 922ca0ae + fix_bundle.diff; BEFORE: orchestration 1ceffff1 live2 a6e78656)
 EXP_ORCH=f4ddef1595d5c71db4e2d0f95c98f638ef7bc50a
 EXP_LIVE2=365f97b6a6a385156d0844e500b983907cbad2ac
-EXP_BASE=41c430d75ce8ec1fdf8db7fb687bb44733a31d32
+EXP_BASE=4d6dc5dabcb22996d1d2dc624187902278073b3b
 EXP_DIAG=421e43e59ebd074c38ed3f64cc3c4a3e7c1f47a9
 export CUDA_VISIBLE_DEVICES=GPU-4f1d7e47-e769-a289-4860-e71c0d97267c
 export F_GPU_UUID=$CUDA_VISIBLE_DEVICES CLEAN_GPU_UUID=$CUDA_VISIBLE_DEVICES
