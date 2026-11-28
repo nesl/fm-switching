@@ -636,6 +636,8 @@ def run(a) -> Dict[str, Any]:
                          "n_recall_first_token", "n_recall_letter_differs", "recall_letter_diffs",
                          "n_monitor_score_differs")}
     rm["callback_errors"] = (res.get("backend") or {}).get("n_callback_errors")
+    if (res.get("backend") or {}).get("http_client_mode") is not None:      # live path only: a dry run keeps its run_meta unchanged
+        rm["http_client_mode"] = res["backend"]["http_client_mode"]
     (rdir / "run_meta.json").write_text(json.dumps(rm, indent=2, sort_keys=True) + "\n")
     (rdir / "coordinator_result.json").write_text(
         json.dumps(res, indent=1, default=str) + "\n")
