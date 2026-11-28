@@ -20,8 +20,10 @@ cd "$REPO"
 # 0. server, exactly as ss2_cloud_run.py did (study_live2_pilot.start_server(27.0): served "32BI", port 8031,
 #    --enable-prefix-caching, mm-processor-kwargs shortest_edge 4096 longest_edge 16777216, vLLM 0.31.0).
 #    Run in its own shell and leave it up for the whole sequence:
-#      cd $REPO/experiments/casestudy && CUDA_VISIBLE_DEVICES=<gpu> python3 -c \
-#        "import study_live2_pilot as PL; s,i,_=PL.start_server(27.0); print(i); import time; time.sleep(10**6)"
+#      cd $REPO && CUDA_VISIBLE_DEVICES=<gpu> python3 -c \
+#        "import sys; sys.path.insert(0,'experiments/orchestration'); import study_live2_pilot as PL; s,i,_=PL.start_server(27.0); print(i); import time; time.sleep(10**6)"
+#    MUST run from the REPO ROOT (study_live2_pilot lives in experiments/orchestration; relative logs/ path; from experiments/casestudy it fails
+#    with FileNotFoundError, as it did on the H100).
 #    (use the same helper module path ss2_cloud_run.py imports; confirm the served name with curl $SRV/models)
 
 # 1. image audit (CPU, 1 min): do the staged files and the manifest PNGs carry the same bytes? Decides the Orin plan.
