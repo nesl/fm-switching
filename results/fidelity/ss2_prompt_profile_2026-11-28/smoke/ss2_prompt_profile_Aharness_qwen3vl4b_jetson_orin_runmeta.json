@@ -1,0 +1,17 @@
+{
+ "run_tag": "ssprof-A-harness-device-20261128T092005",
+ "server": "http://127.0.0.1:8000/v1",
+ "served_model": "qwen3vl4b",
+ "started": "2026-11-28 09:20:05",
+ "format": "A",
+ "wrap": "harness",
+ "model": "device",
+ "n_planned": 3,
+ "header": "D2 history",
+ "concurrency": "one request at a time (sequential); every latency is single-request",
+ "caching": "prefix caching on; harness wrap: per-question cache_salt + client uuid unique to the run tag, so text and multimodal caches cannot serve a question warm (cold single-shot); offline wrap: no uuid, multimodal cache keyed by image content, repeated RefSpatial images warm within the pass as in the committed StudySS2 run",
+ "frames_root": "/home/nesl/data/live2/frames_by_ref",
+ "data_root": "/dev/shm/ss2_data",
+ "harness_image_src": "manifest",
+ "stopped": "2026-11-28 09:20:12"
+}
