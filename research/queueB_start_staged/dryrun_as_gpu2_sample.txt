@@ -1,0 +1,39 @@
+rc 0
+== queue B plan (DRY-RUN) for GPU 2 GPU-4f1d7e47-e769-a289-4860-e71c0d97267c, NUMA node 0
+-- queues.local.conf (/tmp/qbtest_759h9vpb/q/queues.local.conf): lines WOULD be written
+   B_CPUS=16-27,29-31,80-91,93-95
+   B_GPU_UUID=GPU-4f1d7e47-e769-a289-4860-e71c0d97267c
+-- per-queue resources (all from queues.conf, B column)
+   repo          /tmp/qbtest_759h9vpb/repoB
+   port          8032   pidfile /tmp/qbtest_759h9vpb/home/data/live2/queues/B.pids   tmux session frozengrid_b
+   raw / runs    /tmp/qbtest_759h9vpb/rawb/runs   (committed copies /tmp/qbtest_759h9vpb/repoB/results/orchestration/live2/frozen_test/runs)
+   log           /tmp/qbtest_759h9vpb/repoB/results/orchestration/live2/frozen_test/frozen_grid_b.log
+   monitor log   /tmp/qbtest_759h9vpb/repoB/results/orchestration/live2/pilot_b/pilot_monitor.jsonl   pilot work /tmp/qbtest_759h9vpb/pw (FM_PILOT_OUT / FM_PILOT_WORK)
+   STOP / HOLD   /tmp/qbtest_759h9vpb/home/data/live2/queues/B/STOP   /tmp/qbtest_759h9vpb/watchdog_b/HOLD
+   vLLM cache    /tmp/qbtest_759h9vpb/vc (+ triton, inductor)
+   cells file    /tmp/qbtest_759h9vpb/home/data/live2/queues/B/CELLS   claim dir (SHARED with A) /tmp/qbtest_759h9vpb/home/data/live2/claims
+   CUDA_VISIBLE_DEVICES / F_GPU_UUID / CLEAN_GPU_UUID = GPU-4f1d7e47-e769-a289-4860-e71c0d97267c (set by the driver from Q_GPU_UUID); watchdog B reads B_GPU_UUID from the same conf
+   ablation file /tmp/qbtest_759h9vpb/home/data/live2/queues/B/CELLS_ablation: 24 cells (expected 24)  | A's list: /tmp/qbtest_759h9vpb/home/data/live2/queues/A_CELLS
+   WARN B_REPO /tmp/qbtest_759h9vpb/repoB does not exist (clone origin there first)
+   WARN V6_GATE_OK missing in A or B: build B's from A's with the ablation list's line first
+-- cron line to ADD for B (printed only; the crontab is never edited here):
+   */10 * * * * bash /home/pragya/Desktop/fm-switching-b/experiments/orchestration/h100_overnight_watchdog_b.sh >> /home/pragya/data/live2/watchdog/cron.log 2>&1
+-- matching cell on B first (covex-v6-fair-final-cand-tl_n16_s1_1200s_h27_3t_L3_epg_rq30_qp), judged on scored outcomes:
+   (B_REPO /tmp/qbtest_759h9vpb/repoB not present here: printing from conf only)
+   cell covex-v6-fair-final-cand-tl_n16_s1_1200s_h27_3t_L3_epg_rq30_qp (arm covex-v6-fair-final-cand-tl n 16 seed 1 tag _L3_epg_rq30_qp)
+   REF=results/orchestration/live2/frozen_test/runs/covex-v6-fair-final-cand-tl_n16_s1_1200s_h27_3t_L3_epg_rq30_qp  NEW=/tmp/qbtest_759h9vpb/rawb/matching/runs/covex-v6-fair-final-cand-tl_n16_s1_1200s_h27_3t_L3_epg_rq30_qp_gpub
+   env: FM_SS_FORMAT=B LIVE2_SS_TEXT_LOG=1 FAIR_TABLE=v2 FM_HELDOUT=1 FM_QUEUE=B CUDA_VISIBLE_DEVICES=GPU-4f1d7e47-e769-a289-4860-e71c0d97267c
+   CMD: taskset -c 16-27,29-31,80-91,93-95 /tmp/qbtest_759h9vpb/home/.venvs/fm-switching-vllm/bin/python experiments/orchestration/live2/run_live2_real.py --arm covex-v6-fair-final-cand-tl --n-devices 16 --run-s 1200 --host-tier-gib 27 --seed 1 --ratio 40:40:20 --robot-question-set lh_req --kv-capacity-enforced --ss-question-set ss2 --robot-deadline-s 3 --dashcam-format epg --robot-upload per-frame --robot-reask-mean-s 30 --uplink-question-priority --mode A --calibration results/orchestration/live2/calibration/live2_calibration_dense_jpeg.json --decision-period-s 0.1 --mu-mode ewma --h-s 0.5 --frame-manifest /tmp/qbtest_759h9vpb/home/data/live2/jpeg/combined_manifest.jsonl --frames-root /tmp/qbtest_759h9vpb/home/data/live2/frames_by_ref --work /tmp/qbtest_759h9vpb/rawb/matching/work --server http://127.0.0.1:8032 --server-kind vllm --start-server --label D351_MATCHING_GPUB_NOT_SCORED covex-v6-fair-final-cand-tl_n16_s1_1200s_h27_3t_L3_epg_rq30_qp_gpub --out /tmp/qbtest_759h9vpb/rawb/matching/runs/covex-v6-fair-final-cand-tl_n16_s1_1200s_h27_3t_L3_epg_rq30_qp_gpub
+   judge: python3 experiments/orchestration/queueB_lib.py verdict --ref results/orchestration/live2/frozen_test/runs/covex-v6-fair-final-cand-tl_n16_s1_1200s_h27_3t_L3_epg_rq30_qp --new /tmp/qbtest_759h9vpb/rawb/matching/runs/covex-v6-fair-final-cand-tl_n16_s1_1200s_h27_3t_L3_epg_rq30_qp_gpub --repeats results/orchestration/live2/frozen_test/runs/covex-v6-fair-final-cand-tl_n16_s4_1200s_h27_3t_L3_epg_rq30_qp research/diag_coordrx_2026-11-28/d346_aacheck research/diag_coordrx_2026-11-28/d346_combined/A research/diag_coordrx_2026-11-28/d347_perdevice/A
+-- start (after a PASS): tmux new-session -d -s frozengrid_b "cd /tmp/qbtest_759h9vpb/repoB && bash experiments/orchestration/run_queue.sh B experiments/orchestration/study_frozen_grid_driver_v50q.sh"   with Q_CELLS=/tmp/qbtest_759h9vpb/home/data/live2/queues/B/CELLS
+DRY-RUN COMPLETE: no GPU used, no config written, no cells file written, no matching cell, no start, no cron edit
+gpu: index 2 GPU-4f1d7e47-e769-a289-4860-e71c0d97267c NVIDIA H100 NVL 95830 MiB bus 00000000:3B:00.0 used 60000 MiB  [PROOF MODE: queue A's GPU, no GPU use]
+proof mode: 1 of our own queue-A processes on this GPU are not foreign; 0 foreign; busy test skipped
+same model and memory as queue A's GPU (NVIDIA H100 NVL, 95830 vs 95830 MiB)
+numa: node 0 (/tmp/qbtest_759h9vpb/sys/bus/pci/devices/0000:3b:00.0/numa_node); topo -m 0; node CPUs 0-31,64-95
+WARN other users' jobs seen on cpu92 gaofeng:800.0%
+note: cores inside A's span that A left out (somebody else's job): 8,72: kept out of B
+note: cores with foreign load kept out of B (soft, they wander): 28,92
+cores: A 0-7,9-15,64-71,73-79 (node same) ; B 16-27,29-31,80-91,93-95 (30 CPUs, 15 cores, sibling pairs together, disjoint from A)
+port: 8032
+

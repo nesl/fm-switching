@@ -1,0 +1,20 @@
+# held-out seed 1 TAIL v2 (19 cells, in run order): [1-4] streamscout (normal n16, half memory, n20 control, n20 d300 outage; held pending threshold-scale ruling) | [5-7] warm-all-lru x3 (normal, control, outage) | [8-19] 12 composition cells BLOCKED until RATIOS_3 lands (ruling D). Gate the 7 non-blocked cells as heldout_s1_tail_ready_v2.txt; gate the 12 composition cells as heldout_s1_blocked_v2.txt only after the build
+streamscout 16 1 _L3_epg_rq30
+streamscout 16 1 _kv0.5r_h0.5_L3_epg_rq30 --num-gpu-blocks-override 1968 --max-model-len 31472
+streamscout 20 1 _c3-11-2_L3_epg_rq30
+streamscout 20 1 _c3-11-2_L3_epg_rq30_out-k14-d300_evid-t4480_link
+warm-all-lru 16 1 _L3_epg_rq30
+warm-all-lru 20 1 _c3-11-2_L3_epg_rq30
+warm-all-lru 20 1 _c3-11-2_L3_epg_rq30_out-k14-d300_evid-t4480_link
+covex-v6-fair-final-cand-tl 16 1 _c1-0-0_L3_epg_rq30_qp
+covex-v6-fair-final-cand-tl 16 1 _c0-0-1_L3_epg_rq30_qp
+covex-v6-fair-final-cand-tl 16 1 _c0-1-0_L3_epg_rq30_qp
+confidence-cascade 16 1 _c1-0-0_L3_epg_rq30
+confidence-cascade 16 1 _c0-0-1_L3_epg_rq30
+confidence-cascade 16 1 _c0-1-0_L3_epg_rq30
+simplestream 16 1 _c1-0-0_L3_epg_rq30
+simplestream 16 1 _c0-0-1_L3_epg_rq30
+simplestream 16 1 _c0-1-0_L3_epg_rq30
+mooncake 16 1 _c1-0-0_L3_epg_rq30
+mooncake 16 1 _c0-0-1_L3_epg_rq30
+mooncake 16 1 _c0-1-0_L3_epg_rq30

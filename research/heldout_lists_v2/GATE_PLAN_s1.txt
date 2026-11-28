@@ -1,0 +1,32 @@
+GATE_PLAN_s1 v2 (FINAL ORDER per user answers; DRAFT, nothing applied; every file is new; the two gated seed-1 files are never touched)
+ORDER: per seed: core, sweeps_ready, wal (3), composition (12, blocked until built); seed 1, then seed 2, then seed 3; then the 12 StreamScout cells (HELD until its ruling); then the ablation block (TBD, 24 cells, not drafted). Total 258 cells.
+MECHANISM (log 11-28 15:00 / 14:12): gate-file order = run order; a list line runs only if its 4-field key "arm n seed tag" is in A_CELLS (grep -qxF; server flags in fields 5+ are never in A_CELLS); finished cells are skipped. A key is therefore the only switch: a gated line whose key is absent from A_CELLS is inert.
+SEED 1 IMPACT: 0 ablation drops, 0 retags (no gated line wrong, nothing replaced). 4 streamscout keys leave A_CELLS now (their lines stay in the immutable gated heldout_s1_core.txt). 58 stay.
+
+GATE LINES (V6_GATE_OK: keep the 2 existing lines first and unchanged; append in this order; shas in sha256_v2.txt)
+  1 heldout_s1_core.txt, 2 heldout_s1_sweeps_ready.txt        (existing)
+  3 heldout_s1_wal_v2.txt             85c89af8...   (append now; inert until its keys enter A_CELLS = stage B)
+  4 heldout_s1_blocked_v2.txt         (composition; append only AFTER the RATIOS_3 patch is pushed, the H100 pulls it, and the digest-identity proof passes)
+  5 heldout_s2_core_v2.txt, heldout_s2_sweeps_ready_v2.txt, heldout_s2_wal_v2.txt, heldout_s2_blocked_v2.txt
+  6 heldout_s3_core_v2.txt, heldout_s3_sweeps_ready_v2.txt, heldout_s3_wal_v2.txt, heldout_s3_blocked_v2.txt
+  7 heldout_streamscout_tail_v2.txt   (12 lines, seeds 1 to 3; the 4 seed-1 keys duplicate the old core file: see Q below)
+  8 ablation block: TBD (no file)
+ Composition ordering caveat: a composition file gated AFTER seed 2 lines would run after them. The build is done (staged, unpushed). Cleanest: push the patch + proof before gating seed 2 (seed 1 alone needs about 28 h). Otherwise INSERT the blocked gate line at its position in V6_GATE_OK (the file is plain lines; reordering lines changes no list sha), at a cell boundary.
+ Seeds 2 and 3 are gated in blocks as they are reached (not before: A_CELLS controls it anyway). Seeds 2/3 core_v2 contain NO streamscout lines; their 8 streamscout cells come only from line 7.
+
+A_CELLS BY STAGE (cumulative, 4-field, in run order; files A_CELLS_v2_stage{A..J}; each switch at a cell boundary, dry_enum.sh before removing STOP):
+  A  58  now: seed 1 core_v2 (26 incl. running edf) + sweeps_ready 32 (identical key set to A_CELLS_s1_v2)
+  B  61  + seed 1 wal (3)                         [when: all of A done or about to be; the keys order after sweeps_ready by gate order]
+  C  73  + seed 1 composition (12)                [when: line 4 gated]
+  D 132  + seed 2 core_v2 + sweeps_ready (59)
+  E 135  + seed 2 wal (3)
+  F 147  + seed 2 composition (12)
+  G 206  + seed 3 core_v2 + sweeps_ready (59)
+  H 209  + seed 3 wal (3)
+  I 221  + seed 3 composition (12)
+  J 233  + streamscout 12 (seed 1 four keys run from the OLD core file: it is earlier in gate order than every other list, so once their keys are active the next boundary starts them; add ONLY when everything else is done and the streamscout ruling is in)
+  K  +24 ablation keys: TBD (arms being defined elsewhere; none drafted)
+ Because the old core file sorts first, never activate the s1 streamscout keys early. If a stage must be activated before the preceding block finishes, that is safe for all non-streamscout blocks (gate order places them after the running block).
+ROLLBACK: A_CELLS back to A_CELLS.full63; nothing deleted; old gate lines unchanged.
+IF A RETAG IS EVER NEEDED: never edit a gated file; write a _v3 file, gate it, remove the superseded keys from A_CELLS.
+OPEN Q: confirm with dry_enum.sh that a key present in both heldout_s1_core.txt and heldout_streamscout_tail_v2.txt is enumerated once (else gate a tail file for seeds 2 and 3 only: 8 lines).
