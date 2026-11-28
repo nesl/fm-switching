@@ -154,6 +154,9 @@ def cmd_control(a):
     print(f"control: n={len(res)} within tol {a.tol}: {n_ok}  max abs diff {mx:.5f}  median {statistics.median(x[3] for x in res):.5f}")
     for x in sorted(res, key=lambda z: -z[3])[:5]:
         print("  worst", x)
+    if n_ok != len(res):
+        print("control: FAIL (%d of %d outside tol)" % (len(res) - n_ok, len(res)))
+        raise SystemExit(2)
 
 
 def rows_for_build_one(r):

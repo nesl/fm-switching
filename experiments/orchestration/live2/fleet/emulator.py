@@ -220,6 +220,34 @@ class Outcome:
         return d
 
 
+# D345 SS ANSWER-TEXT LOG, OUTPUT ONLY, DEFAULT OFF (see coordinator.SS_TEXT_LOG). With the switch on, each
+# SS outcome whose delivered cloud_payload names a request in <run dir>/ss_text.jsonl gains `ss_answer_text`
+# (the FULL response text) and `ss_prompt_format` ("letter" or "B"), joined by request_id. cloud_payload
+# itself is never touched: it is the FIRST-TOKEN event, so its own text would be truncated.
+SS_TEXT_LOG = os.environ.get("LIVE2_SS_TEXT_LOG", "0") == "1"
+
+
+def ss_text_join(outcomes: Dict[str, Any], out_dir: Path) -> int:
+    """Idempotent. Returns the number of outcomes joined."""
+    p = Path(out_dir) / "ss_text.jsonl"
+    if not p.exists():
+        return 0
+    by_rid = {}
+    for ln in p.read_text().splitlines():
+        if ln.strip():
+            r = json.loads(ln)
+            by_rid[r["request_id"]] = r
+    n = 0
+    for o in outcomes.values():
+        rid = (o.cloud_payload or {}).get("request_id") if isinstance(o.cloud_payload, dict) else None
+        r = by_rid.get(rid)
+        if r is not None:
+            o.ss_answer_text = r.get("answer_text")
+            o.ss_prompt_format = r.get("prompt_format")
+            n += 1
+    return n
+
+
 def _cumulative_tokens(rec: Dict[str, Any]) -> int:
     """The session's CUMULATIVE history tokens after this record, which is what goes on the wire.
 
@@ -810,6 +838,8 @@ class FleetEmulator:
             uplink=up,
             caveats=[DS.AP_CAVEAT, DS.DEVICE_ANSWER_CAVEAT, DS.SEMBER_JPEG_CAVEAT,
                      DS.CACHE_PATH_CAVEAT])
+        if SS_TEXT_LOG:
+            ss_text_join(self.outcomes, out_dir)
         with open(out_dir / "outcomes.jsonl", "w") as fh:
             for opp in sorted(self.outcomes):
                 fh.write(json.dumps(self.outcomes[opp].as_dict(), sort_keys=True,

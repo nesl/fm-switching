@@ -35,6 +35,7 @@ import canon as C  # noqa: E402
 import episodic_lib as E  # noqa: E402
 import dashcam_episodic as DC  # noqa: E402
 import oracle_lp_run as R  # noqa: E402
+import fair_guard as FG  # noqa: E402
 from oracle_dashcam import Instant, Episode, max_over_subsets, episode_correct  # noqa: E402
 from _provenance import stamp  # noqa: E402
 
@@ -47,7 +48,11 @@ NB, BSEED = 2000, 0
 FLAGGED = {"confidence-cascade"}
 ARMS = list(E.ARMS) + [("confidence-cascade", "confidence-cascade"),
                        ("fair-final-rung3", "covex-v6-fair-final")]
-FT = json.load(open(REPO / "results/orchestration/live2/oracle/oracle_fair_table.json"))["table"]
+FAIR_TABLE = FG.selected()      # v1 (default, dev) or v2 (D345 held-out table): --fair-table / env FAIR_TABLE
+_FT_PATH = REPO / ("results/orchestration/live2/oracle/oracle_fair_table_v2.json" if FAIR_TABLE == "v2"
+                   else "results/orchestration/live2/oracle/oracle_fair_table.json")
+FG.verify(_FT_PATH, FAIR_TABLE)
+FT = json.load(open(_FT_PATH))["table"]
 A_RC_H = FT["recall|cloud|WITH_HISTORY"]["acc"]
 A_RC_N = FT["recall|cloud|WITHOUT_HISTORY"]["acc"]
 A_RD = FT["recall|device|NA"]["acc"]
@@ -243,6 +248,7 @@ def oracle_control(units, rng):
 
 
 def main():
+    FG.guard(FG.seed_names(SEEDS))
     labels = DC.nexar_labels()
     dash_by_seed = {s: dash_precompute(s, R.simplestream_cloud(s, ""), labels) for s in SEEDS}
     dta = dash_tier_acc(dash_by_seed)
@@ -321,9 +327,11 @@ def main():
                       "genuine worse-than-device." if not stop else f"STOP: {len(stop)} blocking")
     out["blocking"] = stop
     out["_provenance"] = stamp(script="oracle_bootstrap.py", model="qwen3vl32b", device="jetson_orin")
+    if FAIR_TABLE != "v1":
+        out["fair_table"] = FG.tag(FAIR_TABLE)
     od = REPO / "results/orchestration/live2/oracle"
-    (od / f"oracle_shares_v2{OUT_SUFFIX}.json").write_text(json.dumps(out, indent=1, default=float))
-    if not stop and DASH_MODE == "instant":
+    (od / FG.out_name(f"oracle_shares_v2{OUT_SUFFIX}.json", FAIR_TABLE)).write_text(json.dumps(out, indent=1, default=float))
+    if not stop and DASH_MODE == "instant" and FAIR_TABLE == "v1":
         (od / "oracle_results.json").write_text(json.dumps(out, indent=1, default=float))
         print("wrote oracle_results.json (THE BOUND)")
     elif not stop:

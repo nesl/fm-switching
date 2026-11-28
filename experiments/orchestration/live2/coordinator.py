@@ -70,6 +70,7 @@ from share_capacity import W_MAX_TOKENS as SCAP_W_MAX                    # noqa:
 # ---- END D179 (1) to (3) ----------------------------------------------------------------------
 import touch_policy as TP                                               # noqa: E402
 import cachekeys as CK                                                  # noqa: E402
+import ss_format as SSF                                                 # noqa: E402
 import cstate as CS                                                     # noqa: E402
 import schema as SC                                                     # noqa: E402
 import scores as S2                                                     # noqa: E402
@@ -147,6 +148,15 @@ DECISION_PERIOD_S = 0.1
 BELIEF_CORRECTION = os.environ.get("LIVE2_BELIEF_CORRECTION", "observe")
 DEFAULT_TICK_S = DECISION_PERIOD_S           # kept as the old name; same value for every arm
 HEADER_TEXT = "D2 history"                   # the committed D2 header text, 31 tokens (StudyRH4)
+# D345 SS FORMAT (ss_format.py). FM_SS_FORMAT=letter (default) is today's SS body byte for byte; B sends the
+# profiled SS prompt. Validated at import: an unknown value raises here, in the runner and in the split child.
+SS_FORMAT = SSF.resolve()
+# D345 SS ANSWER-TEXT LOG, OUTPUT ONLY, DEFAULT OFF. With LIVE2_SS_TEXT_LOG=1 every completed assistance
+# (SS) cloud request appends one row to <run dir>/ss_text.jsonl (full response text, prompt format id,
+# request and opportunity ids, max_tokens, finish_reason). The emulator joins it into outcomes.jsonl by
+# request_id. Nothing reads it back: no decision, body, ordering or count changes.
+SS_TEXT_LOG = SSF.text_log_on()
+SS_TEXT_FILE = "ss_text.jsonl"
 
 
 @dataclass
@@ -507,6 +517,7 @@ class Live2Coordinator:
         self._epoch_wall0: Optional[float] = None
         self.n_recall_first_token = 0
         self.n_recall_letter_differs = 0
+        self.ss_b_bodies = 0
         self.recall_letter_diffs: List[Dict[str, Any]] = []
         self.n_monitor_score_differs = 0
         self.decision_latencies_ms: List[float] = []
@@ -1981,13 +1992,19 @@ class Live2Coordinator:
             delay_s = max(0.0, time.perf_counter() - self._epoch_wall0)
             self.submit_delays_ms.append(delay_s * 1000.0)
         t = t + delay_s
+        _ss_b = None
+        if SS_FORMAT == "B" and kind == "recall" and SA.type_of_device(device_id) == "assistance":
+            _o = self.st.opps.get(opportunity_id) if opportunity_id else None
+            _ss_b = SSF.spec_for(getattr(_o, "question_id", None))
+            self.ss_b_bodies += 1
         body = B.build_body(kind=kind, device_id=device_id, session_id=session_id,
                             run_tag=self.run_tag, salt=d.salt, header=HEADER_TEXT,
                             frames=frames, question=question, options=options,
                             max_tokens=max_tokens, est_tokens=est_tokens,
                             defer_images=self.defer_images,
                             kv_transfer_params=OP.params_for(d.type, self._offload_controls),
-                            dashcam_format=dashcam_format)
+                            dashcam_format=dashcam_format,
+                            **({} if _ss_b is None else dict(ss_b=_ss_b)))
         sub = Live2Submission(request_id=rid, decision_id=decision_id, kind=kind,
                               device_id=device_id, session_id=session_id,
                               opportunity_id=opportunity_id, body=body,
@@ -2336,6 +2353,8 @@ class Live2Coordinator:
                     exc_type=r.get("exc_type"), exc_repr=r.get("exc_repr"),
                     exc_after_s=r.get("exc_after_s"), conn_reused=r.get("conn_reused")))
                 self.counts["request_rows_written"] += 1
+                if SS_TEXT_LOG and sub.kind == "recall" and SA.type_of_device(sub.device_id) == "assistance":
+                    self._ss_text_write(sub, r, pt, output_tokens_of(usage))
             self.st.ewma("episodic" if sub.kind == "monitor" else "recall", r.get("ttft_s"))
             # ---- D230 (2) / D178 (3): THE THIRD EWMA LAG CLASS. ADDITIVE, NEVER A REROUTE.
             # The line ABOVE IS UNCHANGED and still folds every non-monitor completion into
@@ -2412,6 +2431,22 @@ class Live2Coordinator:
                      if v["t1"] is not None and float(v["t1"]) < t - C5ATTR_SPAN_KEEP_S]:
             del self._released_prefills[_rid]
         self.futures.discard(done)
+
+    def _ss_text_write(self, sub: Live2Submission, r: Dict[str, Any], pt, ot) -> None:
+        """D345 SS answer-text log row (switch LIVE2_SS_TEXT_LOG). Output only."""
+        import json
+        o = self.st.opps.get(sub.opportunity_id) if sub.opportunity_id else None
+        row = dict(request_id=sub.request_id, opportunity_id=sub.opportunity_id,
+                   device_id=sub.device_id, session_id=sub.session_id,
+                   question_id=getattr(o, "question_id", None),
+                   prompt_format=SS_FORMAT, answer_text=r.get("text"),
+                   finish_reason=r.get("finish_reason"),
+                   http_status=r.get("http_status"), prompt_tokens=pt, output_tokens=ot,
+                   max_tokens=sub.body.get("max_tokens"), dry_run=bool(r.get("dry_run")))
+        mode = "a" if getattr(self, "_ss_text_open", False) else "w"
+        with open(self.logs.out_dir / SS_TEXT_FILE, mode) as fh:
+            fh.write(json.dumps(row, sort_keys=True, separators=(",", ":")) + "\n")
+        self._ss_text_open = True
 
     def _score_of(self, sub: Live2Submission, r: Dict[str, Any]) -> Dict[str, Any]:
         """The committed extraction on this answer (live2/scores.py), or {} for a build piece.
@@ -2749,6 +2784,7 @@ class Live2Coordinator:
             window_s=self.window_s, n_devices=len(self.st.devices),
             n_sessions=len(self.st.sessions), n_opportunities=len(self.st.opps),
             n_requests=self.n_req, n_decisions=self.n_dec,
+            ss_format=SS_FORMAT, ss_text_log=SS_TEXT_LOG, n_ss_b_bodies=self.ss_b_bodies,
             rd_decisions_log=rd_log,
             guard_state_log=guard_log,
             # D226 (3): positive check, asserted rather than inferred. On a logged run every submitted

@@ -23,10 +23,17 @@ import dashcam_episodic as DC  # noqa: E402
 from oracle_dashcam import Instant, Episode, max_over_subsets  # noqa: E402
 from oracle_lp import Unit, solve_oracle_lp, greedy_edf  # noqa: E402
 from _provenance import stamp  # noqa: E402
+import fair_guard as FG  # noqa: E402
 
 SEEDS = [4, 5, 6, 7]
-SS_ACC_DEVICE = 0.547985   # SS2 box device accuracy (stage 1); the FAIR ss floor is sum of THIS
-SS_FAIR_GAIN = 0.073896    # acc_cloud - acc_device (stage 1)
+FAIR_TABLE = FG.selected()  # --fair-table / env FAIR_TABLE; default v1 (dev)
+if FAIR_TABLE == "v1":
+    SS_ACC_DEVICE = 0.547985   # v1 letter-template constant: dev only (== table v1 single_shot|device|NA)
+    SS_FAIR_GAIN = 0.073896    # v1 letter-template constant: dev only (acc_cloud - acc_device)
+else:
+    _c = FG.consts(FAIR_TABLE)
+    SS_ACC_DEVICE = _c["A_SD"]
+    SS_FAIR_GAIN = _c["A_SC"] - _c["A_SD"]
 T_CAP = {"1x": 17945.2, "kv0.5r": 15569.8}
 NET = 0.044 / 2.0
 L = {"recall": 3.0, "single_shot": 2.0, "dashcam": 1.0}
@@ -233,6 +240,7 @@ def run_lp(units_list, T, which):
 
 
 def main():
+    FG.guard(FG.seed_names(SEEDS))
     tier, th_dev, th_cloud = dev_tier()
     ssbox = ss_box()
     results = {"1x": {}, "kv0.5r": {}}
@@ -276,8 +284,9 @@ def main():
            "capacity_T": T_CAP, "net_s": NET, "results": results}
     out["_provenance"] = stamp(script="oracle_lp_run.py", model="qwen3vl32b", device="jetson_orin")
     outdir = REPO / "results/orchestration/live2/oracle"
-    (outdir / "oracle_lp_opt.json").write_text(json.dumps(out, indent=1, default=float))
-    print("wrote", outdir / "oracle_lp_opt.json")
+    _n = FG.out_name("oracle_lp_opt.json", FAIR_TABLE)
+    (outdir / _n).write_text(json.dumps(out, indent=1, default=float))
+    print("wrote", outdir / _n)
     return out
 
 

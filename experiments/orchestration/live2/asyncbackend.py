@@ -341,6 +341,27 @@ class AsyncLive2Backend:
         out.update(self.published_engine_metrics())
         return out
 
+
+    def _ss_body_dump(self, sub, wire, data) -> None:
+        """D345 wire check, OUTPUT ONLY, DEFAULT OFF (LIVE2_SS_BODY_DUMP=<file>): one JSON line per SS (assistance)
+        recall request with the body exactly as it goes on the wire (the image data URL replaced by its length and
+        sha256), so a short H100 run can be diffed against the profile runner's bodies (ss_format_wire_diff.py)."""
+        import hashlib
+        import share_admission as SA                                        # noqa: PLC0415
+        if SA.type_of_device(sub.device_id) != "assistance":
+            return
+        b = json.loads(json.dumps(wire))
+        for part in b["messages"][0]["content"]:
+            u = (part.get("image_url") or {}).get("url") if part.get("type") == "image_url" else None
+            if u:
+                part["image_url"] = {"url": "<img>", "n_chars": len(u), "sha256_16": hashlib.sha256(u.encode()).hexdigest()[:16]}
+        row = dict(request_id=sub.request_id, opportunity_id=sub.opportunity_id, device_id=sub.device_id,
+                   frame_refs=list((sub.body.get("_live2") or {}).get("frame_refs") or ()),
+                   wire_bytes=len(data), body=b)
+        with self._lock:
+            with open(os.environ["LIVE2_SS_BODY_DUMP"], "a") as fh:
+                fh.write(json.dumps(row, sort_keys=True, separators=(",", ":")) + "\n")
+
     def _wire_metrics(self) -> Dict[str, Any]:
         g = sorted(self.first_gap_ms)
         def _st(v):
@@ -390,6 +411,8 @@ class AsyncLive2Backend:
         assert (self.scheduling_policy == "priority") == ("priority" in wire), \
             "vllm-priority: a priority was sent to a server that is not in priority mode, or the mode is on and no priority was set"
         data = wire_bytes(wire)
+        if os.environ.get("LIVE2_SS_BODY_DUMP") and sub.kind == "recall":
+            self._ss_body_dump(sub, wire, data)
         self.build_s += time.perf_counter() - t_build
         self.n_built += 1
         if self.record_bodies:
@@ -418,6 +441,7 @@ class AsyncLive2Backend:
         err = None
         chunks: List[Dict[str, Any]] = []
         text_parts: List[str] = []
+        finish_reason: Optional[str] = None
         first_wall: Optional[float] = None
         # D226 item 4 (logging only, no transport change): whether this request opened a NEW TCP
         # connection or was sent on one REUSED from the pool, from httpcore's own trace events. A
@@ -459,6 +483,8 @@ class AsyncLive2Backend:
                                 text_parts.append(piece)
                             if ch.get("logprobs"):
                                 chunks.append(dict(logprobs=ch["logprobs"]))
+                            if ch.get("finish_reason"):
+                                finish_reason = ch["finish_reason"]
                         # StudyLIVE2-harness addendum, ruling Option 1: the answer leaves at its
                         # FIRST CONTENT TOKEN. `ttft_s` keeps its existing definition (the first
                         # SSE line), so the answer's t_done is unchanged; the first content
@@ -491,7 +517,9 @@ class AsyncLive2Backend:
                    # D226 item 4: wall seconds from submit to failure, only on an exception.
                    exc_type=exc_type, exc_repr=exc_repr,
                    exc_after_s=(round(total, 6) if exc_type is not None else None),
-                   conn_reused=(None if not conn["sent"] else (not conn["connect"])))
+                   conn_reused=(None if not conn["sent"] else (not conn["connect"])),
+                   # D345: only under LIVE2_SS_TEXT_LOG=1 (the SS text log reads it), so the off dict is the old dict
+                   **({"finish_reason": finish_reason} if os.environ.get("LIVE2_SS_TEXT_LOG", "0") == "1" else {}))
         # StudyLIVE2-harness addendum: the completion callback runs HERE, on the I/O loop, the
         # moment the stream ends and BEFORE the future resolves, so the decision thread never
         # sees a finished request whose answer has not been forwarded yet.

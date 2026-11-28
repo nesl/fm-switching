@@ -20,10 +20,11 @@ set -u
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 REPO=${REPO:-/home/pragya/Desktop/fm-switching}
 cd "$REPO" || { echo "no repo $REPO"; exit 1; }
+# D345 SS format B: EXP_ORCH and EXP_LIVE2 below are the trees AFTER the D345 patch (ss_format.py, SS device table, held-out guard); previously orchestration 98c7452b, live2 2f5943ce; now also D345 FAIR_TABLE=v2 (link_sync) and the format-B device-confidence wiring.
 # ---- expected trees of the FINAL configuration (computed on flash in a scratch repo: origin/main d2e5cc68 + queueB_full_rebased.patch + queueB_A_migration.patch;
 #      BEFORE this change: orchestration 45706220 (bundle + per-device client), live2 2f5943ce unchanged; the earlier values of this script: orchestration 45706220).
-EXP_ORCH=98c7452bfbb6dd0ed70ba945c08e86b5cd927398
-EXP_LIVE2=2f5943ce7b16b2ad5bc3a07864f872f9d860beea
+EXP_ORCH=d73afce9e8b4635bade115edb2cbf9bde36481fa
+EXP_LIVE2=6ebd13bd07155741777fa22a52183b95b20fdecd
 EXP_LIB=b84c63cb663be2ed007541c64c82532b116003f0
 EXP_SEMBER=ee3970cba579a939f3696aa05a3c93893122377a
 EXP_COST=17474b56859f48042c33ac9c93285432fb745eeb
@@ -33,6 +34,8 @@ EXP_DIAG=421e43e59ebd074c38ed3f64cc3c4a3e7c1f47a9
 QCONF=${QUEUES_CONF:-experiments/orchestration/queues.conf}
 [ -f "$QCONF" ] || { echo "STOP: no $QCONF"; exit 1; }
 . "$QCONF"
+# D345: a verification cell compares against committed LETTER-format cells, so it pins the SS format whatever queues.local.conf holds for the held-out queue (CHECK_SS_FORMAT / CHECK_SS_TEXT_LOG override, e.g. for the format-B wire check)
+export FM_SS_FORMAT=${CHECK_SS_FORMAT:-letter} LIVE2_SS_TEXT_LOG=${CHECK_SS_TEXT_LOG:-0} FAIR_TABLE=${CHECK_FAIR_TABLE:-v1}
 case "${A_CPUS:-}" in ''|FILL*|*[!0-9,-]*) echo "STOP: A_CPUS in $QCONF is unset / FILL / not a cpu list ([${A_CPUS:-}]): the cells must run pinned to queue A's core set; fill it from lscpu on the H100"; exit 1;; esac
 echo "$A_CPUS" | grep -Eq '^[0-9]+(-[0-9]+)?(,[0-9]+(-[0-9]+)?)*$' || { echo "STOP: A_CPUS [$A_CPUS] is not a cpu list"; exit 1; }
 taskset -c "$A_CPUS" true 2>/dev/null || { echo "STOP: taskset -c $A_CPUS is not satisfiable on this host (cpus not online / not allowed)"; exit 1; }

@@ -36,6 +36,7 @@ for p in ("experiments/analysis/oracle", "experiments/analysis/episodic", "exper
     sys.path.insert(0, str(REPO / p))
 import oracle_bootstrap as OB  # noqa: E402
 import oracle_lp_run as LR  # noqa: E402
+import fair_guard as FG  # noqa: E402
 import dashcam_episodic as DC  # noqa: E402
 import episodic_lib as E  # noqa: E402
 import canon as C  # noqa: E402
@@ -150,6 +151,7 @@ def cap_alpha(cap):
 
 
 def main():
+    FG.guard(FG.seed_names([4, 5, 6, 7]))
     out = {"_what": "Feasibility-aware bound (B_feas), capacity-window bounds (B_cap), infeasibility counts. "
                     "Cells: n16 1x s4-s7 and s4 _kv0.5r_h0.5. NEW output file only.",
            "constants": {"L_rob_s": L_ROB, "L_ss_s": L_SS, "rtt_s": RTT_S, "upload_s": upload_s(),
@@ -269,8 +271,10 @@ def main():
     mine = shares["1x"]["fair-final-rung3"]["ideal"]["pooled"]["FAIR"][0]
     out["positive_control"] = {"committed_rung3_1x_FAIR_robot_ss": cval, "recomputed_ideal": mine,
                                "reproduces": bool(abs(cval - mine) < 5e-4)}
+    if OB.FAIR_TABLE != "v1":
+        out["positive_control"]["note"] = "v2 run: the committed value is a v1 number; reproduces=False is expected, not a failure"
     out["_provenance"] = stamp(script="oracle_feasible.py", model="none", device="jetson_orin")
-    (REPO / "results/orchestration/live2/oracle/oracle_feasible_bound.json").write_text(
+    (REPO / "results/orchestration/live2/oracle" / FG.out_name("oracle_feasible_bound.json", OB.FAIR_TABLE)).write_text(
         json.dumps(out, indent=1, default=float))
     print("positive control:", out["positive_control"])
 
