@@ -117,7 +117,10 @@ RATIOS_3 = {"50:50:0": (50, 50, 0), "40:40:20": (40, 40, 20),
             # EVAL_PLAN (user, 2026-11-23) composition conditions at 16 devices: dashcam-heavy 10:4:2 and
             # robot-heavy 3:11:2, which round exactly at 16 (`_split_fleet3`). Added keys only; every existing
             # key and trace is unchanged (ratios3_identity_proof.py, digest identity at one sha, two trees).
-            "10:4:2": (10, 4, 2), "3:11:2": (3, 11, 2)}
+            "10:4:2": (10, 4, 2), "3:11:2": (3, 11, 2),
+            # USER RULING D: the three single-type mixes (dashcam:robot:assistive), tags `_c1-0-0` (all dashcam),
+            # `_c0-1-0` (all robot), `_c0-0-1` (all assistive / single-shot). Added keys only; no existing key moves.
+            "1:0:0": (1, 0, 0), "0:1:0": (0, 1, 0), "0:0:1": (0, 0, 1)}
 MODES = ("A", "B")
 
 # D136: an assistive question is a SINGLE SHOT. One image, one question, NO HISTORY, so the type
