@@ -1,0 +1,53 @@
+PASS  GPU 3 refused (index)
+PASS  GPU 3 refused (UUID)
+PASS  queue A's GPU refused (real)
+PASS  queue A's GPU refused (dry-run without --as-gpu2)
+PASS  queue A's GPU refused by UUID
+PASS  --as-gpu2 without --dry-run refused
+PASS  GPU 0 dry-run exits 0 with a plan
+PASS  dry-run writes no config
+PASS  B set disjoint from A
+PASS  B set = 16-27,29-31,80-91,93-95 only when core 28 busy; here (no load) = 16-31,80-95
+PASS  SMT siblings together (every B cpu's sibling i+-64 also in B)
+PASS  B hole cores 8/72 (inside A's span) kept out of B
+PASS  port 8032 not 8031 in plan
+PASS  cron line printed with B watchdog and not installed
+PASS  dry-run prints matching-cell command pinned to B cpus
+PASS  UUID gives same B_CPUS as index
+PASS  UUID prefix gives same B_CPUS
+PASS  our own process on candidate GPU: busy refused
+PASS  memory used with no visible process: busy refused
+PASS  foreign process on candidate GPU refused
+PASS  foreign process on GPU 2 refused even in --as-gpu2
+PASS  wrong model refused
+PASS  memory mismatch (>1%) refused
+PASS  memory within 1% accepted
+PASS  core set overlapping A refused
+PASS  --cpus splitting SMT siblings refused
+PASS  --cpus outside the GPU's node refused
+PASS  A leaves fewer than 24 CPUs on the node: refused
+PASS  GPU on node 1: B cores come from node 1 only, disjoint from A
+PASS  node-1 set sibling-paired
+PASS  sysfs vs topo -m NUMA mismatch refused
+PASS  foreign-loaded core 28/92 soft-excluded = the proposed B set
+PASS  port 8032 in use: next free chosen (8033), 8031 never
+PASS  --as-gpu2 dry-run: complete plan, no GPU use
+PASS  --as-gpu2 shows B's paths (8032, B.pids, pilot_b, CELLS)
+PASS  --as-gpu2 writes nothing
+PASS  real run, matching cell PASS: config written idempotently, B cells = ablation first then A's list, tmux started
+PASS  B cells file: 24 ablation then A's 3 keys, 27 lines
+PASS  second real run writes no duplicate config lines (idempotent)
+PASS  real run, matching cell FAIL: B not started, exit 20
+PASS  real run without B repo refused (no config write)
+PASS  verdict: B equal to REF passes
+PASS  verdict: inside widened [min,max] passes
+PASS  verdict: one metric outside (robot_cbd 30) fails and only that one
+PASS  verdict: ft2_p99 above the absolute 10 s limit fails
+PASS  verdict: a required metric missing in B fails (unjudged is not a pass)
+PASS  verdict: metric with no source values fails
+PASS  verdict: upper-side metrics lower than the spread pass
+PASS  verdict: lag_med_max far above the spread fails even below 5 s
+PASS  verdict CLI on synthetic cell dirs (good) exit 0
+PASS  verdict CLI on synthetic cell dirs (bad) exit 1
+
+51 / 51 passed
