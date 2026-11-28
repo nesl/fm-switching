@@ -24,7 +24,7 @@ Columns, with the field each is read from:
 
 | cell | field | prior | this run | ratio | hits/n prior | hits/n this run | floor prior | floor this run | cloud standing prior | cloud standing this run | agree |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| `confidence-cascade_n16_s6_1200s_h27_3t_L3_epg_rq30` | robot_headline.correct_answers_delivered_by_deadline | 0.0579 | 0.0579 | 1.0000 | 7 of 121 | 7 of 121 | 0.0579 | 0.0579 | 0 | 0 | yes |  [OLD DATA: harness unfixed (D346)]
+| `confidence-cascade_n16_s6_1200s_h27_3t_L3_epg_rq30` | robot_headline.correct_answers_delivered_by_deadline | 0.0579 | 0.0579 | 1.0000 | 7 of 121 | 7 of 121 | 0.0579 | 0.0579 | 0 | 0 | yes |  [OLD DATA: harness unfixed (D346)] [OLD CODE: predates 8986f593; reader positive control only, not a table row]
 | `always-cloud-fcfs_n16_s6_1200s_h27_3t_L3_epg_rq30` | robot_headline.correct_answers_delivered_by_deadline | 0.0826 | 0.0826 | 1.0000 | 10 of 121 | 10 of 121 | 0.0579 | 0.0579 | 3 | 3 | yes |  [OLD DATA: harness unfixed (D346)]
 | `simplestream_n16_s4_1200s_h27_3t_L3_epg_rq30` | robot_headline.correct_answers_delivered_by_deadline | 0.1439 | 0.1439 | 1.0000 | 19 of 132 | 19 of 132 | 0.3712 | 0.3712 | 132 | 132 | yes |
 | `streamscout_n16_s4_1200s_h27_3t_L3_epg_rq30` | robot_headline.correct_answers_delivered_by_deadline | 0.1364 | 0.1364 | 1.0000 | 18 of 132 | 18 of 132 | 0.3712 | 0.3712 | 132 | 132 | yes |
@@ -46,7 +46,7 @@ Verified, not assumed, and verified over ALL cells of the seed INCLUDING the two
 
 20 scored arms over 70 cells. `floor` repeats the seed's arm-independent device-only floor on every row ON PURPOSE: several arms sit exactly on it, and a reader who cannot see the floor cannot tell a working arm from an inert one. `cloud std` is `n_cloud_standing`: an arm with zero cloud standing is scoring the device floor whatever its mechanism did.
 
-Of those 70 cells, **21 sit exactly ON their seed's floor**, 44 are above it and 5 are below it (below is flagged in its own section). **5 have ZERO cloud standing**: `attentionstore-prefetch_n16_s7_1200s_h27_3t_L3_epg_rq30`, `confidence-cascade_n16_s5_1200s_h27_3t_L3_epg_rq30`, `confidence-cascade_n16_s6_1200s_h27_3t_L3_epg_rq30`, `confidence-cascade_n16_s7_1200s_h27_3t_L3_epg_rq30`, `querystream-proactive_n16_s7_1200s_h27_3t_L3_epg_rq30`. These cells score the DEVICE FLOOR whatever their mechanism did: no cloud answer stands, so the headline cannot differ from the arm-independent floor. That is not by itself a port-rule failure (an arm may have escalated and had every answer arrive late, which is `confidence-cascade`'s case and is a RERUN item under D154 (5)), but it IS the signature that a number carries no information about the arm.  [OLD DATA: harness unfixed (D346)]
+Of those 70 cells, **18 sit exactly ON their seed's floor**, 46 are above it and 6 are below it (below is flagged in its own section). **2 have ZERO cloud standing**: `attentionstore-prefetch_n16_s7_1200s_h27_3t_L3_epg_rq30`, `querystream-proactive_n16_s7_1200s_h27_3t_L3_epg_rq30`. These cells score the DEVICE FLOOR whatever their mechanism did: no cloud answer stands, so the headline cannot differ from the arm-independent floor. That is not by itself a port-rule failure (an arm may have escalated and had every answer arrive late, which is `confidence-cascade`'s case and is a RERUN item under D154 (5)), but it IS the signature that a number carries no information about the arm.  [OLD DATA: harness unfixed (D346)]
 
 | arm | seed | by_deadline | hits/n | floor | floor hits/n | vs floor | rel | cloud std | robot on-time | SS on-time | dashcam | capacity | run_valid | sha |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -61,10 +61,10 @@ Of those 70 cells, **21 sit exactly ON their seed's floor**, 44 are above it and
 | `b7-edf-feasibility` | 5 | 0.3071 | 39 of 127 | 0.2992 | 38 of 127 | +0.0079 | above | 5 | 5 of 127 (0.0394) | 26 of 356 (0.0730) | FAIL | not met | True | `3f615980` |
 | `b7-edf-feasibility` | 6 | 0.0909 | 11 of 121 | 0.0579 | 7 of 121 | +0.0331 | above | 7 | 7 of 121 (0.0579) | 167 of 357 (0.4678) | MEETS | not met | True | `d1d54c10` |
 | `b7-edf-feasibility` | 7 | 0.3238 | 34 of 105 | 0.2952 | 31 of 105 | +0.0286 | above | 8 | 8 of 105 (0.0762) | 301 of 359 (0.8384) | MEETS | not met | True | `757ac58b` |
-| `confidence-cascade` | 4 | 0.3939 | 52 of 132 | 0.3712 | 49 of 132 | +0.0227 | above | 3 | 3 of 132 (0.0227) | 55 of 357 (0.1541) | MEETS | not met | True | `1d3571f6` |
-| `confidence-cascade` | 5 | 0.2992 | 38 of 127 | 0.2992 | 38 of 127 | +0.0000 | at | 0 | 0 of 127 (0.0000) | 36 of 356 (0.1011) | FAIL | not met | True | `c80562c9` |
-| `confidence-cascade` | 6 | 0.0579 | 7 of 121 | 0.0579 | 7 of 121 | +0.0000 | at | 0 | 0 of 121 (0.0000) | 27 of 357 (0.0756) | FAIL | not met | True | `622bd591` |
-| `confidence-cascade` | 7 | 0.2952 | 31 of 105 | 0.2952 | 31 of 105 | +0.0000 | at | 0 | 0 of 105 (0.0000) | 14 of 359 (0.0390) | FAIL | not met | True | `2a7039c4` |
+| `confidence-cascade` | 4 | 0.4773 | 63 of 132 | 0.3712 | 49 of 132 | +0.1061 | above | 23 | 23 of 132 (0.1742) | 159 of 357 (0.4454) | FAIL | not met | True | `4b01d9d0` |
+| `confidence-cascade` | 5 | 0.2835 | 36 of 127 | 0.2992 | 38 of 127 | -0.0157 | below | 14 | 14 of 127 (0.1102) | 163 of 356 (0.4579) | FAIL | not met | True | `9ce4d074` |
+| `confidence-cascade` | 6 | 0.1983 | 24 of 121 | 0.0579 | 7 of 121 | +0.1405 | above | 26 | 26 of 121 (0.2149) | 151 of 357 (0.4230) | FAIL | not met | True | `40bd9009` |
+| `confidence-cascade` | 7 | 0.4000 | 42 of 105 | 0.2952 | 31 of 105 | +0.1048 | above | 23 | 23 of 105 (0.2190) | 162 of 359 (0.4513) | FAIL | not met | True | `8067c655` |
 | `covex-v6-state` | 5 | 0.4331 | 55 of 127 | 0.2992 | 38 of 127 | +0.1339 | above | 116 | 116 of 127 (0.9134) | 347 of 356 (0.9747) | FAIL | not met | True | `6acdee05` |
 | `covex-v6-state` | 6 | 0.1405 | 17 of 121 | 0.0579 | 7 of 121 | +0.0826 | above | 12 | 12 of 121 (0.0992) | 75 of 357 (0.2101) | FAIL | not met | True | `bc2cca4e` |
 | `covex-v6-state-uo` | 4 | 0.6136 | 81 of 132 | 0.3712 | 49 of 132 | +0.2424 | above | 118 | 118 of 132 (0.8939) | 344 of 357 (0.9636) | FAIL | not met | True | `24ca4fcf` |
@@ -175,7 +175,7 @@ The bar for each seed a held-out cell is present at:
 
 | seed | device-only floor | floor hits/n | baseline cells | baseline by_deadline min | max | best baseline arm | baselines meeting dashcam | baselines meeting capacity |
 |---|---|---|---|---|---|---|---|---|
-| 4 | 0.3712 | 49 of 132 | 19 | 0.1364 | 0.6136 | `covex-v6-state-uo` | 6 of 19 | 2 of 19 |
+| 4 | 0.3712 | 49 of 132 | 19 | 0.1364 | 0.6136 | `covex-v6-state-uo` | 5 of 19 | 2 of 19 |
 
 A held-out cell is comparable ONLY with the baseline cells of its OWN seed, and only if its input, stack and decoding keys match theirs. Those keys are carried per row in `matrix`; the held-out cell's own code rev is given above so the check can be made rather than assumed.
 
@@ -210,8 +210,21 @@ No cell in THIS grid: its committed cells are `_L3_epg`, a different workload, s
 
 ### What is NOT excluded, and why the distinction matters
 
-- `confidence-cascade`: PASSES the port rule: 57 / 44 / 35 escalations at seeds 6 / 4 / 5, counted from the decision log and independently reconstructed offline from the committed StudyE7 confidence table plus the DEV-fitted floor. Its separate problem, that none of the 57 was delivered inside the 3 s deadline at seed 6 or seed 5, is a live-timing matter already queued by D154 (5) as a RERUN item, not a re-score and not an exclusion.
+- `confidence-cascade`: PASSES the port rule: 57 / 44 / 35 escalations at seeds 6 / 4 / 5, counted from the decision log and independently reconstructed offline from the committed StudyE7 confidence table plus the DEV-fitted floor. Its separate problem, that none of the 57 was delivered inside the 3 s deadline at seed 6 or seed 5, is a live-timing matter already queued by D154 (5) as a RERUN item, not a re-score and not an exclusion. [OLD CODE: these counts and the 'none delivered in 3 s' statement describe the plain cells, superseded by the `_rerun` cells (escalation rate 0.9165 -> 0.284 at 8986f593)]
 - `streamscout`: PASSES the port rule with 132 of 132 escalations at seed 4.
+
+## SUPERSEDED: confidence-cascade plain cells, OLD CODE (kept for provenance, not in the matrix above)
+
+USER RULING 2026-11-28: confidence-cascade's code after commit 8986f593 (D205 step 2, cbd 165 pooled) is the cascade everywhere. The matrix above reads the four `_rerun` cells (`confidence-cascade_n16_s{4,5,6,7}_1200s_h27_3t_L3_epg_rq30_rerun`, clean by the D346 list, committed after 8986f593, read at `e588eb9c`). The plain cells below ran on the code BEFORE 8986f593 (the arm read the cloud-score placeholder instead of the device score; escalation rate 0.9165) and are tagged OLD CODE; the D346 tag applies in addition where the list flags them. Nothing is deleted. Pooled correct-by-deadline: plain 128 (52+38+7+31), `_rerun` 165 (63+36+24+42).
+
+| cell | seed | by_deadline | hits/n | cloud std | dashcam | sha | tags |
+|---|---|---|---|---|---|---|---|
+| `confidence-cascade_n16_s4_1200s_h27_3t_L3_epg_rq30` | 4 | 0.3939 | 52 of 132 | 3 | MEETS | `1d3571f6` | [OLD CODE] [OLD DATA: harness unfixed (D346), MARGINAL] |
+| `confidence-cascade_n16_s5_1200s_h27_3t_L3_epg_rq30` | 5 | 0.2992 | 38 of 127 | 0 | FAIL | `c80562c9` | [OLD CODE] [OLD DATA: harness unfixed (D346), SATURATED] |
+| `confidence-cascade_n16_s6_1200s_h27_3t_L3_epg_rq30` | 6 | 0.0579 | 7 of 121 | 0 | FAIL | `622bd591` | [OLD CODE] [OLD DATA: harness unfixed (D346), SATURATED] |
+| `confidence-cascade_n16_s7_1200s_h27_3t_L3_epg_rq30` | 7 | 0.2952 | 31 of 105 | 0 | FAIL | `2a7039c4` | [OLD CODE] [OLD DATA: harness unfixed (D346), SATURATED] |
+
+Note: the `_rerun` seed-5 cell (0.2835, 36 of 127) sits BELOW its floor (0.2992) with cloud standing 14; it is a new member of the below-floor class and is NOT in the FLAGGED section below, whose census was taken before the rerun cells were read. The `n_cloud_standing` sentence above ("5 have ZERO cloud standing") now reads 2.
 
 ## FLAGGED: cells whose by_deadline is BELOW their seed's device-only floor
 
