@@ -819,6 +819,14 @@ for _k in V6ABLATE_ARMS:
         raise RuntimeError("arms_v6ablate would shadow the registered arm %r" % (_k,))
 ARMS.update(V6ABLATE_ARMS)
 
+# D355 group 3: `eco-llm-slo` (ECO-LLM with the device quality, device latency and cloud latency
+# inputs corrected). Registered HERE, additively, off by default: a NEW name, `eco-llm` unchanged.
+from arms_d355_g3 import G3_ARMS                                        # noqa: E402
+for _k in G3_ARMS:
+    if _k in ARMS:                                                      # pragma: no cover
+        raise RuntimeError("arms_d355_g3 would shadow the registered arm %r" % (_k,))
+ARMS.update(G3_ARMS)
+
 
 def _register_v6_aliases() -> None:
     """Rungs 0, 1 and 4, which alias committed arms. Deferred into a function because the rung-0
