@@ -133,8 +133,8 @@ def frame_refs_of(rec: Dict[str, Any]) -> List[str]:
         out.append(str(fr))
     for f in (rec.get("frame_refs") or []):
         out.append(str(f))
-    for f in (rec.get("episode_frames") or []):
-        out.append(str(f))
+    # `episode_frames` is a COUNT in the EP-G format (D153), not a list: the refs are in
+    # `frame_refs`, already read above.
     return out
 
 

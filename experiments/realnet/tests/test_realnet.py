@@ -31,6 +31,7 @@ import slice_trace as ST           # noqa: E402
 import wire as W                   # noqa: E402
 
 RESULTS = []
+RECIPE_TRACE_DIR = None
 
 
 def check(name, ok, detail=""):
@@ -460,8 +461,16 @@ def test_cell_config():
     trace = (here / ".." / ".." / "results" / "orchestration" / "live2" / "frozen_test"
              / "traces" / "seed4_n16_1200s_A_r40-40-20_lh_req_ss2").resolve()
     base = dict(name="t", trace_dir=str(trace), run_s=1200.0,
+                transport_test=True, synthetic_frames=True,
                 devices=[dict(device_id="dash000", host="orin-1", role="real",
                               profile="unshaped")])
+    try:
+        p0 = Path(TF.mkdtemp()) / "c.json"
+        p0.write_text(json.dumps(base))
+        CC.load(p0)
+        check("the refusal tests' base config is itself accepted", True)
+    except CC.ConfigError as e:
+        check("the refusal tests' base config is itself accepted", False, str(e)[:100])
 
     def refuses(label, mutate):
         c = json.loads(json.dumps(base))
@@ -490,6 +499,7 @@ def test_cell_config():
     if src.exists():
         shutil.copy(src, d / "profiles_example.json")
         c = dict(name="plug", trace_dir=str(trace), run_s=1200.0,
+                 transport_test=True, synthetic_frames=True,
                  profiles_file="profiles_example.json",
                  devices=[dict(device_id="dash000", host="orin-5", role="real",
                                profile="wifi6-quiet-2client")])
@@ -572,35 +582,72 @@ def test_recipe_parity():
                 trace_dir="/home/pragya/data/live2/frozen_grid/work/traces/"
                           "seed4_n16_1200s_A_r40-40-20_lh_req_ss2_L3_epg_perframe_rq30")
 
-    # The wrong trace with a declared comparator must be REFUSED on the digest.
-    cfg = dict(name="t", trace_dir=str(trace_unsuffixed), run_s=1200.0,
-               recipe="L3_epg_rq30", comparator=COMP,
-               devices=[dict(device_id="dash000", host="orin-1", role="real",
-                             profile="unshaped")])
-    p = Path(TF.mkdtemp()) / "c.json"
-    p.write_text(json.dumps(cfg))
-    try:
-        CC.load(p)
-        check("refuses the un-suffixed trace against an _L3_epg_rq30 comparator", False,
-              "it was ACCEPTED")
-    except CC.ConfigError as e:
-        msg = str(e)
-        check("refuses the un-suffixed trace against an _L3_epg_rq30 comparator", True)
-        check("the refusal names the digest mismatch", "FAIRNESS DIGEST MISMATCH" in msg,
-              msg[:80])
+    # D356. A synthetic meta lets every setting be exercised without the uncommitted trace.
+    good = json.loads((here / "cells" / "cell_c_5g.json").read_text())
+    meta = dict(seed=4, n_devices=16)
 
-    # A recipe declared against a trace that records a CONTRADICTING value must be refused.
-    cfg2 = dict(cfg)
-    cfg2["comparator"] = None
-    p2 = Path(TF.mkdtemp()) / "c.json"
-    p2.write_text(json.dumps(cfg2))
-    try:
-        CC.load(p2)
-        check("refuses recipe robot_deadline_s 3.0 against a 5.0 s trace", False,
-              "it was ACCEPTED")
-    except CC.ConfigError as e:
-        check("refuses recipe robot_deadline_s 3.0 against a 5.0 s trace",
-              "RECIPE MISMATCH" in str(e), str(e)[:90])
+    def d356(label, mutate, want_ok=False):
+        c = json.loads(json.dumps(good))
+        mutate(c)
+        try:
+            CC.check_d356(c, meta)
+            check(label, want_ok, "accepted")
+        except CC.ConfigError as e:
+            check(label, not want_ok, str(e)[:100])
+
+    d356("D356: the committed cell_c_5g settings are accepted", lambda c: None, True)
+    d356("D356: fix explicitly on (BELIEF_MEMO=1) is accepted",
+         lambda c: c["env"].update(LIVE2_BELIEF_MEMO="1"), True)
+    d356("refuses: no env block", lambda c: c.pop("env"))
+    for k, v in (("FM_SS_FORMAT", "letter"), ("FAIR_TABLE", "v1"), ("LIVE2_SS_TEXT_LOG", "0")):
+        d356("refuses: %s=%s" % (k, v), lambda c, k=k, v=v: c["env"].update({k: v}))
+        d356("refuses: %s absent" % k, lambda c, k=k: c["env"].pop(k))
+    d356("refuses: per-action fix off (BELIEF_MEMO=0)",
+         lambda c: c["env"].update(LIVE2_BELIEF_MEMO="0"))
+    d356("refuses: DECISION_BUF overridden",
+         lambda c: c["env"].update(LIVE2_DECISION_BUF="1"))
+    d356("refuses: seed 5", lambda c: c.update(seed=5))
+    d356("refuses: 15 devices", lambda c: c["devices"].pop())
+    d356("refuses: wrong recipe", lambda c: c.update(recipe=None))
+    d356("refuses: tag without _d356", lambda c: c.update(tag="_L3_epg_rq30"))
+    d356("refuses: no comparator", lambda c: c.update(comparator=None))
+    d356("refuses: pre-D356 comparator name",
+         lambda c: c["comparator"].update(cell=c["comparator"]["cell"][:-5]))
+    d356("refuses: _qp comparator (priority uplink not implemented)",
+         lambda c: c["comparator"].update(cell="x_L3_epg_rq30_qp_d356"))
+    d356("refuses: transport_test used to skip D356 on a measured config",
+         lambda c: c.update(transport_test=True))
+    check("environment check accepts the D356 environment",
+          not CC.env_problems(dict(CC.D356_ENV)))
+    check("environment check refuses an empty environment",
+          len(CC.env_problems({})) == 3)
+
+    # With the real recipe trace available, the paper cells must resolve, and tampering must not.
+    if RECIPE_TRACE_DIR:
+        def load_with(mutate):
+            c = json.loads(json.dumps(good))
+            c["trace_dir"] = str(Path(RECIPE_TRACE_DIR).resolve())
+            mutate(c)
+            p = Path(TF.mkdtemp()) / "c.json"
+            p.write_text(json.dumps(c))
+            return CC.load(p)
+        try:
+            r = load_with(lambda c: None)
+            check("cell_c_5g resolves on the real recipe trace",
+                  r["trace_meta"]["fairness_digest"].startswith("96c1a0b4"))
+        except CC.ConfigError as e:
+            check("cell_c_5g resolves on the real recipe trace", False, str(e)[:150])
+        try:
+            load_with(lambda c: c["comparator"].update(fairness_digest="0" * 64))
+            check("refuses a wrong digest on the real recipe trace", False)
+        except CC.ConfigError as e:
+            check("refuses a wrong digest on the real recipe trace",
+                  "DIGEST MISMATCH" in str(e))
+        try:
+            load_with(lambda c: c.update(trace_dir=str(trace_unsuffixed)))
+            check("refuses the un-suffixed trace for a D356 cell", False)
+        except CC.ConfigError:
+            check("refuses the un-suffixed trace for a D356 cell", True)
 
     # A cell with no comparator and no recipe (the smoke cell) must still load.
     smoke = here / "cells" / "cell_smoke_loopback.json"
@@ -688,7 +735,11 @@ def main(argv=None):
     ap.add_argument("--run-s", type=float, default=60.0)
     ap.add_argument("--speed", type=float, default=20.0)
     ap.add_argument("--skip-integration", action="store_true")
+    ap.add_argument("--recipe-trace-dir", default=None,
+                    help="the generated _L3_epg_perframe_rq30 trace, if available")
     a = ap.parse_args(argv)
+    global RECIPE_TRACE_DIR
+    RECIPE_TRACE_DIR = a.recipe_trace_dir
 
     print("StudyREAL-NET test suite -- no lab device is touched")
     print("python %s on %s" % (sys.version.split()[0], sys.platform))
@@ -714,6 +765,12 @@ def main(argv=None):
     test_uplink_queue()
     if slice_root and devs:
         test_device_sends_are_schema_valid(slice_root, devs)
+    if RECIPE_TRACE_DIR:
+        print("\n[recipe] the paper-recipe trace slices and every outbound message is on-schema")
+        rroot = Path(tempfile.mkdtemp(prefix="realnet_recipe_"))
+        rdevs = test_slicer(Path(RECIPE_TRACE_DIR), rroot)
+        test_device_sends_are_schema_valid(rroot, sorted(rdevs, key=lambda d: d[:4] != "dash")[:2]
+                                           + [d for d in rdevs if d.startswith("robo")][:1])
     if slice_root and not a.skip_integration:
         test_integration(slice_root, a.port,
                          ["dash000", "robo000", "asst000"], a.run_s, a.speed)

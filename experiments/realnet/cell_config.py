@@ -54,6 +54,69 @@ class ConfigError(Exception):
     """A cell config that cannot be resolved. Raised rather than defaulted."""
 
 
+# D356 (user ruling 2026-11-29): a live cell must run the same settings as the paper's emulated
+# cells. The coordinator and fleet read these from the process environment at import time.
+D356_ENV = {"FM_SS_FORMAT": "B", "FAIR_TABLE": "v2", "LIVE2_SS_TEXT_LOG": "1"}
+# Per-action fix ON: BELIEF_MEMO unset or "1"; DECISION_BUF left at its default (unset).
+D356_FIX_ENV = {"LIVE2_BELIEF_MEMO": (None, "1"), "LIVE2_DECISION_BUF": (None,)}
+D356_SEED = 4
+D356_N_DEVICES = 16
+D356_TAG = "_L3_epg_rq30_d356"
+
+
+def env_problems(env: Dict[str, Any]) -> List[str]:
+    """Why `env` is not a D356 environment. Empty list means it is."""
+    bad = ["%s must be %r, got %r" % (k, v, env.get(k)) for k, v in D356_ENV.items()
+           if env.get(k) != v]
+    bad += ["%s must be %s (per-action fix ON), got %r"
+            % (k, " or ".join("unset" if a is None else repr(a) for a in ok), env.get(k))
+            for k, ok in D356_FIX_ENV.items() if env.get(k) not in ok]
+    return bad
+
+
+def check_d356(cfg: Dict[str, Any], meta: Dict[str, Any]) -> None:
+    """Refuse any cell that is not a D356 cell, unless it is declared a transport test.
+
+    A transport test can never be a measured cell: it must use the stub coordinator and
+    synthetic frames and may not declare an emulated comparator.
+    """
+    if cfg.get("transport_test"):
+        if (cfg.get("coordinator", "stub") != "stub" or not cfg.get("synthetic_frames")
+                or cfg.get("comparator")):
+            raise ConfigError(
+                "transport_test cells must use the stub coordinator and synthetic frames and "
+                "declare no comparator; anything else must meet D356")
+        return
+    env = cfg.get("env")
+    if not isinstance(env, dict):
+        raise ConfigError("D356: the cell declares no env block (%s)" % sorted(D356_ENV))
+    bad = env_problems(env)
+    if cfg.get("seed") != D356_SEED:
+        bad.append("seed must be %d, got %r" % (D356_SEED, cfg.get("seed")))
+    if meta.get("seed") not in (None, D356_SEED):
+        bad.append("the trace was generated with seed %r, not %d" % (meta.get("seed"), D356_SEED))
+    ids = [d.get("device_id") for d in cfg.get("devices", [])]
+    if len(set(ids)) != D356_N_DEVICES or len(ids) != D356_N_DEVICES:
+        bad.append("needs %d distinct devices, got %d" % (D356_N_DEVICES, len(set(ids))))
+    if meta.get("n_devices") != D356_N_DEVICES:
+        bad.append("the trace holds %r devices, not %d" % (meta.get("n_devices"), D356_N_DEVICES))
+    if cfg.get("recipe") != "L3_epg_rq30":
+        bad.append("recipe must be 'L3_epg_rq30', got %r" % cfg.get("recipe"))
+    if cfg.get("tag") != D356_TAG:
+        bad.append("tag must be %r, got %r" % (D356_TAG, cfg.get("tag")))
+    comp = cfg.get("comparator") or {}
+    if not comp.get("fairness_digest") or not comp.get("trace_dir"):
+        bad.append("needs an emulated comparator with fairness_digest and trace_dir")
+    name = str(comp.get("cell", ""))
+    if not name.endswith("_d356"):
+        bad.append("comparator cell must carry the _d356 tag suffix, got %r" % name)
+    if "_qp" in name:
+        bad.append("comparator runs uplink question priority (_qp), which this harness's "
+                   "device uplink does not implement (it is FIFO only)")
+    if bad:
+        raise ConfigError("D356 REFUSED:\n    - " + "\n    - ".join(bad))
+
+
 def load(path: Path) -> Dict[str, Any]:
     """Read a cell config and resolve it. Raises on anything ambiguous."""
     path = Path(path)
@@ -125,6 +188,8 @@ def load(path: Path) -> Dict[str, Any]:
                             profile=prof, iface=d.get("iface", "eth0"),
                             shaping=f, mnwifi=MP.mnwifi_params(prof, host)))
 
+    check_d356(cfg, meta)
+
     # GATE: recipe and digest parity against a declared emulated comparator.
     comparator = cfg.get("comparator")
     recipe = dict(RECIPE_FLAGS) if cfg.get("recipe") == "L3_epg_rq30" else cfg.get("recipe")
@@ -192,6 +257,9 @@ def load(path: Path) -> Dict[str, Any]:
         n_real=sum(1 for d in devices if d["role"] == "real"),
         n_emulated=sum(1 for d in devices if d["role"] == "emulated"),
         parity=parity,
+        transport_test=bool(cfg.get("transport_test")),
+        env_required=cfg.get("env"),
+        tag=cfg.get("tag"),
     )
 
     if resolved["mode"] == "B":
@@ -210,12 +278,20 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(description="Resolve and validate a cell config")
     ap.add_argument("config")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--check-env", action="store_true",
+                    help="also require THIS process environment to meet D356")
     a = ap.parse_args(argv)
     try:
         r = load(Path(a.config))
     except ConfigError as e:
         print("INVALID CELL CONFIG: %s" % e, file=sys.stderr)
         return 2
+    if a.check_env and not r["transport_test"]:
+        import os
+        bad = env_problems(dict(os.environ))
+        if bad:
+            print("ENVIRONMENT REFUSED (D356): " + "; ".join(bad), file=sys.stderr)
+            return 2
     if a.json:
         print(json.dumps(r, indent=2, sort_keys=True))
         return 0
