@@ -1,0 +1,448 @@
+{
+  "callback_errors": 0,
+  "caveats": [
+    "D85: dashcam task value is streaming AP over the clip-PLAYS completed in the run, indexed by play id and paired across arms. It is NOT comparable to the committed 300-clip AP. D84: repeated clips or sessions across devices are separate plays and are NOT independent samples.",
+    "D87: robot device answers are the 4B-I x RECENT set of StudyO-Q4 (845 questions, 32.78 %), restricted to EVAL. They were produced by the 4B on the A6000 / H100, NOT on the Orin. StudyD15 Part A rejected the H100-for-Orin proxy as an exact numerical stand-in, so these answers are valid for ordering and first-order value, not as exact device numbers.",
+    "D70: the wire format is JPEG. S-EMBER q88 parity is NOT proven within the pre-registered +/- 2 pp rule (K3 +0.83 pp [-0.24, +2.01], K1 -0.6 pp with lower bound -2.14, about 6 % of letters change). S-EMBER cloud accuracy here is the cloud's actual answers on JPEG input.",
+    "D81: vLLM's prefix-cache path is not output-identical to recompute (StudyORIN3 Part 2: first-token drift p50 0.22, max 0.45 nats; 39 / 40 answers agree). Robot accuracy is reported split WARM / COLD from the request log's cache_path."
+  ],
+  "completion_to_emulator_ms": {
+    "max_ms": 10.3757,
+    "n": 6850,
+    "p50_ms": 4.9665,
+    "p90_ms": 9.0239,
+    "p99_ms": 10.1664
+  },
+  "completion_to_forward_ms": {
+    "max_ms": 0.4284,
+    "n": 6851,
+    "p50_ms": 0.0823,
+    "p90_ms": 0.0982,
+    "p99_ms": 0.1147
+  },
+  "cpu_fraction": 0.062,
+  "cpu_s": 74.431481,
+  "decision_latency_ms": {
+    "max": 22.6728,
+    "n": 11996,
+    "p50": 3.0995,
+    "p99": 5.2806
+  },
+  "decision_time": {
+    "candidates": {
+      "max": 6,
+      "n": 11996,
+      "p50": 4,
+      "p90": 4,
+      "p99": 5
+    },
+    "candidates_source": "pending items ordered",
+    "cpu_clock": "time.thread_time() of the deciding thread",
+    "cpu_ms": {
+      "max": 22.5475,
+      "n": 11996,
+      "p50": 3.083,
+      "p90": 3.8055,
+      "p99": 4.8901
+    },
+    "n": 11996,
+    "wall_ms": {
+      "max": 22.6728,
+      "n": 11996,
+      "p50": 3.0995,
+      "p90": 3.8623,
+      "p99": 5.2806
+    },
+    "wall_over_cpu": {
+      "max": 2.0547,
+      "n": 11996,
+      "p50": 1.0033,
+      "p90": 1.0157,
+      "p99": 1.2348
+    }
+  },
+  "digests_equal": true,
+  "fair_table": "v2",
+  "fair_table_sha256": "b7261deaf9e89953d53b82bf08e8dba52f8576f168ab1debff493710b9d7161f",
+  "fair_table_tag": "[TABLE=v2] sha256 b7261deaf9e89953d53b82bf08e8dba52f8576f168ab1debff493710b9d7161f",
+  "fairness_digest": "cb7a0c8c1c4ab58e44c86aa317db58b879ed542f2708f447148408a4b3ebe749",
+  "fairness_digest_definition": "D96 (2) canonical: order-independent sha256 over sorted event tuples covering device_register, session_start, session_end, history_append, recall_question, and monitor_offer (pull mode) or monitor_frame (push mode). monitor_frame is EXCLUDED in pull mode because which frames exist depends on the arm's pulls.",
+  "first_line_to_first_content_ms": {
+    "max": 101.1546,
+    "n": 10008,
+    "p50": 0.3307,
+    "p99": 1.539
+  },
+  "first_token_to_forward_ms": {
+    "max_ms": 0.4284,
+    "n": 6851,
+    "p50_ms": 0.0823,
+    "p90_ms": 0.0982,
+    "p99_ms": 0.1147
+  },
+  "forward_at": "first",
+  "forward_on_completion": true,
+  "forwarding": {
+    "n_forward_mismatch": 0,
+    "n_forwarded_on_completion": 6851,
+    "n_monitor_score_differs": 0,
+    "n_recall_first_token": 330,
+    "n_recall_letter_differs": 0,
+    "n_skipped_forwarded": 6849,
+    "recall_letter_diffs": []
+  },
+  "git_commit": "1488823e335c325c6a0e85423a3b8c0d024c85d8",
+  "heldout": true,
+  "history_preload_note": "D101: a history_preload charges NO uplink time and occupies no uplink slot, so it never queues ahead of a frame; the frames were on cloud-side disk before the run clock started.",
+  "history_preload_uplink_bytes_charged": 0,
+  "host_load": {
+    "host_busy_frac": {
+      "max": 0.0702,
+      "n": 1223,
+      "p50": 0.0272,
+      "p90": 0.0326,
+      "p99": 0.0386
+    },
+    "loadavg_1m": {
+      "max": 4.36,
+      "n": 1223,
+      "p50": 3.73,
+      "p90": 4.09,
+      "p99": 4.3
+    },
+    "n": 1223,
+    "note": "other_cpu_cores: CPU used by processes not in this run's process tree, in cores; other users anonymised",
+    "other_cpu_cores": {
+      "max": 3.53,
+      "n": 1223,
+      "p50": 2.334,
+      "p90": 2.582,
+      "p99": 2.866
+    },
+    "period_s": 1.0
+  },
+  "http_client_mode": "perdevice",
+  "is_measurement": null,
+  "label": "FROZEN_TEST_THREE_TYPE dashcam-EP-G upload-pf rq30 reask-device-PROVISIONAL outage-k14-d300 placement-evidence-t0-448.0 link-events uplink-question-priority composition-3:11:2 covex-v6-fair-final-cand-tl_n20_s1_1200s_h27_3t_c3-11-2_L3_epg_rq30_out-k14-d300_evid-t4480_link_qp [robot-upload=per-frame]",
+  "lateness": {
+    "max_ms": 82.7587,
+    "mean_ms": 0.7045,
+    "n": 41492,
+    "p50_ms": 0.0915,
+    "p90_ms": 0.1064,
+    "p99_ms": 19.1292
+  },
+  "lateness_by_kind": {
+    "answer_delivered": {
+      "max_ms": 82.7587,
+      "n": 6850,
+      "n_over_50ms": 1,
+      "p50_ms": 0.0767,
+      "p90_ms": 0.1015,
+      "p99_ms": 0.1098
+    },
+    "connectivity": {
+      "max_ms": 23.5531,
+      "n": 28,
+      "n_over_50ms": 0,
+      "p50_ms": 23.2342,
+      "p90_ms": 23.518,
+      "p99_ms": 23.5531
+    },
+    "frame_arrived": {
+      "max_ms": 2.9231,
+      "n": 7890,
+      "n_over_50ms": 0,
+      "p50_ms": 0.0822,
+      "p90_ms": 0.1024,
+      "p99_ms": 0.1109
+    },
+    "history_arrived": {
+      "max_ms": 1.9164,
+      "n": 8620,
+      "n_over_50ms": 0,
+      "p50_ms": 0.0939,
+      "p90_ms": 0.1035,
+      "p99_ms": 0.142
+    },
+    "history_batch": {
+      "max_ms": 23.2202,
+      "n": 8620,
+      "n_over_50ms": 0,
+      "p50_ms": 0.0974,
+      "p90_ms": 14.2552,
+      "p99_ms": 22.3542
+    },
+    "history_preload": {
+      "max_ms": 0.4287,
+      "n": 14,
+      "n_over_50ms": 0,
+      "p50_ms": 0.3843,
+      "p90_ms": 0.4201,
+      "p99_ms": 0.4287
+    },
+    "monitor_opportunity": {
+      "max_ms": 0.7893,
+      "n": 7890,
+      "n_over_50ms": 0,
+      "p50_ms": 0.0779,
+      "p90_ms": 0.1022,
+      "p99_ms": 0.1094
+    },
+    "question_arrived": {
+      "max_ms": 1.1989,
+      "n": 506,
+      "n_over_50ms": 0,
+      "p50_ms": 0.0959,
+      "p90_ms": 0.3542,
+      "p99_ms": 1.1271
+    },
+    "recall_question": {
+      "max_ms": 0.2879,
+      "n": 506,
+      "n_over_50ms": 0,
+      "p50_ms": 0.1063,
+      "p90_ms": 0.2154,
+      "p99_ms": 0.242
+    },
+    "register": {
+      "max_ms": 0.2219,
+      "n": 20,
+      "n_over_50ms": 0,
+      "p50_ms": 0.1475,
+      "p90_ms": 0.2138,
+      "p99_ms": 0.2219
+    },
+    "session_end": {
+      "max_ms": 0.2082,
+      "n": 267,
+      "n_over_50ms": 0,
+      "p50_ms": 0.0788,
+      "p90_ms": 0.1188,
+      "p99_ms": 0.1941
+    },
+    "session_start": {
+      "max_ms": 0.3225,
+      "n": 281,
+      "n_over_50ms": 0,
+      "p50_ms": 0.0787,
+      "p90_ms": 0.1045,
+      "p99_ms": 0.308
+    }
+  },
+  "lateness_limit_p99_ms": 50.0,
+  "link_events": true,
+  "maxrss_kb": 169644,
+  "memory_setting": "tight",
+  "mode": "A",
+  "n_devices": 20,
+  "n_history_preload": 14,
+  "n_link_events": 28,
+  "n_opportunities": 8396,
+  "n_served": 6850,
+  "n_ss_b_bodies": 221,
+  "n_within_L": 6766,
+  "out_dir": "/home/pragya/data/live2/frozen_grid/runs/covex-v6-fair-final-cand-tl_n20_s1_1200s_h27_3t_c3-11-2_L3_epg_rq30_out-k14-d300_evid-t4480_link_qp",
+  "ratio": "3:11:2",
+  "realtime": true,
+  "run_s": 1200.0,
+  "run_valid": true,
+  "seed": 1,
+  "server_kind": "vllm",
+  "split_processes": true,
+  "ss_cloud_format_id": "B:ss2_prompt_profile B harness wrap (RefSpatial one point (x, y) cap 24; RWQ question verbatim cap 16; temperature 0 seed 0)",
+  "ss_device_format_id": "B:Orin qwen3vl4b harness wrap, identical JPEG: RefSpatial format B, RealWorldQA frames-based format A; score = kit score field, latency = profiler total_s (completion)",
+  "ss_device_table_sources": [
+    {
+      "dataset": "refspatial",
+      "path": "results/fidelity/ss2_prompt_profile_2026-11-28/orin_frames_by_ref/ss2_prompt_profile_Bharness_qwen3vl4b_jetson_orin_perquestion.jsonl",
+      "profile_format": "B",
+      "sha256": "3a19ab3744a0f0fbe0fbfef42b1312dc67394444fbd43a4de8d64ba1a161f364"
+    },
+    {
+      "dataset": "realworldqa",
+      "path": "results/fidelity/ss2_prompt_profile_2026-11-28/orin_frames_by_ref/ss2_prompt_profile_Aharness_qwen3vl4b_jetson_orin_perquestion.jsonl",
+      "profile_format": "A",
+      "sha256": "5ef22efe684fa8d473968b5e56a0235f38d9037a7d4e470f531db24e3a82e55f"
+    }
+  ],
+  "ss_format": "B",
+  "ss_format_arrived": true,
+  "ss_format_coordinator": "B",
+  "ss_text_log": true,
+  "ss_text_log_coordinator": true,
+  "ss_text_rejoined": 220,
+  "submit_delay_ms": {
+    "max": 443.3641,
+    "n": 10012,
+    "p50": 6.097,
+    "p90": 11.6415,
+    "p99": 19.4975
+  },
+  "submit_delay_total_ms": {
+    "max": 1915.0324,
+    "n": 10012,
+    "p50": 19.7786,
+    "p90": 29.5574,
+    "p99": 54.4891
+  },
+  "t0_unix": 1795947514.746333,
+  "tick_s": 0.01,
+  "trace_dir": "/home/pragya/data/live2/frozen_grid/work/traces/seed1_n20_1200s_A_r3-11-2_lh_req_ss2_L3_epg_perframe_rq30_outk14d300pevidencet448_lnk",
+  "trace_fairness_digest": "cb7a0c8c1c4ab58e44c86aa317db58b879ed542f2708f447148408a4b3ebe749",
+  "uplink": {
+    "asst000": {
+      "busy_s": 1.8039,
+      "n": 238,
+      "queue_max": 0.000706,
+      "queue_p50": 0.000706,
+      "queue_p99": 0.000706
+    },
+    "asst001": {
+      "busy_s": 1.788741,
+      "n": 236,
+      "queue_max": 0.000706,
+      "queue_p50": 0.000706,
+      "queue_p99": 0.000706
+    },
+    "dash000": {
+      "busy_s": 82.663002,
+      "n": 1981,
+      "queue_max": 0.0,
+      "queue_p50": 0.0,
+      "queue_p99": 0.0
+    },
+    "dash001": {
+      "busy_s": 77.42554,
+      "n": 1991,
+      "queue_max": 0.0,
+      "queue_p50": 0.0,
+      "queue_p99": 0.0
+    },
+    "dash002": {
+      "busy_s": 78.266779,
+      "n": 1978,
+      "queue_max": 0.0,
+      "queue_p50": 0.0,
+      "queue_p99": 0.0
+    },
+    "dash003": {
+      "busy_s": 78.548757,
+      "n": 1940,
+      "queue_max": 0.0,
+      "queue_p50": 0.0,
+      "queue_p99": 0.0
+    },
+    "robo000": {
+      "busy_s": 8.674959,
+      "n": 624,
+      "queue_max": 2.161959,
+      "queue_p50": 0.0,
+      "queue_p99": 2.075241
+    },
+    "robo001": {
+      "busy_s": 8.674253,
+      "n": 623,
+      "queue_max": 2.143976,
+      "queue_p50": 0.0,
+      "queue_p99": 2.057259
+    },
+    "robo002": {
+      "busy_s": 8.670018,
+      "n": 617,
+      "queue_max": 2.159135,
+      "queue_p50": 0.0,
+      "queue_p99": 2.072418
+    },
+    "robo003": {
+      "busy_s": 8.669312,
+      "n": 616,
+      "queue_max": 2.157724,
+      "queue_p50": 0.0,
+      "queue_p99": 2.071006
+    },
+    "robo004": {
+      "busy_s": 8.657682,
+      "n": 619,
+      "queue_max": 2.143976,
+      "queue_p50": 0.0,
+      "queue_p99": 2.057259
+    },
+    "robo005": {
+      "busy_s": 8.655565,
+      "n": 616,
+      "queue_max": 2.143976,
+      "queue_p50": 0.0,
+      "queue_p99": 2.057259
+    },
+    "robo006": {
+      "busy_s": 8.672135,
+      "n": 620,
+      "queue_max": 2.157018,
+      "queue_p50": 0.0,
+      "queue_p99": 2.0703
+    },
+    "robo007": {
+      "busy_s": 8.687294,
+      "n": 622,
+      "queue_max": 2.1549,
+      "queue_p50": 0.0,
+      "queue_p99": 2.068182
+    },
+    "robo008": {
+      "busy_s": 8.670018,
+      "n": 617,
+      "queue_max": 2.153488,
+      "queue_p50": 0.0,
+      "queue_p99": 2.066771
+    },
+    "robo009": {
+      "busy_s": 8.652035,
+      "n": 611,
+      "queue_max": 2.157018,
+      "queue_p50": 0.0,
+      "queue_p99": 2.0703
+    },
+    "robo010": {
+      "busy_s": 8.672135,
+      "n": 620,
+      "queue_max": 2.162665,
+      "queue_p50": 0.0,
+      "queue_p99": 2.075947
+    },
+    "robo011": {
+      "busy_s": 8.650624,
+      "n": 609,
+      "queue_max": 2.153488,
+      "queue_p50": 0.0,
+      "queue_p99": 2.066771
+    },
+    "robo012": {
+      "busy_s": 8.674959,
+      "n": 624,
+      "queue_max": 2.158429,
+      "queue_p50": 0.0,
+      "queue_p99": 2.071712
+    },
+    "robo013": {
+      "busy_s": 8.6679,
+      "n": 614,
+      "queue_max": 2.157724,
+      "queue_p50": 0.0,
+      "queue_p99": 2.071006
+    }
+  },
+  "uplink_queue_p99_s_median": 2.066771,
+  "validity_note": "HARNESS VALIDITY, not a result threshold: p99 scheduling lateness above 50 ms means the emulator could not keep run-clock time on this host at this fleet size.",
+  "voluntary_ctx": 490113,
+  "wall_s": 1200.004433,
+  "wire_events_from_coordinator": 6850,
+  "wire_events_to_coordinator": 17626,
+  "wire_extra_delay_ms": {
+    "max": 1905.2628,
+    "n": 10012,
+    "p50": 13.3253,
+    "p90": 18.9505,
+    "p99": 29.2438
+  }
+}
