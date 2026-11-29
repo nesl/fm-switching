@@ -3,5 +3,5 @@ ON ORIGIN  results/orchestration/live2/frozen_test/runs/mooncake-v3_n16_s4_1200s
 ON ORIGIN  results/orchestration/live2/frozen_test/runs/mooncake-v2-dedup_n16_s4_1200s_h27_3t_L3_epg_rq30   (n_errors 1)
 ON ORIGIN  results/orchestration/live2/frozen_test/runs/eco-llm-slo_n16_s4_1200s_h27_3t_L3_epg_rq30   (n_errors 0)
 ON ORIGIN  results/orchestration/live2/frozen_test/runs/attentionstore-prefetch-livefix_n16_s4_1200s_h27_3t_L3_epg_rq30   (n_errors 0)
-NOT ON ORIGIN (H100-only): covex-v6-fair-final-cand-tl_n16_s4_1200s_h27_3t_L3_epg_rq30_qp_actionfix  and  ..._qp_actionfix_off
-  (origin has only the OLD ..._L3_epg_rq30_qp cell for cand-tl s4; not the fix-on cell)
+ON ORIGIN  results/orchestration/live2/frozen_test/runs/covex-v6-fair-final-cand-tl_n16_s4_1200s_h27_3t_L3_epg_rq30_qp_actionfix   (COVEX seed-4 n16 reference, format B, fix ON; H100 commit f244f831; the _qp_actionfix_off twin is NOT used in figures)
+  (superseded: the actionfix cell is now on origin, see the ON ORIGIN line above)

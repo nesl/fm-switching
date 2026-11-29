@@ -1,0 +1,18 @@
+\documentclass[sigconf]{acmart}
+\usepackage{pgf}
+\usepackage[T1]{fontenc}
+\usepackage{libertine}
+\settopmatter{printacmref=false}
+\pagestyle{empty}
+\begin{document}
+{\fontfamily{LinuxBiolinumT}\selectfont
+\begin{figure}[t]
+  \centering
+  \input{../F9_fleet_load.pgf}
+  \caption{{[}OLD DATA: harness unfixed (D346)] [PLACEHOLDER: DEV DATA, COVEX candidate (pre-freeze), seed 4 only (single seed)] Pooled robot plus single-shot correct-by-deadline fraction against fleet size, seed 4 only (the only seed run at every size), 1$\times$ memory, 3.0 s deadline. Solid lines: the 40:40:20 device mix. Dashed lines: the 3:11:2 mix, a different workload, plotted as its own series and never joined to the 40:40:20 series. COVEX has a 40:40:20 cell at 16 devices only and a 3:11:2 cell at 20 devices only, so it appears as isolated points. Marker shape identifies the arm; open markers mark the 3:11:2 series.}
+  \label{fig:F9_fleet_load}
+\end{figure}
+}
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{refs_stub}
+\end{document}
