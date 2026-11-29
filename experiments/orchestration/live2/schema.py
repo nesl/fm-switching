@@ -59,8 +59,11 @@ COORDINATOR LOGS (one JSONL file per stream per run)
 # No `from __future__ import annotations`: fleet/events.py loads this file with
 # importlib.util.spec_from_file_location WITHOUT registering it in sys.modules, and dataclasses
 # cannot resolve string annotations for an unregistered module.
+import atexit
 import json
 import os
+import signal
+import weakref
 from dataclasses import MISSING, dataclass, field, asdict, fields as dc_fields
 from pathlib import Path
 from typing import Any, Dict, Iterable, Iterator, List, Mapping, Optional
@@ -581,6 +584,10 @@ def as_dict(r: Any) -> Dict[str, Any]:
     raise TypeError(f"cannot serialize {type(r).__name__}")
 
 
+def dumps_field(obj: Any) -> str:
+    return json.dumps(obj, default=_default, sort_keys=True)
+
+
 def read_jsonl(path) -> List[Dict[str, Any]]:
     out = []
     with open(path) as fh:
@@ -599,17 +606,75 @@ def iter_jsonl(path) -> Iterator[Dict[str, Any]]:
                 yield json.loads(line)
 
 
-class JsonlWriter:
-    """Line-buffered append writer; one per log stream per run."""
+# D355 item 3: the decision log's buffer, in bytes. Default 1 MiB: the SAME bytes reach the file, in the
+# same order, only later. 0 or 1 restores line buffering (the pre-D355 behaviour, one write(2) per row;
+# text I/O cannot be unbuffered, hence the clamp to 1).
+DECISION_BUF = max(1, int(os.environ.get("LIVE2_DECISION_BUF", str(1 << 20))))
+BELIEF_MEMO = os.environ.get("LIVE2_BELIEF_MEMO", "1") != "0"
+_BUFFERED = weakref.WeakSet()
+_SPLICE = "@@d355_splice@@"
 
-    def __init__(self, path):
+
+def _flush_buffered() -> None:
+    for w in list(_BUFFERED):
+        try:
+            w._fh.flush()
+        except Exception:                                              # noqa: BLE001
+            pass
+
+
+def _on_sigterm(signum, frame) -> None:
+    _flush_buffered()
+    signal.signal(signum, signal.SIG_DFL)
+    os.kill(os.getpid(), signum)
+
+
+def _arm_flush_hooks() -> None:
+    # atexit covers a normal exit, SystemExit and KeyboardInterrupt; SIGTERM (multiprocessing's terminate())
+    # skips atexit, so it flushes and then re-raises with the default action. SIGKILL cannot be caught:
+    # at most one buffer of rows is lost, which is the stated cost of LIVE2_DECISION_BUF > 1.
+    atexit.register(_flush_buffered)
+    try:
+        if signal.getsignal(signal.SIGTERM) is signal.SIG_DFL:
+            signal.signal(signal.SIGTERM, _on_sigterm)
+    except (ValueError, OSError):                                      # not the main thread
+        pass
+
+
+class JsonlWriter:
+    """Append writer; one per log stream per run. Line-buffered unless `buffering` > 1 (decision log)."""
+
+    _hooked = False
+
+    def __init__(self, path, buffering: int = 1):
         self.path = Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        self._fh = open(self.path, "w", buffering=1)
+        self._fh = open(self.path, "w", buffering=buffering)
         self.n = 0
+        if buffering > 1:
+            _BUFFERED.add(self)
+            if not JsonlWriter._hooked:
+                JsonlWriter._hooked = True
+                _arm_flush_hooks()
 
     def write(self, rec: Any) -> None:
         self._fh.write(json.dumps(as_dict(rec), default=_default, sort_keys=True) + "\n")
+        self.n += 1
+
+    def write_spliced(self, rec: Any, field_name: str, raw: str) -> None:
+        """Same bytes as `write(rec)` with rec[field_name] = json.loads(raw), `raw` being that field already
+        serialised with the writer's own dumps arguments. Falls back to the plain path if the marker is not
+        found exactly once."""
+        d = dict(as_dict(rec))
+        d[field_name] = _SPLICE
+        s = json.dumps(d, default=_default, sort_keys=True)
+        q = '"' + _SPLICE + '"'
+        if s.count(q) == 1:
+            s = s.replace(q, raw)
+        else:
+            d[field_name] = json.loads(raw)
+            s = json.dumps(d, default=_default, sort_keys=True)
+        self._fh.write(s + "\n")
         self.n += 1
 
     def flush(self) -> None:

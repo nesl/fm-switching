@@ -827,6 +827,16 @@ for _k in G3_ARMS:
         raise RuntimeError("arms_d355_g3 would shadow the registered arm %r" % (_k,))
 ARMS.update(G3_ARMS)
 
+# D355 StreamScout-style prompted stop rule (`streamscout-prompted`, and its `-nomarker` negative
+# control): registered HERE, additively, for the reason every family above is. A name already in
+# the registry raises. Importing the module touches nothing else: the marker switch it declares is
+# read by `coordinator.py` only on these two arms.
+from arms_streamscout_prompted import SSP_ARMS                          # noqa: E402
+for _k in SSP_ARMS:
+    if _k in ARMS:                                                      # pragma: no cover
+        raise RuntimeError("arms_streamscout_prompted would shadow the registered arm %r" % (_k,))
+ARMS.update(SSP_ARMS)
+
 
 def _register_v6_aliases() -> None:
     """Rungs 0, 1 and 4, which alias committed arms. Deferred into a function because the rung-0

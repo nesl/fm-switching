@@ -28,6 +28,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence
 
 from cachekeys import mm_uuid
+import streamscout_prompted as SSP
 from scores import D3_SCRIPT, O_Q4_SCRIPT, R1_SCRIPT, committed_constant, load_committed
 
 MODEL_DEFAULT = "32BI"
@@ -177,7 +178,8 @@ def build_body(*, kind: str, device_id: str, session_id: Optional[str], run_tag:
                kv_transfer_params: Optional[Dict[str, Any]] = None,
                time_scale: float = 1.0, defer_images: bool = False,
                dashcam_format: str = "oneframe",
-               ss_b: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+               ss_b: Optional[Dict[str, Any]] = None,
+               marker_line: bool = False) -> Dict[str, Any]:
     """One chat-completions body.
 
     `frames` is a list of {"frame_ref": str, "path": Path or None}; `path` None means send the
@@ -213,6 +215,9 @@ def build_body(*, kind: str, device_id: str, session_id: Optional[str], run_tag:
     elif kind == "recall":
         if question:
             question, options = recall_question_text(question, options), ()
+            if marker_line:
+                # D355: the prompted stop rule's one added line (off unless a StreamScout-style arm asks)
+                question = question + "\n" + SSP.PROMPT_LINE
         gen = dict(RECALL_GEN)
     content: List[Dict[str, Any]] = [{"type": "text", "text": header}]
     uuids: List[str] = []

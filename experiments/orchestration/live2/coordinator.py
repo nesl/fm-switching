@@ -54,6 +54,7 @@ import costs as C                                                       # noqa: 
 from interface import Budget, check_fairness                            # noqa: E402
 
 import bodies as B                                                      # noqa: E402
+import streamscout_prompted as SSP                                      # noqa: E402
 import offload_policy as OP                                             # noqa: E402
 import d162_price as DP                                                 # noqa: E402
 # ---- D179 (4) RELEASE RE-CHECK (session B), import. BEGIN --------------------------------------
@@ -168,7 +169,7 @@ class Logs:
 
     def open(self) -> "Logs":
         self.out_dir.mkdir(parents=True, exist_ok=True)
-        self.decision = SC.JsonlWriter(self.out_dir / "decision.jsonl")
+        self.decision = SC.JsonlWriter(self.out_dir / "decision.jsonl", buffering=SC.DECISION_BUF)
         self.request = SC.JsonlWriter(self.out_dir / "request.jsonl")
         self.residency = SC.JsonlWriter(self.out_dir / "residency.jsonl")
         return self
@@ -265,6 +266,7 @@ def _planner_time_limit_summary(st: Dict[str, Any]) -> Optional[Dict[str, Any]]:
 
 
 class Live2Coordinator:
+    _bp_memo: Optional[str] = None      # D355 item 3: serialised belief record, valid within one session-action loop
     def __init__(self, arm, backend: Optional[Live2Backend], events: List[Dict[str, Any]],
                  *, gpu_kv_tokens: int, host_tier_gib: float, host_tier_tokens: int,
                  upload_mode: str = "A", window_s: float = 180.0, drain_s: float = 20.0,
@@ -536,6 +538,14 @@ class Live2Coordinator:
                                                refusals_by_path=defaultdict(int), first_refusal_t={}, last_charge_t={})
         self.builds: Dict[str, Dict[str, Any]] = {}
         self.reads_device = bool(getattr(arm, "reads_device_answer", False))
+        # D355 STREAMSCOUT-STYLE PROMPTED STOP RULE. OFF unless the arm declares the marker switch
+        # (plain attribute read of a class attribute only the new arm defines). READ SITES:
+        # `_submit_recall` (prompt line + eligibility), `_score_of` (parse), `_settle` (re-ask).
+        self._ssp = bool(getattr(arm, "live2_streamscout_marker", False))
+        self._ssp_state: Dict[str, Dict[str, Any]] = {}
+        if self._ssp:
+            for _k in SSP.COUNTERS:
+                self.counts[_k] += 0
         # D153: the dashcam format is read OFF THE TRACE, not configured here. A monitor_frame
         # that carries the episode fields puts this run in "epg"; a trace without them keeps the
         # committed one-frame contract. `_mon_sent` is per device the frames whose BYTES this
@@ -1216,6 +1226,10 @@ class Live2Coordinator:
                 d.frame_count = int(sa.frame_count or d.frame_count)
                 self._serve_monitor(sa.stream_id, t, dt_ms, preds, mix)
         warmed: Dict[str, str] = {}
+        # D355 item 3: within this loop only EVICT, MATERIALIZE and a KEEP touch can change what
+        # `_belief_prefix_record` reads (est_tokens, built_tokens, belief of any session), and all state is
+        # written on this thread, so the record and its JSON are built once and reused until one of them runs.
+        self._bp_memo = None
         for xa in act.sessions:
             s = self.st.sessions.get(xa.session_id)
             if s is None:
@@ -1228,22 +1242,26 @@ class Live2Coordinator:
                                    session_id=xa.session_id,
                                    desired_tier={"KEEP_GPU_WARM": "gpu",
                                                  "OFFLOAD_TO_HOST": "host",
-                                                 "EVICT": "cold"}[xa.action])
+                                                 "EVICT": "cold"}[xa.action], _memo=True)
             if xa.action == "EVICT":
                 # D56: demote to cold. The frames stay on disk; nothing is deleted.
                 s.belief = {"gpu": 0.0, "host": 0.0, "cold": 1.0}
                 s.built_tokens = 0
+                self._bp_memo = None
             elif xa.action == "OFFLOAD_TO_HOST":
                 s.desired_tier = "host"
             elif xa.action == "KEEP_GPU_WARM":
                 s.desired_tier = "gpu"
                 if self._touch_requests:
                     self._submit_touch(s, t, dt_ms, preds, mix)
+                    self._bp_memo = None
             elif xa.action == "MATERIALIZE":
                 rid = self._advance_build(s, xa.target_tokens, xa.slice_tokens, t, dt_ms,
                                           preds, mix)
+                self._bp_memo = None
                 if rid:
                     warmed[s.session_id] = rid
+        self._bp_memo = None
         for ra in act.recall:
             o = self.st.opps.get(ra.query_id)
             if o is None or o.state not in ("arrived", "offered"):
@@ -1941,10 +1959,16 @@ class Live2Coordinator:
             frames = [dict(frame_ref=r, path=(None if r in s.confirmed_bytes_for
                                               else self._path(r))) for r in refs[idx0:]]
             self.counts["racefix_bytes_resent"] += _n_resent(frames, s)
+        # D355: the marker line goes on a ROBOT recall asked as RECENT and never on the D2 re-ask
+        # (that one carries the committed prompt, so it cannot loop). SS is answer-only.
+        _ssp_mk = (self._ssp and SA.type_of_device(o.device_id) == "recall"
+                   and str(getattr(o, "requested_representation", None) or "").upper() == "RECENT"
+                   and o.opp_id not in self._ssp_state)
         self._submit(kind="recall", device_id=o.device_id, session_id=o.session_id,
                      opportunity_id=o.opp_id, decision_id=did, frames=frames,
                      est_tokens=tokens, question=o.question, options=o.options,
-                     max_tokens=B.RECALL_GEN["max_tokens"], t=t, mix=mix)
+                     max_tokens=B.RECALL_GEN["max_tokens"], t=t, mix=mix,
+                     **({} if not _ssp_mk else dict(marker_line=True)))
 
     def _path(self, frame_ref: Optional[str]) -> Optional[Path]:
         if frame_ref is None:
@@ -1961,7 +1985,7 @@ class Live2Coordinator:
                 opportunity_id: Optional[str], decision_id: Optional[str],
                 frames: List[Dict[str, Any]], est_tokens: int, question: Optional[str],
                 options, max_tokens: int, t: float, mix: Dict[str, int],
-                dashcam_format: str = "oneframe") -> str:
+                dashcam_format: str = "oneframe", marker_line: bool = False) -> str:
         self.n_req += 1
         rid = f"r{self.n_req}"
         # ONE PRICE SOURCE bookkeeping: the charge site has just added its PREDICTED uncached
@@ -2022,7 +2046,8 @@ class Live2Coordinator:
                             defer_images=self.defer_images,
                             kv_transfer_params=OP.params_for(d.type, self._offload_controls),
                             dashcam_format=dashcam_format,
-                            **({} if _ss_b is None else dict(ss_b=_ss_b)))
+                            **({} if _ss_b is None else dict(ss_b=_ss_b)),
+                            **({} if not marker_line else dict(marker_line=True)))
         sub = Live2Submission(request_id=rid, decision_id=decision_id, kind=kind,
                               device_id=device_id, session_id=session_id,
                               opportunity_id=opportunity_id, body=body,
@@ -2036,7 +2061,8 @@ class Live2Coordinator:
                                         # builder's composite cache keys and not frame refs.
                                         bytes_frame_refs=[f["frame_ref"] for f in frames
                                                           if f.get("path") is not None],
-                                        **self._priority_for(kind, device_id, session_id, opportunity_id)))
+                                        **self._priority_for(kind, device_id, session_id, opportunity_id),
+                                        **({} if not marker_line else dict(ssp_marker=True))))
         self.st.in_flight[kind] += 1
         self.counts["submitted_" + kind] += 1
         if self._pb_on:
@@ -2475,7 +2501,13 @@ class Live2Coordinator:
         if sub.kind == "monitor":
             return S2.sh_score(S2.first_token_logprobs(r.get("chunks") or ()))
         if sub.kind == "recall":
-            return S2.recall_letter(r.get("text") or "")
+            _sc = S2.recall_letter(r.get("text") or "")
+            if sub.meta.get("ssp_marker"):
+                # D355 PARSE SITE: runs BEFORE the letter is believed. `final` = the stream ended.
+                _ms = SSP.marker_state(r.get("text") or "", final=r.get("total_s") is not None)
+                if _ms != "none":
+                    _sc = dict(_sc, need_more=True, marker_state=_ms)
+            return _sc
         return {}
 
     def _settle(self, sub: Live2Submission, first_s, done_s: float, path, t: float,
@@ -2536,10 +2568,20 @@ class Live2Coordinator:
                                      cache_path=path, request_id=sub.request_id,
                                      http_status=int(http_status)))
             return
+        if scored is not None and scored.get("need_more") and sub.meta.get("ssp_marker"):
+            # D355 READ SITE of the marker flag: the first answer is NOT delivered; re-ask with D2.
+            self._ssp_on_marker(sub, o, first_s, done_s, t)
+            return
         delivered = first_s if first_s is not None else done_s
         o.served_at = delivered
         o.cache_path = path
         ontime = delivered <= o.deadline_abs() + 1e-9
+        if self._ssp and sub.kind == "recall" and sub.opportunity_id in self._ssp_state:
+            self.counts["streamscout_reask_answered"] += 1
+            self._ssp_state[sub.opportunity_id]["reask_delivered_s"] = round(float(delivered), 6)
+            self._ssp_state[sub.opportunity_id]["reask_on_time"] = bool(ontime)
+        elif self._ssp and sub.kind == "recall" and sub.meta.get("ssp_marker"):
+            self.counts["streamscout_answered"] += 1
         ev = self._cloud_answer(sub, o, delivered, path, scored)
         o.state = "answered" if ontime else "late"
         if o.kind == "monitor":
@@ -2592,6 +2634,73 @@ class Live2Coordinator:
                          cloud_letter=(scored or {}).get("cloud_letter"),
                          p_yes=(scored or {}).get("p_yes")))
 
+    def _ssp_on_marker(self, sub: Live2Submission, o, first_s, done_s: float, t: float) -> None:
+        """D355: a robot recall answered with the marker. Withhold the answer and RE-ASK with D2.
+
+        The second request is a whole `_submit_recall` (budget gate and charge, share admission,
+        release re-check where the arm has them, decision row, request row), asked as D2 and so
+        without the marker line. If it cannot be released, or the deadline has passed, or D2 would
+        send what RECENT already sent, no cloud answer is delivered and the device answer stands.
+        """
+        self.counts["streamscout_marker"] += 1
+        st = dict(opportunity_id=o.opp_id, first_request_id=sub.request_id,
+                  t_marker=round(float(first_s if first_s is not None else done_s), 6),
+                  deadline_s=round(float(o.deadline_abs()), 6), reask_request_id=None,
+                  outcome=None)
+        self._ssp_state[o.opp_id] = st
+        s = self.st.sessions.get(o.session_id)
+        if t >= o.deadline_abs() - 1e-9 or s is None:
+            self.counts["streamscout_marker_late"] += 1
+            st["outcome"] = "late"
+            o.state = "late"
+            self.answers.append(dict(opportunity_id=o.opp_id, kind=o.kind, device_id=o.device_id,
+                                     decision="CLOUD-marker-late", delivered_s=None,
+                                     deadline_s=o.deadline_abs(), served_by="device",
+                                     on_time=False, request_id=sub.request_id))
+            return
+        if s.tokens_for_representation("D2", None) <= int(sub.est_tokens):
+            # RECENT already carried the whole history: there is no more context to ask for
+            self.counts["streamscout_marker_vacuous"] += 1
+            st["outcome"] = "vacuous"
+            o.state = "declined"
+            self.answers.append(dict(opportunity_id=o.opp_id, kind=o.kind, device_id=o.device_id,
+                                     decision="CLOUD-marker-vacuous", delivered_s=None,
+                                     deadline_s=o.deadline_abs(), served_by="device",
+                                     on_time=None, request_id=sub.request_id))
+            return
+        o.requested_representation = "D2"
+        o.requested_window_s = None
+        o.representation_defaulted = False
+        n0 = self.n_req
+        self._submit_recall(o, s, t, 0.0, {}, self.st.traffic_mix(), whole=False)
+        if self.n_req > n0:
+            self.counts["streamscout_reask"] += 1
+            st["reask_request_id"] = "r%d" % self.n_req
+            st["outcome"] = "reasked"
+        else:
+            self.counts["streamscout_reask_refused"] += 1
+            st["outcome"] = "reask_refused"
+            if o.state == "in_flight":
+                o.state = "declined"
+                self.answers.append(dict(opportunity_id=o.opp_id, kind=o.kind,
+                                         device_id=o.device_id, decision="DEVICE-on-reask-hold",
+                                         delivered_s=t, deadline_s=o.deadline_abs(),
+                                         served_by="device", on_time=None))
+
+    def write_ssp_log(self) -> None:
+        """SIDECAR `streamscout_marker.jsonl`: one row per marker, written only for an arm with
+        the marker switch. The scorer reads `first_request_id` to keep the withheld first request
+        out of its one-request-per-opportunity joins."""
+        if not self._ssp:
+            return
+        self.counts["streamscout_suppressed_first"] = int(getattr(self, "_ssp_first_suppressed", 0))
+        if self.logs is None:
+            return
+        import json
+        with open(Path(self.logs.out_dir) / SSP.LOG_FILE, "w") as f:
+            for _oid in sorted(self._ssp_state):
+                f.write(json.dumps(self._ssp_state[_oid], sort_keys=True) + "\n")
+
     def answer_on_completion(self, r: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         """StudyLIVE2-harness addendum: the cloud_answer for a finished response, built the
         moment its stream ends, on the I/O thread, without waiting for a tick or an epoch.
@@ -2617,7 +2726,10 @@ class Live2Coordinator:
         done_s = sub.sent_s + (r["total_s"] * self.speed if r.get("total_s") else 0.0)
         first_s = (sub.sent_s + r["ttft_s"] * self.speed) if r.get("ttft_s") else None
         delivered = first_s if first_s is not None else done_s
-        ev = self._cloud_answer(sub, o, delivered, path, self._score_of(sub, r))
+        _sc = self._score_of(sub, r)
+        if _sc.get("need_more"):
+            return None                                  # D355: a marker is not an answer
+        ev = self._cloud_answer(sub, o, delivered, path, _sc)
         early = self.forwarded.get(sub.request_id)
         if early is not None:
             # Already sent at its first content token (ruling Option 1): compare what the fleet
@@ -2657,7 +2769,11 @@ class Live2Coordinator:
         if o is None or r.get("ttft_s") is None:
             return None
         delivered = sub.sent_s + r["ttft_s"] * self.speed
-        ev = self._cloud_answer(sub, o, delivered, None, self._score_of(sub, r))
+        _sc = self._score_of(sub, r)
+        if _sc.get("need_more"):
+            self._ssp_first_suppressed = getattr(self, "_ssp_first_suppressed", 0) + 1
+            return None                                  # D355: '<', '<need' ... or the marker: hold it
+        ev = self._cloud_answer(sub, o, delivered, None, _sc)
         self.forwarded[sub.request_id] = ev
         return ev
 
@@ -2719,10 +2835,11 @@ class Live2Coordinator:
                       key: Optional[str] = None, session_id: Optional[str] = None,
                       representation: Optional[str] = None,
                       representation_defaulted: bool = False,
-                      desired_tier: Optional[str] = None) -> str:
+                      desired_tier: Optional[str] = None, _memo: bool = False) -> str:
         self.n_dec += 1
         did = f"d{self.n_dec}"
         preds = preds or {}
+        memo = bool(_memo) and SC.BELIEF_MEMO and not preds.get("belief") and self.logs is not None
         pr = (preds.get("by_target") or {}).get(key) if key else None
         rec = SC.DecisionRecord(
             t=round(t, 6), arm=self.arm.name,
@@ -2730,14 +2847,19 @@ class Live2Coordinator:
             kind=kind, opportunity_ids=list(opp_ids), piece_tokens=piece_tokens,
             predicted=(pr if pr else SC.asdict(SC.Predicted())),
             cost_model_id=preds.get("cost_model_id"), mu=preds.get("mu"), H=preds.get("H"),
-            belief=(preds.get("belief") or self._belief_prefix_record()),
+            belief=(preds.get("belief") or (None if memo else self._belief_prefix_record())),
             decision_latency_ms=round(float(latency_ms), 4),
             traffic_mix=dict(mix or {}), defer_s=defer_s,
             representation=representation, desired_tier=desired_tier,
             representation_defaulted=bool(representation_defaulted),
             note=(f"session={session_id}" if session_id else None))
         if self.logs is not None:
-            self.logs.decision.write(rec)
+            if memo:
+                if self._bp_memo is None:
+                    self._bp_memo = SC.dumps_field(self._belief_prefix_record())
+                self.logs.decision.write_spliced(rec, "belief", self._bp_memo)
+            else:
+                self.logs.decision.write(rec)
         return did
 
     def _belief_prefix_record(self) -> Dict[str, Any]:
@@ -2817,6 +2939,7 @@ class Live2Coordinator:
         guard_log = self.write_guard_log()
         self.write_booking_log()
         self.write_la_decisions()
+        self.write_ssp_log()
         self.write_cu_value_decisions()
         self.write_cf_decisions()
         return dict(
@@ -3036,6 +3159,12 @@ class _DryFuture:
         return self.clock() >= self.t + self.service_s - 1e-9
 
     def result(self) -> Dict[str, Any]:
-        return dict(request_id=self.sub.request_id, kind=self.sub.kind, sent_s=self.sub.sent_s,
-                    ttft_s=self.service_s, total_s=self.service_s, http_status=None,
-                    error=None, usage={}, sub=self.sub, dry_run=True)
+        d = dict(request_id=self.sub.request_id, kind=self.sub.kind, sent_s=self.sub.sent_s,
+                 ttft_s=self.service_s, total_s=self.service_s, http_status=None,
+                 error=None, usage={}, sub=self.sub, dry_run=True)
+        if self.sub.meta.get("ssp_marker") and SSP.synth_marker(self.sub.opportunity_id):
+            # D355 SYNTHETIC MARKER SWITCH (env LIVE2_SSP_SYNTH_RATE, default 0): a dry future has
+            # no model text, so this is the only way a dry cell can exercise the escalation.
+            d["text"] = SSP.MARKER
+            d["finish_reason"] = "stop"
+        return d

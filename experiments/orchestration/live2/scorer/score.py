@@ -479,6 +479,9 @@ class Loaded:
     requests: List[Dict[str, Any]]
     decisions: List[Dict[str, Any]]
     rowless_counts: Optional[Dict[str, Any]] = None  # D226 (3): rowless delivered/refused/undetermined
+    # D355: request ids of FIRST requests whose answer was a withheld `<need_more_context/>` marker.
+    # Empty for every arm without the StreamScout-style prompted stop rule (no sidecar file).
+    ss_marker_rids: frozenset = frozenset()
 
 
 # D175 refusal signature: a refused request is rejected near-instantly, so its outcome carries no
@@ -622,9 +625,19 @@ def load(trace_dir: Path, run_dir: Path) -> Loaded:
     # Pooled over the 16-device cells, recall decode is 0.072 s below 1,000 prompt tokens and
     # 1.197 s above 15,000, for the same two output tokens. The first-token stamp hid that
     # entirely, so an arm that sends a whole history was paying a cost no metric could see.
+    # D355 TWO-REQUEST JOIN: an opportunity whose first request answered with the marker has TWO
+    # request rows (the withheld first request and the D2 re-ask) and one outcome, which carries
+    # the re-ask's request id. The withheld row is left out of every opportunity-keyed join below
+    # so that the dict is not left to "last row wins". No sidecar file, no change.
+    ss_rids = frozenset()
+    _ssf = run_dir / "streamscout_marker.jsonl"
+    if _ssf.exists():
+        with open(_ssf) as _fh:
+            ss_rids = frozenset(json.loads(l)["first_request_id"] for l in _fh if l.strip())
     if DELIVERY == "completion":
         done = {r["opportunity_id"]: float(r["t_done"]) for r in reqs
-                if r.get("opportunity_id") and r.get("t_done") is not None}
+                if r.get("opportunity_id") and r.get("t_done") is not None
+                and r.get("request_id") not in ss_rids}
         for oid, o in out.items():
             # `out` is keyed by opportunity_id (line 223), so the KEY is the join and is used
             # rather than a field inside the row, which need not be present.
@@ -660,7 +673,7 @@ def load(trace_dir: Path, run_dir: Path) -> Loaded:
             f"this is a STOP condition (D96 (2)):\n  run   {digest_run}\n  trace {want}\n"
             f"  mode  {mode}")
     return Loaded(trace_dir, run_dir, meta, run_meta, records, out, dev, reqs, dec,
-                  rowless_counts=rowless_counts)
+                  rowless_counts=rowless_counts, ss_marker_rids=ss_rids)
 
 
 NON_MEASUREMENT_SERVERS = ("stub", "fake")     # live2/CONTRACT.md calls it "fake"
@@ -861,7 +874,8 @@ def _standing_by_deadline(o: Dict[str, Any], dev: Dict[str, Any], L: float) -> D
 def robot_value(lo: Loaded, L_rob: float = ROB_L_S) -> Dict[str, Any]:
     """Standing-answer accuracy, the cloud's own accuracy, and the D81 WARM / COLD split."""
     path_by_opp = {r.get("opportunity_id"): r.get("cache_path")
-                   for r in lo.requests if r.get("opportunity_id")}
+                   for r in lo.requests if r.get("opportunity_id")
+                   and r.get("request_id") not in lo.ss_marker_rids}
     rows = []
     for opp, o in sorted(lo.outcomes.items()):
         if o["kind"] != "recall":
