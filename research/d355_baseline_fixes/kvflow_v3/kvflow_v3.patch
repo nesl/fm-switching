@@ -1,0 +1,233 @@
+diff --git a/experiments/orchestration/live2/arms.py b/experiments/orchestration/live2/arms.py
+index aa48962..29abbda 100644
+--- a/experiments/orchestration/live2/arms.py
++++ b/experiments/orchestration/live2/arms.py
+@@ -818,6 +818,13 @@ for _k in D355G1_DEDUP_ARMS:
+         raise RuntimeError("arms_d355g1_dedup would shadow the registered arm %r" % (_k,))
+ ARMS.update(D355G1_DEDUP_ARMS)
+ 
++# `kvflow-prefetch-livefix-v3` (`kvflow-prefetch-livefix` that does not address ended sessions): a NEW name, staged, not part of any dev block.
++from arms_kvprefetch_v3 import KVPREFETCH_V3_ARMS                       # noqa: E402
++for _k in KVPREFETCH_V3_ARMS:
++    if _k in ARMS:                                                      # pragma: no cover
++        raise RuntimeError("arms_kvprefetch_v3 would shadow the registered arm %r" % (_k,))
++ARMS.update(KVPREFETCH_V3_ARMS)
++
+ # D354 ablation arms (`-noplan`, `-p0b`): registered HERE, additively, for the reason every v6 family
+ # above is. The module imports nothing heavy at import time (both factories import
+ # `arms_final_ladder` at CALL time), and a name already in the registry raises.
+diff --git a/experiments/orchestration/live2/arms_kvprefetch_v3.py b/experiments/orchestration/live2/arms_kvprefetch_v3.py
+new file mode 100644
+index 0000000..923718a
+--- /dev/null
++++ b/experiments/orchestration/live2/arms_kvprefetch_v3.py
+@@ -0,0 +1,67 @@
++#!/usr/bin/env python3
++"""`kvflow-prefetch-livefix-v3`: `kvflow-prefetch-livefix` that does not address ENDED sessions. NEW name;
++every committed kvflow arm is untouched.
++
++DEFECT (dry, seed 4, n16 and n20 outage): `kvflow-prefetch-livefix` emits KEEP_GPU_WARM every epoch to ONE
++ended session (`robo001|s000`, 7,331 actions; 17 percent of n16 actions). It is NOT the roster: the
++livefix roster filter already runs. The base `KVFlowAdapted.decide` builds its node set from
++`obs.cloud.gpu_warm_sessions + host_warm_sessions` and emits KEEP_GPU_WARM for every RESIDENT node that
++survives `evict`. A MATERIALIZE piece submitted before `session_end` completes after it;
++`coordinator._settle`'s build branch (`s.built_tokens += piece_tokens ... belief = gpu`) has no `open`
++check, so it re-registers `built_tokens` and a gpu belief for the ended session and nothing resets it. The
++session then sits in `obs.cloud.gpu_warm_sessions` for the rest of the run and the base keeps it. (The
++same `_settle` race as lmcache's, through the build branch rather than the recall branch.)
++
++FIX, ARM SIDE. `gpu_warm_sessions` and `host_warm_sessions` are intersected with `obs.live_sessions` before
++the committed code runs, so an ended session is not a node: it is never emitted, never holds a KEEP slot,
++and is not counted in `evict`'s resident-token total. `obs.recall`, the arm's own EWMA memory
++(`_last`, `_gap`) and the roster filter are untouched. If the observation carries no `live_sessions`
++(a bare test double, or the empty default), nothing is filtered.
++"""
++from __future__ import annotations
++
++import dataclasses
++from typing import Any, Dict
++
++from arms_kvprefetch_fix import KVFlowPrefetchLiveArm
++
++KVPREFETCH_V3_VERSION = "kv-prefetch-v3-1.0"
++
++
++class KVFlowPrefetchV3Arm(KVFlowPrefetchLiveArm):
++    def __init__(self, *a: Any, **kw: Any) -> None:
++        super().__init__(*a, **kw)
++        self.arm_version = KVPREFETCH_V3_VERSION
++
++    def decide(self, obs):
++        live = getattr(obs, "live_sessions", None)
++        if not live:
++            return super().decide(obs)
++        live = set(live)
++        cl = obs.cloud
++        gpu = tuple(s for s in cl.gpu_warm_sessions if s in live)
++        host = tuple(s for s in cl.host_warm_sessions if s in live)
++        n_end = (len(cl.gpu_warm_sessions) - len(gpu)) + (len(cl.host_warm_sessions) - len(host))
++        self._bump("v3_ended_filtered", n_end)
++        if not n_end:
++            return super().decide(obs)
++        if dataclasses.is_dataclass(cl):
++            view = dataclasses.replace(obs, cloud=dataclasses.replace(
++                cl, gpu_warm_sessions=gpu, host_warm_sessions=host))
++        else:
++            import copy
++            cv = copy.copy(cl)
++            cv.gpu_warm_sessions, cv.host_warm_sessions = gpu, host
++            view = copy.copy(obs)
++            view.cloud = cv
++        return super().decide(view)
++
++    def live2_describe(self) -> Dict[str, Any]:
++        d = dict(super().live2_describe())
++        d.update(arm=self.name, arm_version=KVPREFETCH_V3_VERSION)
++        d["kv_prefetch_v3"] = dict(parent="kvflow-prefetch-livefix", skip_ended_sessions=True)
++        return d
++
++
++KVPREFETCH_V3_ARMS = {"kvflow-prefetch-livefix-v3": lambda **kw: KVFlowPrefetchV3Arm(
++    name="kvflow-prefetch-livefix-v3", **kw)}
+diff --git a/experiments/orchestration/live2/tests/test_kvprefetch_v3.py b/experiments/orchestration/live2/tests/test_kvprefetch_v3.py
+new file mode 100644
+index 0000000..f02aec6
+--- /dev/null
++++ b/experiments/orchestration/live2/tests/test_kvprefetch_v3.py
+@@ -0,0 +1,108 @@
++#!/usr/bin/env python3
++"""`kvflow-prefetch-livefix-v3` unit tests. CPU only. Run: python -I test_kvprefetch_v3.py"""
++import sys
++from pathlib import Path
++from types import SimpleNamespace as NS
++
++L = Path(__file__).resolve().parents[1]
++for p in (L, L / "hybrid", L / "tests", L / ".." / "baselines", L / ".." / "sim"):
++    sys.path.insert(0, str(p))
++import arms as A  # noqa: E402
++from interface import CloudState, Observation  # noqa: E402
++
++LIVE, DEAD = ["live%d" % i for i in range(3)], ["dead0"]
++
++
++def _obs(now, gpu=(), host=(), live="auto"):
++    cloud = NS(gpu_warm_sessions=tuple(gpu), host_warm_sessions=tuple(host))
++    o = NS(now_s=now, epoch="x", streams=(), recall=(), cloud=cloud, budget_remaining_gpu_s=1e6)
++    if live != "none":
++        o.live_sessions = tuple(LIVE) if live == "auto" else tuple(live)
++    return o
++
++
++def _real(now, gpu, host, live):
++    cl = CloudState({}, {}, 0.0, 0.0, tuple(gpu), tuple(host), {})
++    return Observation(now_s=now, epoch="steady" if False else _epoch(), streams=(), recall=(),
++                       cloud=cl, budget_remaining_gpu_s=1e6, live_sessions=tuple(live))
++
++
++def _epoch():
++    from interface import EPOCH_KINDS
++    return sorted(EPOCH_KINDS)[0]
++
++
++def _acts(act):
++    return sorted((s.session_id, s.action) for s in act.sessions)
++
++
++def _mk(name, cap=None):
++    a = A.make_arm(name)
++    a.live2_roster({"session_device": {s: "d" for s in LIVE + DEAD}})
++    if cap is not None:
++        a._base.cap = cap
++    return a
++
++
++def test_registry():
++    assert "kvflow-prefetch-livefix-v3" in A.ARMS and "outage" not in "kvflow-prefetch-livefix-v3"
++    a = A.make_arm("kvflow-prefetch-livefix-v3")
++    assert a.name == "kvflow-prefetch-livefix-v3"
++    assert a.live2_describe()["kv_prefetch_v3"]["skip_ended_sessions"] is True
++    assert A.make_arm("kvflow-prefetch-livefix").name == "kvflow-prefetch-livefix"
++
++
++def test_ended_session_not_addressed():
++    v, d = _mk("kvflow-prefetch-livefix-v3"), _mk("kvflow-prefetch-livefix")
++    o = _obs(10.0, gpu=LIVE + DEAD)
++    av, ad = _acts(v.decide(o)), _acts(d.decide(o))
++    assert ("dead0", "KEEP_GPU_WARM") in ad
++    assert all(s != "dead0" for s, _a in av), av
++    assert av == [x for x in ad if x[0] != "dead0"]
++    assert v.stats["v3_ended_filtered"] == 1
++
++
++def test_identity_while_all_open():
++    v, d = _mk("kvflow-prefetch-livefix-v3"), _mk("kvflow-prefetch-livefix")
++    for i, (g, h) in enumerate([(LIVE, ()), (LIVE[:2], LIVE[2:]), ((), LIVE), (LIVE[:1], LIVE[1:])]):
++        o = _obs(1.0 + i, gpu=g, host=h)
++        assert _acts(v.decide(o)) == _acts(d.decide(o)), i
++    assert v.stats.get("v3_ended_filtered", 0) == 0
++
++
++def test_empty_live_sessions_is_identity():
++    v, d = _mk("kvflow-prefetch-livefix-v3"), _mk("kvflow-prefetch-livefix")
++    o2 = _obs(11.0, gpu=LIVE + DEAD, live=())
++    assert _acts(v.decide(o2)) == _acts(d.decide(o2))
++
++
++def test_real_dataclasses():
++    v = _mk("kvflow-prefetch-livefix-v3")
++    o = _real(10.0, LIVE + DEAD, (), LIVE)
++    acts = _acts(v.decide(o))
++    assert acts and all(s in LIVE for s, _a in acts)
++    assert tuple(o.cloud.gpu_warm_sessions) == tuple(LIVE + DEAD)
++
++
++def test_capacity_effect_is_the_only_live_difference():
++    # an ended resident node is 11,000 tokens inside `evict`'s total; when capacity binds it can
++    # displace a live session's OFFLOAD. This documents the one channel through which v3 may differ
++    # from livefix for a LIVE session.
++    cap = 3 * 11000
++    v, d = _mk("kvflow-prefetch-livefix-v3", cap), _mk("kvflow-prefetch-livefix", cap)
++    for a in (v, d):
++        for s in LIVE + DEAD:
++            a._base._gap[s] = 50.0 if s == "dead0" else 1.0
++            a._base._last[s] = 9.0
++    o = _obs(10.0, gpu=LIVE + DEAD)
++    av, ad = dict(_acts(v.decide(o))), dict(_acts(d.decide(o)))
++    assert ad["dead0"] == "OFFLOAD_TO_HOST" and av.get("dead0") is None
++    assert all(av[s] == ad[s] == "KEEP_GPU_WARM" for s in LIVE)
++
++
++if __name__ == "__main__":
++    n = 0
++    for k, f in sorted(globals().items()):
++        if k.startswith("test_"):
++            f(); n += 1; print("ok", k)
++    print("%d passed" % n)
+diff --git a/experiments/analysis/fixcheck/d346_perdevice_check.sh b/experiments/analysis/fixcheck/d346_perdevice_check.sh
+index 0448f89..1e89410 100644
+--- a/experiments/analysis/fixcheck/d346_perdevice_check.sh
++++ b/experiments/analysis/fixcheck/d346_perdevice_check.sh
+@@ -26,8 +26,8 @@ cd "$REPO" || { echo "no repo $REPO"; exit 1; }
+ # USER RULING D: EXP_ORCH and EXP_LIVE2 below are the trees AFTER the single-type RATIOS_3 keys (1:0:0, 0:1:0, 0:0:1; fleet/trace.py + fleet/tests/test_ratios3_single_type.py); previously orchestration abc4c58b, live2 27b98da4.
+ # D354 ablation arms (new live2/arms_v6ablate.py + a 7-line registration hook in live2/arms.py): EXP_ORCH and EXP_LIVE2 are the trees AFTER it; previously orchestration 888340cc, live2 30f9041d.
+ # D355 per-action decision-log fix (schema.py buffered JsonlWriter + write_spliced; coordinator.py _enact belief memo, _log_decision) and StreamScout-style prompted stop rule (new live2/streamscout_prompted.py, arms_streamscout_prompted.py, tests/test_streamscout_prompted.py; additive edits to coordinator.py, bodies.py, arms.py, scorer/score.py): EXP_ORCH and EXP_LIVE2 are the trees AFTER both; previously orchestration cabd0d08, live2 9261ab77.
+-EXP_ORCH=3fb50a6e0c5d31711f4d5663d0ed270f189461c8
+-EXP_LIVE2=08978fc9530ce0f958d13e14dfd6f4f918f35dd3
++EXP_ORCH=c402743bf9d7c4f322d41f02ce0e4f8929c9bd2c
++EXP_LIVE2=ff39007faa41fbea01154006cff1c2d47bb83e61
+ EXP_LIB=b84c63cb663be2ed007541c64c82532b116003f0
+ EXP_SEMBER=ee3970cba579a939f3696aa05a3c93893122377a
+ EXP_COST=17474b56859f48042c33ac9c93285432fb745eeb
+diff --git a/experiments/analysis/fixcheck/queueB_matching_cell.sh b/experiments/analysis/fixcheck/queueB_matching_cell.sh
+index deb4b30..ece9340 100755
+--- a/experiments/analysis/fixcheck/queueB_matching_cell.sh
++++ b/experiments/analysis/fixcheck/queueB_matching_cell.sh
+@@ -43,7 +43,7 @@ case "$B_GPU_UUID" in GPU-????????-????-????-????-????????????) ;; *) die "B_GPU
+ case "${B_CPUS:-}" in ""|FILL*|*[!0-9,-]*) die "B_CPUS unset / FILL (fill it in queues.local.conf): the cell runs pinned to queue B's core set";; esac
+ git diff --quiet HEAD -- experiments || die "working tree differs from HEAD under experiments/"
+ [ "$(git rev-parse HEAD:experiments)" = "${EXPECT_TREE_EXPERIMENTS:-$(git rev-parse HEAD:experiments)}" ] || die "experiments tree $(git rev-parse HEAD:experiments) != EXPECT_TREE_EXPERIMENTS (queue A's tree)"
+-[ "$(git rev-parse HEAD:experiments/orchestration)" = "${EXPECT_TREE_ORCH:-3fb50a6e0c5d31711f4d5663d0ed270f189461c8}" ] || die "experiments/orchestration tree $(git rev-parse HEAD:experiments/orchestration) != the final configuration 98c7452bfbb6dd0ed70ba945c08e86b5cd927398 (bundle + per-device client + queue scoping + A migration; override only with EXPECT_TREE_ORCH)"
++[ "$(git rev-parse HEAD:experiments/orchestration)" = "${EXPECT_TREE_ORCH:-c402743bf9d7c4f322d41f02ce0e4f8929c9bd2c}" ] || die "experiments/orchestration tree $(git rev-parse HEAD:experiments/orchestration) != the final configuration 98c7452bfbb6dd0ed70ba945c08e86b5cd927398 (bundle + per-device client + queue scoping + A migration; override only with EXPECT_TREE_ORCH)"
+ used=$(nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits -i $B_GPU_UUID | tr -d ' '); [ "${used:-99999}" -lt 2000 ] || die "GPU B holds ${used} MiB"
+ ss -ltn "( sport = :$B_PORT )" | grep -q ":$B_PORT" && die "port $B_PORT in use"
+ mkdir -p $RAW/runs $RAW/work
