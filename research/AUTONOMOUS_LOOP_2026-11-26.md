@@ -1356,3 +1356,6 @@ Tip d6ca7ff3 = 940429bf (the Mac agent's rebase, user-named base) + e4384ad0 (sl
 
 ### 2026-11-29 09:10 (host clock) D356 CELL 5 OF 18 (H100 relay): `llf_n16_s4_1200s_h27_3t_L3_epg_rq30_d356` (08:45 to 09:06:26), FIX ON, FORMAT B
 VALID, SA OK, 0 errors, no flags, coord_result 9.2 KB; robot 6/132, cbd 50, SS 106/357, dash 7,095; rows 10,768; conn_reused 94%; budget monitor 853.9 + build 89.5 + recall 25.7, no refusals; TTFT median 343 to 563 ms; submit lag median 5 to 12 ms; no alerts; df 149 G. Cell 6 `b7-edf-feasibility_d356` running (about 09:28).
+
+### 2026-11-29 09:32 (host clock) D356 CELL 6 OF 18 (H100 relay): `b7-edf-feasibility_n16_s4_1200s_h27_3t_L3_epg_rq30_d356` (09:06:38 to 09:28:00), FIX ON, FORMAT B
+VALID, SA OK, 1 ReadError, no flags, coord_result 8.8 KB; robot 5/132, cbd 49, SS 26/357, dash 817; rows 12,177; conn_reused 53%; budget monitor 884.2 + recall 205.6, no refusals. COLLAPSED like `mooncake_d356` (server queueing): TTFT median 0.35 s (min 0), 17.6 s (3), 102 s (6), 140 s (9); submit lag median 5 to 13 ms; ALERT LAG 09:10 (3.5 s); df 149 G. Cell 7 `always-cloud-fcfs_d356` running (about 09:50), then lmcache-v3, kvflow-prefetch-livefix-v3, streamscout-prompted-uni25.
