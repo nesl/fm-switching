@@ -1,0 +1,400 @@
+diff --git a/experiments/analysis/fixcheck/d346_perdevice_check.sh b/experiments/analysis/fixcheck/d346_perdevice_check.sh
+index 0448f89..3d967fe 100644
+--- a/experiments/analysis/fixcheck/d346_perdevice_check.sh
++++ b/experiments/analysis/fixcheck/d346_perdevice_check.sh
+@@ -26,8 +26,8 @@ cd "$REPO" || { echo "no repo $REPO"; exit 1; }
+ # USER RULING D: EXP_ORCH and EXP_LIVE2 below are the trees AFTER the single-type RATIOS_3 keys (1:0:0, 0:1:0, 0:0:1; fleet/trace.py + fleet/tests/test_ratios3_single_type.py); previously orchestration abc4c58b, live2 27b98da4.
+ # D354 ablation arms (new live2/arms_v6ablate.py + a 7-line registration hook in live2/arms.py): EXP_ORCH and EXP_LIVE2 are the trees AFTER it; previously orchestration 888340cc, live2 30f9041d.
+ # D355 per-action decision-log fix (schema.py buffered JsonlWriter + write_spliced; coordinator.py _enact belief memo, _log_decision) and StreamScout-style prompted stop rule (new live2/streamscout_prompted.py, arms_streamscout_prompted.py, tests/test_streamscout_prompted.py; additive edits to coordinator.py, bodies.py, arms.py, scorer/score.py): EXP_ORCH and EXP_LIVE2 are the trees AFTER both; previously orchestration cabd0d08, live2 9261ab77.
+-EXP_ORCH=3fb50a6e0c5d31711f4d5663d0ed270f189461c8
+-EXP_LIVE2=08978fc9530ce0f958d13e14dfd6f4f918f35dd3
++EXP_ORCH=460f58ea4312c37dd358b69fef02075909933551
++EXP_LIVE2=215980dac061c03f23063ec0ce95c1a832862859
+ EXP_LIB=b84c63cb663be2ed007541c64c82532b116003f0
+ EXP_SEMBER=ee3970cba579a939f3696aa05a3c93893122377a
+ EXP_COST=17474b56859f48042c33ac9c93285432fb745eeb
+diff --git a/experiments/analysis/fixcheck/queueB_matching_cell.sh b/experiments/analysis/fixcheck/queueB_matching_cell.sh
+index deb4b30..b88e9e9 100755
+--- a/experiments/analysis/fixcheck/queueB_matching_cell.sh
++++ b/experiments/analysis/fixcheck/queueB_matching_cell.sh
+@@ -43,7 +43,7 @@ case "$B_GPU_UUID" in GPU-????????-????-????-????-????????????) ;; *) die "B_GPU
+ case "${B_CPUS:-}" in ""|FILL*|*[!0-9,-]*) die "B_CPUS unset / FILL (fill it in queues.local.conf): the cell runs pinned to queue B's core set";; esac
+ git diff --quiet HEAD -- experiments || die "working tree differs from HEAD under experiments/"
+ [ "$(git rev-parse HEAD:experiments)" = "${EXPECT_TREE_EXPERIMENTS:-$(git rev-parse HEAD:experiments)}" ] || die "experiments tree $(git rev-parse HEAD:experiments) != EXPECT_TREE_EXPERIMENTS (queue A's tree)"
+-[ "$(git rev-parse HEAD:experiments/orchestration)" = "${EXPECT_TREE_ORCH:-3fb50a6e0c5d31711f4d5663d0ed270f189461c8}" ] || die "experiments/orchestration tree $(git rev-parse HEAD:experiments/orchestration) != the final configuration 98c7452bfbb6dd0ed70ba945c08e86b5cd927398 (bundle + per-device client + queue scoping + A migration; override only with EXPECT_TREE_ORCH)"
++[ "$(git rev-parse HEAD:experiments/orchestration)" = "${EXPECT_TREE_ORCH:-460f58ea4312c37dd358b69fef02075909933551}" ] || die "experiments/orchestration tree $(git rev-parse HEAD:experiments/orchestration) != the final configuration 98c7452bfbb6dd0ed70ba945c08e86b5cd927398 (bundle + per-device client + queue scoping + A migration; override only with EXPECT_TREE_ORCH)"
+ used=$(nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits -i $B_GPU_UUID | tr -d ' '); [ "${used:-99999}" -lt 2000 ] || die "GPU B holds ${used} MiB"
+ ss -ltn "( sport = :$B_PORT )" | grep -q ":$B_PORT" && die "port $B_PORT in use"
+ mkdir -p $RAW/runs $RAW/work
+diff --git a/experiments/orchestration/live2/arms.py b/experiments/orchestration/live2/arms.py
+index aa48962..71decfd 100644
+--- a/experiments/orchestration/live2/arms.py
++++ b/experiments/orchestration/live2/arms.py
+@@ -818,6 +818,13 @@ for _k in D355G1_DEDUP_ARMS:
+         raise RuntimeError("arms_d355g1_dedup would shadow the registered arm %r" % (_k,))
+ ARMS.update(D355G1_DEDUP_ARMS)
+ 
++# `mooncake-v3`: `mooncake-v2-dedup` plus the paper's prediction-based early rejection (new names, nothing shadowed).
++from arms_mooncake_v3 import MOONCAKE_V3_ARMS                           # noqa: E402
++for _k in MOONCAKE_V3_ARMS:
++    if _k in ARMS:                                                      # pragma: no cover
++        raise RuntimeError("arms_mooncake_v3 would shadow the registered arm %r" % (_k,))
++ARMS.update(MOONCAKE_V3_ARMS)
++
+ # D354 ablation arms (`-noplan`, `-p0b`): registered HERE, additively, for the reason every v6 family
+ # above is. The module imports nothing heavy at import time (both factories import
+ # `arms_final_ladder` at CALL time), and a name already in the registry raises.
+diff --git a/experiments/orchestration/live2/arms_mooncake_v3.py b/experiments/orchestration/live2/arms_mooncake_v3.py
+new file mode 100644
+index 0000000..ede191a
+--- /dev/null
++++ b/experiments/orchestration/live2/arms_mooncake_v3.py
+@@ -0,0 +1,175 @@
++#!/usr/bin/env python3
++"""`mooncake-v3`: `mooncake-v2-dedup` plus the Mooncake paper's PREDICTION-BASED EARLY REJECTION. NEW NAME;
++`mooncake-v2-dedup` and every other arm are untouched.
++
++PAPER (Qin et al., arXiv:2407.00079, ACM TOS 2025 / FAST '25).
++  Algorithm 1 (section 6.1), lines 7 to 26: for each prefill instance the Conductor estimates
++  `TTFT = Tqueue + Tprefill` (plus `Ttransfer` when the prefix is migrated), takes the smallest, and
++      "25: if TTFT > TTFT_SLO or TBT > TBT_SLO then 26: reject R; return".
++  Section 7.1: "we use SLO satisfaction as a direct load measurement. Specifically, we define l_ttft
++  and l_tbt as the TTFT and TBT SLO constraints for requests, respectively. The load for prefill and
++  decoding instances is then determined by comparing the predicted maximum TTFT and TBT on an
++  instance against l_ttft and l_tbt."
++  Section 7.2 (Early Rejection): the decision is taken "upon the arrival of a request", before the
++  prefill starts. Section 7.4 (Early Rejection Based on Prediction): the TBT side is predicted at the
++  time the prefill would finish, with a SYSTEM-LEVEL model (a uniform decoding time t_d per request).
++  Thresholds in the paper: fixed per deployment; in its evaluation TTFT P90 = 10x and TBT P90 = 5x of
++  the single-request value (sections 2 and 8.1).
++
++PORTED. The TTFT half of line 25: predicted TTFT = queue time ahead + own prefill time, rejected when it
++exceeds the SLO. Our SLO is each request's OWN DEADLINE SLACK (recall: `RecallQuery.slack_s`; monitor:
++the alert deadline `share_admission.DEADLINE_S["alert"]`). The rule applies to EVERY request type.
++  queue ahead   = sum of `uncached_tokens` over `obs.cloud.in_flight_work` (the W register, every row
++                  including background work, requires the arm-scoped switch
++                  `live2_d249_queue_visibility`) divided by `costs.PREFILL_TOK_S["32BI"]` = 5,600 tok/s,
++                  PLUS the predicted service time of every request this arm admitted earlier in the same
++                  epoch.
++  own prefill   = recall: `costs.recall_ttft_s(readiness_tokens, readiness)`; monitor: the arm's running
++                  mean of the uncached tokens of the alert rows it has seen, divided by 5,600 (prior 378).
++ADAPTATIONS (state wherever this arm is described).
++  A1 In the paper a rejection DROPS the request. Here a rejected request FALLS BACK TO THE DEVICE ANSWER:
++     recall -> `RecallAction(REJECT)` (coordinator: state declined, served_by device); monitor ->
++     `StreamAction(stream, "local")` for that epoch, so `_serve_monitor` is not called and the window is
++     answered by the device (which delivers at capture). More generous than the paper.
++  A2 The TBT SLO and the section 7.4 decoding-load prediction have no analogue: our requests are prefill
++     dominated (max_tokens 1 to a few), the single replica has no separate decoding pool.
++  A3 Single replica: the minimum over prefill instances in Algorithm 1 is over one instance. No
++     prefix migration (Ttransfer = 0).
++  A4 The arm cannot see a pending monitor window (`Observation` carries no monitor opportunity), so the
++     monitor gate is applied to every dashcam stream every epoch. A "local" stream with no pending
++     window is a no-op. The monitor's slack is the alert deadline at a `stream_arrival` epoch and the
++     alert deadline minus the time since the last `stream_arrival` epoch otherwise. Monitor service times
++     are NOT accumulated across streams within an epoch (the arm cannot tell which streams have a window).
++  A5 The paper's TTFT is the instance's own estimate; ours is the committed first-token profile, not
++     calibrated on any seed.
++
++`-noreject` returns the parent's action unchanged and leaves the queue switch off: byte-identical to
++`mooncake-v2-dedup` (modulo the arm name).
++"""
++from __future__ import annotations
++
++from typing import Any, Dict, List
++
++import costs as C
++import share_admission as SA
++from interface import Action, Observation, RecallAction, StreamAction
++from arms_d355g1_dedup import MooncakeV2DedupArm
++
++MOONCAKE_V3_VERSION = "mooncake-v3-1.0"
++PREFILL_TOK_S = float(C.PREFILL_TOK_S["32BI"])          # 5,600 tok/s, StudyD7 / D7b saturated
++MONITOR_PRIOR_TOKENS = int(C.PROMPT_TOK[1])             # 378 until an alert row has been seen
++ALERT_DEADLINE_S = float(SA.DEADLINE_S["alert"])
++
++
++class MooncakeV3Arm(MooncakeV2DedupArm):
++    def __init__(self, *a: Any, reject: bool = True, **kw: Any) -> None:
++        super().__init__(*a, **kw)
++        self.name = "mooncake-v3" + ("" if reject else "-noreject")
++        self.reject_on = bool(reject)
++        self.arm_version = MOONCAKE_V3_VERSION
++        self.live2_d249_queue_visibility = bool(reject)
++        self._v3_reset()
++
++    def _v3_reset(self) -> None:
++        self.stats = dict(v3_epochs=0, recall_CLOUD=0, recall_REJECT=0, monitor_CLOUD=0, monitor_REJECT=0,
++                          monitor_REJECT_streaks=0, recall_REJECT_isolated=0, recall_REJECT_load=0,
++                          ahead_tokens_max=0, ahead_tokens_sum=0, alert_rows_seen=0)
++        self.reject_by_class: Dict[str, int] = {}
++        self.reject_by_minute: Dict[str, Dict[str, int]] = {}
++        self._alert_tok_sum = 0
++        self._alert_seen: set = set()
++        self._t_arrival = 0.0
++        self._mon_local: Dict[str, bool] = {}
++
++    def reset(self, seed: int = 0) -> None:
++        super().reset(seed)
++        self._v3_reset()
++
++    def _alert_tokens(self) -> float:
++        n = self.stats["alert_rows_seen"]
++        return (self._alert_tok_sum / n) if n else float(MONITOR_PRIOR_TOKENS)
++
++    def _note(self, cls: str, now: float) -> None:
++        self.reject_by_class[cls] = self.reject_by_class.get(cls, 0) + 1
++        m = self.reject_by_minute.setdefault(str(int(now // 60.0)), {})
++        m[cls] = m.get(cls, 0) + 1
++
++    def _pred(self, p: float, cls: str) -> None:
++        for k in ("pred_ttft", "pred_ttft_" + cls):
++            self.stats[k + "_n"] = self.stats.get(k + "_n", 0) + 1
++            self.stats[k + "_sum_s"] = self.stats.get(k + "_sum_s", 0.0) + p
++            self.stats[k + "_max_s"] = max(self.stats.get(k + "_max_s", 0.0), p)
++
++    def queue_ahead_tokens(self, obs: Observation) -> int:
++        return sum(int(r.uncached_tokens) for r in (getattr(obs.cloud, "in_flight_work", ()) or ()))
++
++    def decide(self, obs: Observation) -> Action:
++        act = super().decide(obs)
++        if not self.reject_on:
++            return act
++        now = float(obs.now_s)
++        self.stats["v3_epochs"] += 1
++        rows = tuple(getattr(obs.cloud, "in_flight_work", ()) or ())
++        for r in rows:
++            if str(r.qtype) == "alert" and r.has_deadline and r.request_id not in self._alert_seen:
++                self._alert_seen.add(r.request_id)
++                self._alert_tok_sum += int(r.uncached_tokens)
++                self.stats["alert_rows_seen"] += 1
++        ahead_tok = sum(int(r.uncached_tokens) for r in rows)
++        self.stats["ahead_tokens_max"] = max(self.stats["ahead_tokens_max"], ahead_tok)
++        self.stats["ahead_tokens_sum"] += ahead_tok
++        ahead_s = ahead_tok / PREFILL_TOK_S
++        order = sorted(obs.recall, key=lambda q: ({"GPU-WARM": 0, "HOST-WARM": 1, "COLD": 2}[q.readiness],
++                                                  q.deadline_s))
++        rec: List[RecallAction] = []
++        for q in order:
++            own = C.recall_ttft_s(max(q.readiness_tokens, 1), q.readiness)
++            pred = ahead_s + own
++            self._pred(pred, "recall")
++            if pred > q.slack_s(now):
++                self.stats["recall_REJECT_isolated" if own > q.slack_s(now) else "recall_REJECT_load"] += 1
++                rec.append(RecallAction(q.query_id, "REJECT"))
++                self.stats["recall_REJECT"] += 1
++                self._note("recall", now)
++            else:
++                rec.append(RecallAction(q.query_id, "CLOUD"))
++                self.stats["recall_CLOUD"] += 1
++                ahead_s += own
++        act.recall = rec
++        if str(getattr(obs, "epoch", "tick")) == "stream_arrival":
++            self._t_arrival = now
++        slack = ALERT_DEADLINE_S if str(getattr(obs, "epoch", "tick")) == "stream_arrival" \
++            else max(ALERT_DEADLINE_S - (now - self._t_arrival), 0.0)
++        pred_m = ahead_s + self._alert_tokens() / PREFILL_TOK_S
++        streams: List[StreamAction] = []
++        for s in obs.streams:
++            if pred_m > slack:
++                streams.append(StreamAction(s.stream_id, "local"))
++                self.stats["monitor_REJECT"] += 1
++                self._note("monitor", now)
++                if not self._mon_local.get(s.stream_id, False):
++                    self.stats["monitor_REJECT_streaks"] += 1
++                self._mon_local[s.stream_id] = True
++            else:
++                streams.append(StreamAction(s.stream_id, "cloud"))
++                self.stats["monitor_CLOUD"] += 1
++                self._mon_local[s.stream_id] = False
++            self._pred(pred_m, "monitor")
++        act.streams = streams
++        return act
++
++    def live2_describe(self) -> Dict[str, Any]:
++        d = dict(super().live2_describe())
++        d.update(arm=self.name, arm_version=MOONCAKE_V3_VERSION)
++        d["mooncake_v3"] = dict(
++            reject=self.reject_on, prefill_tok_s=PREFILL_TOK_S, alert_deadline_s=ALERT_DEADLINE_S,
++            monitor_prior_tokens=MONITOR_PRIOR_TOKENS, reject_by_class=dict(self.reject_by_class),
++            reject_by_minute={k: dict(v) for k, v in sorted(self.reject_by_minute.items(), key=lambda kv: int(kv[0]))},
++            stats=dict(self.stats))
++        return d
++
++
++MOONCAKE_V3_ARMS = {
++    "mooncake-v3": (lambda **kw: MooncakeV3Arm(**kw)),
++    "mooncake-v3-noreject": (lambda **kw: MooncakeV3Arm(reject=False, **kw)),
++}
+diff --git a/experiments/orchestration/live2/tests/test_mooncake_v3.py b/experiments/orchestration/live2/tests/test_mooncake_v3.py
+new file mode 100644
+index 0000000..e91b591
+--- /dev/null
++++ b/experiments/orchestration/live2/tests/test_mooncake_v3.py
+@@ -0,0 +1,167 @@
++#!/usr/bin/env python3
++"""`mooncake-v3` unit tests (prediction-based early rejection). CPU only. Run: python -I test_mooncake_v3.py"""
++import sys
++import types
++import unittest
++from pathlib import Path
++
++L = Path(__file__).resolve().parents[1]
++for p in (L, L / "hybrid", L / "tests", L / ".." / "baselines", L / ".." / "sim"):
++    sys.path.insert(0, str(p))
++
++import run_live2_real  # noqa: F401,E402
++import arms as A  # noqa: E402
++import arms_mooncake_v3 as M3  # noqa: E402
++import d249_queue_visibility as QV  # noqa: E402
++from interface import InFlightWork, RecallQuery  # noqa: E402
++
++RATE = M3.PREFILL_TOK_S
++
++
++def _row(i, tok, qtype="recall"):
++    return InFlightWork(request_id="r%d" % i, device_id="d", qtype=qtype, kind="whole",
++                        uncached_tokens=tok, slack_s=1.0)
++
++
++def _obs(now=10.0, rows=(), recall=(), streams=("dash000",), epoch="stream_arrival", gpu=()):
++    cloud = types.SimpleNamespace(queued_by_class={}, gpu_warm_sessions=tuple(gpu), host_warm_sessions=(),
++                                  in_flight_work=tuple(rows))
++    return types.SimpleNamespace(now_s=now, epoch=epoch, cloud=cloud, recall=tuple(recall),
++                                 streams=tuple(types.SimpleNamespace(stream_id=s) for s in streams))
++
++
++def _q(sid, slack=3.0, tok=1000, ready="COLD", now=10.0):
++    return RecallQuery(query_id="q" + sid, session_id=sid, category="recall", arrival_s=now,
++                       deadline_s=now + slack, evidence=(), readiness=ready, readiness_tokens=tok)
++
++
++def _mk(name="mooncake-v3"):
++    a = A.make_arm(name)
++    a.gpu_warm_slots = 4
++    return a
++
++
++def _dec(act):
++    return {r.query_id: r.decision for r in act.recall}
++
++
++def _modes(act):
++    return {s.stream_id: s.mode for s in act.streams}
++
++
++class V3(unittest.TestCase):
++    def test_registry_and_switch_scope(self):
++        for n in ("mooncake-v3", "mooncake-v3-noreject"):
++            self.assertIn(n, A.ARMS)
++            self.assertNotIn("outage", n)
++        self.assertTrue(QV.arm_enables(_mk("mooncake-v3")))
++        self.assertFalse(QV.arm_enables(_mk("mooncake-v3-noreject")))
++        self.assertFalse(QV.arm_enables(_mk("mooncake-v2-dedup")))
++        self.assertIn("mooncake-v2-dedup", A.ARMS)
++
++    def test_iii_no_load_nothing_rejected(self):
++        a = _mk()
++        act = a.decide(_obs(recall=[_q("a"), _q("b", slack=3.0, tok=500)], streams=("dash000", "dash001")))
++        self.assertEqual(_dec(act), {"qa": "CLOUD", "qb": "CLOUD"})
++        self.assertEqual(_modes(act), {"dash000": "cloud", "dash001": "cloud"})
++        self.assertEqual(a.stats["recall_REJECT"] + a.stats["monitor_REJECT"], 0)
++
++    def test_i_monitor_rejected_when_predicted_ttft_over_deadline(self):
++        a = _mk()
++        tok = int(1.2 * RATE)
++        act = a.decide(_obs(rows=[_row(1, tok)]))
++        self.assertEqual(_modes(act), {"dash000": "local"})
++        self.assertEqual(a.stats["monitor_REJECT"], 1)
++        self.assertEqual(a.reject_by_class["monitor"], 1)
++        act = a.decide(_obs(rows=[_row(1, int(0.5 * RATE))]))
++        self.assertEqual(_modes(act), {"dash000": "cloud"})
++
++    def test_ii_recall_rejected_when_predicted_ttft_over_slack(self):
++        a = _mk()
++        q = _q("a", slack=3.0, tok=1000)
++        own = M3.C.recall_ttft_s(1000, "COLD")
++        tok = int((3.0 - own + 0.5) * RATE)
++        act = a.decide(_obs(rows=[_row(1, tok)], recall=[q], streams=()))
++        self.assertEqual(_dec(act), {"qa": "REJECT"})
++        self.assertEqual(a.reject_by_class["recall"], 1)
++        tok = int((3.0 - own - 0.5) * RATE)
++        act = a.decide(_obs(rows=[_row(1, tok)], recall=[q], streams=()))
++        self.assertEqual(_dec(act), {"qa": "CLOUD"})
++
++    def test_every_type_uses_its_own_deadline(self):
++        a = _mk()
++        tok = int(2.0 * RATE)
++        act = a.decide(_obs(rows=[_row(1, tok)], recall=[_q("a", slack=3.0, tok=500)]))
++        self.assertEqual(_dec(act), {"qa": "CLOUD"})
++        self.assertEqual(_modes(act), {"dash000": "local"})
++
++    def test_iv_load_estimate_monotone_in_queue(self):
++        a = _mk()
++        seen = []
++        for tok in (0, 1000, 5000, 20000, 60000):
++            a2 = _mk()
++            a2.decide(_obs(rows=[_row(1, tok)], recall=[_q("a", slack=1e9)]))
++            seen.append(a2.stats["pred_ttft_max_s"])
++            self.assertAlmostEqual(a2.queue_ahead_tokens(_obs(rows=[_row(1, tok)])), tok)
++        self.assertEqual(seen, sorted(seen))
++        self.assertLess(seen[0], seen[-1])
++        r = [_row(i, 4000) for i in range(6)]
++        v = []
++        for k in range(len(r) + 1):
++            a3 = _mk()
++            a3.decide(_obs(rows=r[:k], streams=("d0",)))
++            v.append(a3.stats["pred_ttft_max_s"])
++        self.assertEqual(v, sorted(v))
++
++    def test_admitted_recalls_load_later_ones_in_epoch(self):
++        a = _mk()
++        own = M3.C.recall_ttft_s(11000, "COLD")
++        qs = [_q("a", slack=own * 1.5, tok=11000), _q("b", slack=own * 1.5, tok=11000)]
++        act = a.decide(_obs(recall=qs, streams=()))
++        self.assertEqual(sorted(_dec(act).values()), ["CLOUD", "REJECT"])
++
++    def test_monitor_slack_decays_between_arrival_epochs(self):
++        a = _mk()
++        rows = [_row(1, int(0.6 * RATE))]
++        self.assertEqual(_modes(a.decide(_obs(now=10.0, rows=rows, epoch="stream_arrival"))), {"dash000": "cloud"})
++        self.assertEqual(_modes(a.decide(_obs(now=10.5, rows=rows, epoch="tick"))), {"dash000": "local"})
++        self.assertEqual(_modes(a.decide(_obs(now=10.5, rows=[], epoch="tick"))), {"dash000": "cloud"})
++
++    def test_alert_token_mean_is_learned_from_rows_seen(self):
++        a = _mk()
++        self.assertEqual(a._alert_tokens(), M3.MONITOR_PRIOR_TOKENS)
++        a.decide(_obs(rows=[_row(1, 1000, "alert"), _row(2, 3000, "alert"), _row(2, 3000, "alert")]))
++        self.assertEqual(a._alert_tokens(), 2000.0)
++
++    def test_noreject_equals_parent_exactly(self):
++        n, p = _mk("mooncake-v3-noreject"), _mk("mooncake-v2-dedup")
++        for t, rows in ((10.0, []), (11.0, [_row(1, 10 ** 6)]), (12.0, [_row(1, 10 ** 6)])):
++            o = _obs(now=t, rows=rows, recall=[_q("a", slack=0.01, now=t), _q("b", now=t)], gpu=["a", "b"])
++            x, y = n.decide(o), p.decide(o)
++            self.assertEqual(_dec(x), _dec(y))
++            self.assertEqual([(s.session_id, s.action) for s in x.sessions],
++                             [(s.session_id, s.action) for s in y.sessions])
++            self.assertEqual(_modes(x), _modes(y))
++        self.assertEqual(n.stats["recall_REJECT"], 0)
++
++    def test_pool_and_dedup_are_inherited(self):
++        a = _mk()
++        o = _obs(recall=[_q("a")], gpu=["a", "b"], streams=())
++        first = sorted((s.session_id, s.action) for s in a.decide(o).sessions)
++        self.assertEqual(first, [("a", "KEEP_GPU_WARM"), ("b", "KEEP_GPU_WARM")])
++        self.assertEqual(a.decide(o).sessions, [])
++        self.assertEqual(a.pool_stats["dedup_KEEP_GPU_WARM"], 2)
++
++    def test_reset_clears_and_describe(self):
++        a = _mk()
++        a.decide(_obs(rows=[_row(1, 10 ** 6)], recall=[_q("a")]))
++        d = a.live2_describe()["mooncake_v3"]
++        self.assertEqual(d["reject_by_class"]["recall"], 1)
++        self.assertEqual(d["prefill_tok_s"], 5600.0)
++        a.reset(0)
++        self.assertEqual(a.stats["recall_REJECT"], 0)
++        self.assertEqual(a.reject_by_class, {})
++
++
++if __name__ == "__main__":
++    unittest.main()
