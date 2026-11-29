@@ -296,6 +296,12 @@ class Live2Coordinator:
         # arm that declares it. Without this the action only steers the coordinator's
         # own eviction order and cannot move vLLM's LRU recency (D150, D44).
         self._touch_requests = TP.arm_enables(arm)
+        # D355 (b): a completed CLOUD recall leaves the session's KV resident in the residency
+        # model (the engine's prefix cache physically does this). ARM-SCOPED INSTANCE attribute,
+        # DEFAULT OFF; read once here and consumed at `_settle` (recall branch). Without it a
+        # session only becomes resident through MATERIALIZE, so a published arm that never
+        # materializes has nothing for KEEP_GPU_WARM / OFFLOAD_TO_HOST to act on.
+        self._recall_residency = bool(getattr(arm, "live2_recall_residency", False))
         # D160: price warm and reload by predicted cache state, not by slice size.
         self._state_priced_costs = TP.arm_enables_state_pricing(arm)
         # ONE PRICE SOURCE (user ruling, 2026-11-21). When the arm declares it, EVERY request this
@@ -2502,6 +2508,19 @@ class Live2Coordinator:
                     # the arm decides about the NEXT piece, which is the point of per-piece
                     # release (one unit at a time, spec 7.2 step 3).
             return
+        if (self._recall_residency and sub.kind == "recall" and sub.session_id
+                and (http_status is None or int(http_status) == 200)):
+            _rs = self.st.sessions.get(sub.session_id)
+            if _rs is not None:
+                _carried = min(int(sub.est_tokens), max(int(_rs.est_tokens), 1))
+                if _carried > _rs.built_tokens:
+                    _rs.built_tokens = _carried
+                    self.counts["recall_residency_registered"] += 1
+                if _rs.measured_tier == "host" and _rs.set_tier("gpu", t):
+                    self.counts["recall_residency_reloaded"] += 1
+                if _rs.built_tokens >= _rs.est_tokens and _rs.believed_tier() == "cold":
+                    _rs.belief = {"gpu": 1.0, "host": 0.0, "cold": 0.0}
+                    self.counts["recall_residency_to_gpu"] += 1
         o = self.st.opps.get(sub.opportunity_id) if sub.opportunity_id else None
         if o is None:
             return

@@ -801,6 +801,15 @@ ARMS.update(V6CFR3_ARMS)
 from arms_v6rr import V6RR_ARMS                                         # noqa: E402
 ARMS.update(V6RR_ARMS)
 
+# D355 group 1: `mooncake-v2` and `lmcache-v2`, NEW names beside the committed `mooncake` and
+# `lmcache` (which keep their behaviour). Registered HERE for the reason every family above is,
+# not added to ARM_NAMES, and a name already in the registry raises.
+from arms_d355g1 import D355G1_ARMS                                     # noqa: E402
+for _k in D355G1_ARMS:
+    if _k in ARMS:                                                      # pragma: no cover
+        raise RuntimeError("arms_d355g1 would shadow the registered arm %r" % (_k,))
+ARMS.update(D355G1_ARMS)
+
 # D354 ablation arms (`-noplan`, `-p0b`): registered HERE, additively, for the reason every v6 family
 # above is. The module imports nothing heavy at import time (both factories import
 # `arms_final_ladder` at CALL time), and a name already in the registry raises.
