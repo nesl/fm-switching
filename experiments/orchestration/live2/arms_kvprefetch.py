@@ -410,6 +410,14 @@ KVPREFETCH_ARMS = {
 }
 
 
+def _add_livefix() -> None:
+    from arms_kvprefetch_fix import FIX_ARMS
+    KVPREFETCH_ARMS.update(FIX_ARMS)
+
+
+_add_livefix()
+
+
 def register() -> None:
     """Same contract as `hybrid.register()` and `arms_warmall.register()`: put the names in
     live2's registry so `arms.make_arm(name)` builds them with no edit to any committed file."""

@@ -25,12 +25,12 @@ cd "$REPO" || { echo "no repo $REPO"; exit 1; }
 #      BEFORE this change: orchestration 45706220 (bundle + per-device client), live2 2f5943ce unchanged; the earlier values of this script: orchestration 45706220).
 # USER RULING D: EXP_ORCH and EXP_LIVE2 below are the trees AFTER the single-type RATIOS_3 keys (1:0:0, 0:1:0, 0:0:1; fleet/trace.py + fleet/tests/test_ratios3_single_type.py); previously orchestration abc4c58b, live2 27b98da4.
 # D354 ablation arms (new live2/arms_v6ablate.py + a 7-line registration hook in live2/arms.py): EXP_ORCH and EXP_LIVE2 are the trees AFTER it; previously orchestration 888340cc, live2 30f9041d.
-EXP_ORCH=23b70b44e2128257d4a5536fc80985272bb937c9
-EXP_LIVE2=236f9e3bdf949c382349eae4979f076212d0c371
+EXP_ORCH=cabd0d08bbd6fc24ffbc99b900f1273e5aa7b5d1
+EXP_LIVE2=9261ab770ed7317c7385147ceaa4d6d2999eea41
 EXP_LIB=b84c63cb663be2ed007541c64c82532b116003f0
 EXP_SEMBER=ee3970cba579a939f3696aa05a3c93893122377a
 EXP_COST=17474b56859f48042c33ac9c93285432fb745eeb
-EXP_BASE=4d6dc5dabcb22996d1d2dc624187902278073b3b
+EXP_BASE=d166641d8461bfb0b4120d517c633c2ee8f70dc0
 EXP_DIAG=421e43e59ebd074c38ed3f64cc3c4a3e7c1f47a9
 # ---- queue A's values from queues.conf (the same file run_queue.sh A reads); the core set is the one that A's driver will be pinned to
 QCONF=${QUEUES_CONF:-experiments/orchestration/queues.conf}
