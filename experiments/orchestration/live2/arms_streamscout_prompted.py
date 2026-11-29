@@ -57,7 +57,16 @@ class StreamScoutPromptedNoMarkerArm(StreamScoutPromptedArm):
     live2_streamscout_marker = False
 
 
+class StreamScoutPromptedUni25Arm(StreamScoutPromptedArm):
+    """D356 item 3: identical first pass; on the marker the re-ask carries the UNIFORM 25 percent
+    subsample of the whole history (the paper's look-back view, `SSP.uniform_indices`) instead of
+    the full D2 history. Read by `coordinator._submit_recall` through `live2_streamscout_reask_uni25`."""
+    name = "streamscout-prompted-uni25"
+    live2_streamscout_reask_uni25 = True
+
+
 SSP_ARMS = {
     "streamscout-prompted": StreamScoutPromptedArm,
     "streamscout-prompted-nomarker": StreamScoutPromptedNoMarkerArm,
+    "streamscout-prompted-uni25": StreamScoutPromptedUni25Arm,
 }
