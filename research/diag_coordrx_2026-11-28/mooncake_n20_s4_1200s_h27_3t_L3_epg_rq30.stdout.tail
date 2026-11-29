@@ -1,0 +1,120 @@
+     "source": "device",
+     "source_by_deadline": "device",
+     "device_latency_s": 1.985962,
+     "device_within_deadline": true,
+     "metric": "point_accuracy",
+     "device_score": 0.0,
+     "standing_score": 0.0,
+     "standing_score_by_deadline": 0.0
+    },
+    {
+     "opportunity_id": "opp0016256",
+     "device_id": "asst002",
+     "question_id": "realworldqa/0656",
+     "dataset": "realworldqa",
+     "on_time": false,
+     "source": "device",
+     "source_by_deadline": "device",
+     "device_latency_s": 0.951929,
+     "device_within_deadline": true,
+     "metric": "exact_match",
+     "device_score": 1.0,
+     "standing_score": 1.0,
+     "standing_score_by_deadline": 1.0
+    },
+    {
+     "opportunity_id": "opp0016273",
+     "device_id": "asst003",
+     "question_id": "refspatial/unseen/7",
+     "dataset": "refspatial",
+     "on_time": false,
+     "source": "device",
+     "source_by_deadline": "device",
+     "device_latency_s": 1.931335,
+     "device_within_deadline": true,
+     "metric": "point_accuracy",
+     "device_score": 1.0,
+     "standing_score": 1.0,
+     "standing_score_by_deadline": 1.0
+    }
+   ],
+   "assistive_value": {
+    "n": 475,
+    "deadline_s": 2.0,
+    "on_time": 8,
+    "on_time_fraction": 0.016842,
+    "n_cloud_standing": 8,
+    "n_device_standing": 467,
+    "by_deadline": {
+     "n_cloud_standing": 8,
+     "n_device_standing": 361,
+     "n_no_answer_by_deadline": 106,
+     "n_device_late": 106,
+     "n_device_latency_unknown": 0,
+     "device_accuracy_by_dataset": {
+      "realworldqa": {
+       "n": 233,
+       "mean": 0.626609
+      },
+      "refspatial": {
+       "n": 128,
+       "mean": 0.296875
+      }
+     },
+     "rule": "a device answer counts only if it arrived by the 2.0 s single-shot deadline. refspatial device completion is p50 1.9947 s against that deadline and 126 of 1,042 measured single-shot questions exceed it, all of them refspatial (45.5 percent of that dataset); realworldqa has none."
+    },
+    "device_accuracy_by_dataset": {
+     "realworldqa": {
+      "n": 233,
+      "mean": 0.626609
+     },
+     "refspatial": {
+      "n": 234,
+      "mean": 0.271368
+     }
+    },
+    "device_accuracy_all_opportunities": {
+     "realworldqa": {
+      "n": 237,
+      "mean": 0.632911
+     },
+     "refspatial": {
+      "n": 238,
+      "mean": 0.27521
+     }
+    },
+    "metrics_not_comparable": "refspatial point_accuracy and realworldqa exact_match are DIFFERENT metrics and are never averaged together here",
+    "cloud_side_unscored": "the cloud's SS answers are recorded but NOT scored in this function; scoring them needs each benchmark's own scorer from experiments/casestudy/ss2_kit.py. standing_accuracy over cloud-served opportunities is therefore absent, not zero."
+   },
+   "device_only": {
+    "dashcam_ap": {
+     "0.0": 0.019167,
+     "0.5": 0.016053,
+     "1.0": 0.011959,
+     "1.5": 0.010429
+    },
+    "n_plays": 246,
+    "robot_accuracy": 0.352201,
+    "robot_n": 159,
+    "caveat": "D87: robot device answers are the 4B-I x RECENT set of StudyO-Q4 (845 questions, 32.78 %), restricted to EVAL. They were produced by the 4B on the A6000 / H100, NOT on the Orin. StudyD15 Part A rejected the H100-for-Orin proxy as an exact numerical stand-in, so these answers are valid for ordering and first-order value, not as exact device numbers."
+   }
+  }
+ },
+ "metrics_health": {
+  "state": "unknown_no_backend_block",
+  "engine_metrics_trusted": false,
+  "n_scrapes": null,
+  "n_failures": null,
+  "last_success_t": null,
+  "metric_names_found": [],
+  "untrusted_quantities": [
+   "cloud.gpu_kv_fraction",
+   "arm_stats.pd_kv_bound_by_engine_metric",
+   "arm_stats.pd_free_kv_min",
+   "arm_stats.pd_free_kv_max",
+   "arm_stats.pd_free_kv_sum",
+   "backend.engine_metrics"
+  ],
+  "why": "the backend published no metrics_health block, so this cell cannot say whether its scrape ran; it predates E1 or lost its backend block"
+ }
+}
