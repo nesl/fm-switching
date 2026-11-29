@@ -1,0 +1,46 @@
+D355 MARKER PILOT v2 (--endpoint mode). GPU 2 ONLY (OURS, UUID GPU-4f1d7e47-e769-a289-4860-e71c0d97267c). No repo file is edited:
+install marker_pilot.py (this folder) as research/d355_gap/marker_pilot.py or run it from anywhere with --repo $REPO.
+The script never starts or stops a server, never calls session_check / gpu3_pids / nvidia-smi.
+Expected runtime: about 15 to 25 min at --limit 300 --conc 8, including server start (about 2 min).
+
+0. PRE-FLIGHT
+   python3 marker_pilot.py --selftest          # must print "selftest ok" (CPU)
+   ps -C vllm -o pid,args | grep -v grep       # nothing running; else STOP
+   ls ~/.cache/fm-switching/r1_inputs | head -2
+   Manifest: the script reads $REPO/results/sember/study_r1/study_r1_inputs_manifest.jsonl if present (your untracked
+   decompressed copy is fine, do not commit it) and otherwise reads the committed .jsonl.gz in memory. Nothing to fix.
+
+1. PAUSE THE CRON WATCHDOG (as step 1 of H100_COMMANDS_GPU2.txt; the cron line was restored after the earlier pass)
+   crontab -l > /tmp/crontab.before_pilot.$(date +%s) ; cp /tmp/crontab.before_pilot.* ~/crontab.before_pilot.bak
+   crontab -l | sed 's|^\([^#].*h100_overnight_watchdog.sh.*\)$|#GAPPAUSE \1|' | crontab -
+   crontab -l | grep -c GAPPAUSE               # expect >= 1, else STOP and ask
+   touch ops/STANDDOWN                          # only if the user says so, as in the commands file; note if it already existed
+
+2. START THE SERVER BY HAND (committed cold-prefill command, step 3 of H100_COMMANDS_GPU2.txt: prefix caching OFF, mm cache 0, no offload, 32BI, port 8031)
+   mkdir -p logs ; CUDA_VISIBLE_DEVICES=GPU-4f1d7e47-e769-a289-4860-e71c0d97267c VLLM_USE_FLASHINFER_SAMPLER=0 nohup /home/pragya/.venvs/fm-switching-vllm/bin/vllm serve \
+     /home/pragya/.cache/huggingface/hub/models--Qwen--Qwen3-VL-32B-Instruct/snapshots/0cfaf48183f594c314753d30a4c4974bc75f3ccb \
+     --served-model-name 32BI --port 8031 --max-model-len 32768 --gpu-memory-utilization 0.9 --tensor-parallel-size 1 \
+     --no-enable-prefix-caching --dtype bfloat16 --seed 0 \
+     --limit-mm-per-prompt '{"image": 640, "video": 1}' \
+     --mm-processor-kwargs '{"size": {"shortest_edge": 4096, "longest_edge": 16777216}, "fps": 1.0, "do_sample_frames": false}' \
+     --trust-request-mm-kwargs --host 127.0.0.1 --enable-prompt-tokens-details --mm-processor-cache-gb 0 \
+     > logs/marker_pilot_server.log 2>&1 &
+   echo $! > logs/marker_pilot_server.pid
+   (VLLM_USE_FLASHINFER_SAMPLER=0 is REQUIRED: omitted once, the server died in warmup. Use run_in_background if launched via Claude Code.)
+   until curl -sf http://127.0.0.1:8031/v1/models >/dev/null; do sleep 3; done
+   curl -s http://127.0.0.1:8031/v1/models | grep -c '"32BI"'     # expect 1
+
+3. RUN THE PILOT (talks to the running server; refuses unless /v1/models lists exactly 32BI)
+   python3 marker_pilot.py --repo $REPO --model 32BI --limit 300 --seed 0 --conc 8 \
+       --endpoint http://127.0.0.1:8031/v1 --out results/orchestration/streamscout_marker_pilot 2>&1 | tee logs/marker_pilot.log
+   outputs: pilot_summary.json, pilot_passA.jsonl, pilot_passB.jsonl (schema unchanged; summary "server" field now = endpoint info)
+
+4. STOP THE SERVER BY PID (SIGINT)
+   kill -INT $(cat logs/marker_pilot_server.pid)
+   sleep 20 ; ps -C vllm -o pid,args | grep -v grep      # empty; if a child lingers, kill -INT its PID from this listing, never pkill -f
+   nvidia-smi --query-compute-apps=gpu_uuid,pid --format=csv   # (operator check only, not the script) GPU 2 has no process of ours
+
+5. RESTORE THE CRON LINE
+   crontab -l | sed 's|^#GAPPAUSE ||' | crontab -
+   crontab -l | grep -c GAPPAUSE ; diff <(crontab -l) ~/crontab.before_pilot.bak && echo restored identical
+   rm -f ops/STANDDOWN    # only if step 1 created it
