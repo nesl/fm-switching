@@ -1,0 +1,96 @@
+{
+ "n": 300,
+ "n_marker": 29,
+ "marker_rate": 0.0967,
+ "marker_rate_ci95": [
+  0.0681,
+  0.1354
+ ],
+ "n_truncated_or_garbled_marker": 0,
+ "first_piece_hist": {
+  "C": 67,
+  "E": 66,
+  "D": 51,
+  "B": 45,
+  "A": 42,
+  "<": 29
+ },
+ "acc_recent_nonescalated": 0.4317,
+ "n_nonescalated": 271,
+ "acc_rich_on_escalated": 0.3103,
+ "n_escalated_with_pass_b": 29,
+ "composite_acc_over_answered": 0.42,
+ "marker_rate_by_category": {
+  "counting_objects_events": {
+   "marker": 4,
+   "n": 40,
+   "rate": 0.1
+  },
+  "location_trace": {
+   "marker": 8,
+   "n": 42,
+   "rate": 0.1905
+  },
+  "object_comparison": {
+   "marker": 0,
+   "n": 33,
+   "rate": 0.0
+  },
+  "sequential_action": {
+   "marker": 5,
+   "n": 32,
+   "rate": 0.1562
+  },
+  "spatial_aware_reasoning": {
+   "marker": 3,
+   "n": 35,
+   "rate": 0.0857
+  },
+  "temporal_ordering_recognition": {
+   "marker": 1,
+   "n": 24,
+   "rate": 0.0417
+  },
+  "time_duration": {
+   "marker": 2,
+   "n": 42,
+   "rate": 0.0476
+  },
+  "visual_detail_recall": {
+   "marker": 6,
+   "n": 52,
+   "rate": 0.1154
+  }
+ },
+ "verdict": "marker fires: read marker_rate, escalation precision and the composite accuracy",
+ "wall_s": 544.2,
+ "n_requests": 329,
+ "seed": 0,
+ "limit": 300,
+ "server": {
+  "endpoint": "http://127.0.0.1:8031/v1",
+  "served_models": [
+   "32BI"
+  ],
+  "started_by": "hand (--endpoint mode; no Server class)"
+ },
+ "at": "2026-11-29T00:28:51.441194",
+ "_provenance": {
+  "git_commit": "3e9e02f77578a9501cb0d2e75e12ce7cb560b91d",
+  "script": "marker_pilot.py",
+  "model": "32BI",
+  "timestamp": "2026-11-29T00:28:51.449524",
+  "device": "h100nvl",
+  "n": 300,
+  "args": {
+   "repo": "/home/pragya/Desktop/fm-switching",
+   "model": "32BI",
+   "limit": 300,
+   "seed": 0,
+   "conc": 8,
+   "out": "results/orchestration/streamscout_marker_pilot",
+   "endpoint": "http://127.0.0.1:8031/v1",
+   "selftest": false
+  }
+ }
+}
