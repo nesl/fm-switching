@@ -818,6 +818,13 @@ for _k in D355G1_DEDUP_ARMS:
         raise RuntimeError("arms_d355g1_dedup would shadow the registered arm %r" % (_k,))
 ARMS.update(D355G1_DEDUP_ARMS)
 
+# `mooncake-v3`: `mooncake-v2-dedup` plus the paper's prediction-based early rejection (new names, nothing shadowed).
+from arms_mooncake_v3 import MOONCAKE_V3_ARMS                           # noqa: E402
+for _k in MOONCAKE_V3_ARMS:
+    if _k in ARMS:                                                      # pragma: no cover
+        raise RuntimeError("arms_mooncake_v3 would shadow the registered arm %r" % (_k,))
+ARMS.update(MOONCAKE_V3_ARMS)
+
 # D354 ablation arms (`-noplan`, `-p0b`): registered HERE, additively, for the reason every v6 family
 # above is. The module imports nothing heavy at import time (both factories import
 # `arms_final_ladder` at CALL time), and a name already in the registry raises.
