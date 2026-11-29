@@ -129,10 +129,9 @@ def main():
         if st == "ok":
             rows.extend(score(path, m.group("arm"), int(m.group("n")), int(m.group("seed")),
                               m.group("tag"), "reused"))
-    for line in off:
-        planned.append(dict(arm="covex-v6-fair-final-cand-tl", n_devices=16, seed=4, tag="_L3_epg_rq30_qp_actionfix",
-                            cell="covex-v6-fair-final-cand-tl_n16_s4_1200s_h27_3t_L3_epg_rq30_qp_actionfix",
-                            status="missing", note="H100-only reference (research/d356_lists/reused.txt): not on origin"))
+    for line in off:  # any line still marked NOT ON ORIGIN is reported as missing, never substituted
+        planned.append(dict(arm="(reused)", n_devices=16, seed=4, tag="", cell=line[:80],
+                            status="missing", note="listed NOT ON ORIGIN in research/d356_lists/reused.txt"))
     with open(os.path.join(OUT_DIR, "planned.csv"), "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(planned[0].keys()))
         w.writeheader()

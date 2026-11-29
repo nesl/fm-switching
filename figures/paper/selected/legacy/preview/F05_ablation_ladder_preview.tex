@@ -1,0 +1,18 @@
+\documentclass[sigconf]{acmart}
+\usepackage{pgf}
+\usepackage[T1]{fontenc}
+\usepackage{libertine}
+\settopmatter{printacmref=false}
+\pagestyle{empty}
+\begin{document}
+{\fontfamily{LinuxBiolinumT}\selectfont
+\begin{figure}[t]
+  \centering
+  \input{../F05_ablation_ladder.pgf}
+  \caption{[PLACEHOLDER: OLD DATA, OLD rungs plus DEV candidate; seed 4 only; +0b missing] Ablation ladder per request type, seed 4 only (one seed per marker, no error bars; seed 4 is the only seed with cells for every rung). Rungs 0 and 1 have no n16 cell and are drawn from n20 cells of the standard-mix tag (open markers); rung 3 is the old covex-v6-fair-final stand-in. Block A is the n16 standard grid; block B the n20 3:11:2 mix without outage; block C the n20 14-robot outage (d188, evidence t4075). The two tested alternatives are marked X: counterfactual admission (sync-cf, and in block B also its admission-only variant sync-cf-a) and sync (cand-tl-sync, exists only in the outage block). The +0b rung has no cell in the figure-data table (its arm, 0b-er, is absent) and is shown as an empty row; +la is the committed arm covex-v6-fair-final-la, whose rung name is not in the committed ladder. Counterfactual admission is stacked on sync. Levels differ across blocks (different mixes), so compare within a block.}
+  \label{fig:F05_ablation_ladder}
+\end{figure}
+}
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{refs_stub}
+\end{document}

@@ -27,7 +27,8 @@ import paperstyle as P  # noqa: E402
 REPO = P.REPO
 D356 = REPO / "reports/figdata/d356"
 EARLY1 = REPO / "reports/figures/early1_results.json"
-ORACLE = REPO / "results/orchestration/live2/oracle/oracle_fair_table.json"
+ORACLE_V2 = REPO / "results/orchestration/live2/oracle/oracle_fair_table_v2.json"
+ORACLE_V2_SHA256 = "b7261deaf9e89953d53b82bf08e8dba52f8576f168ab1debff493710b9d7161f"
 REDUCED = REPO / "research/d355_gap/reduced_history_table.md"
 OUTDIR = P.OUTDIR / "selected"
 
@@ -66,6 +67,11 @@ def save_plain(build, stem, width_in, height_in, rows, caption_body, status_line
     fig2.savefig(OUTDIR / f"{stem}.png", dpi=300)
     caption = f"[{status_line}] " + caption_body
     (OUTDIR / f"{stem}.caption.txt").write_text(caption + "\n")
+    # LaTeX preview (acmart wrapper, stub references) written to selected/preview and copied to selected/<stem>.pdf
+    P.PREVIEW = OUTDIR / "preview"
+    import shutil
+    pdf = P.compile_preview(stem, caption_body.replace("%", r"\%"))
+    shutil.copy(pdf, OUTDIR / f"{stem}.pdf")
     out = {"figure": stem, "status": status_line, "git_sha": P.git_sha(), "rows": rows,
            "device_color_note": P.DEVICE_PURPLE_NOTE}
     (OUTDIR / f"{stem}.rows.json").write_text(json.dumps(out, indent=1, default=str))
@@ -79,13 +85,21 @@ def p2_build(rows_out):
     horizons = [0.5, 1.0, 1.5, 2.0, 2.5, 3.0]
     ap = {m: [fmt[m]["ap"][str(h)]["ap"] for h in horizons] for m in ("4B", "32B")}
     ci = {m: [fmt[m]["ap"][str(h)]["ci"] for h in horizons] for m in ("4B", "32B")}
-    oracle = json.load(open(ORACLE))["table"]
+    import hashlib
+    raw = ORACLE_V2.read_bytes()
+    sha = hashlib.sha256(raw).hexdigest()
+    if sha != ORACLE_V2_SHA256:
+        raise SystemExit(f"ORACLE v2 SHA MISMATCH {sha}: refusing to build P2")
+    v2 = json.loads(raw)
+    oracle = v2["table"]
     ss = {"cloud 32B": oracle["single_shot|cloud|COLD"], "device 4B": oracle["single_shot|device|NA"]}
     mem = [("Full history", 0.536, "full"), ("Recent window", 0.203, "recent"),
            ("Uniform 25%", 0.377, "uni25"), ("Uniform 10%", 0.232, "uni10"), ("Query-pruned 30%", 0.377, "qdp30")]
     rows_out.update({
-        "single_shot_acc": {k: {"acc": v["acc"], "n": v["n"], "k": v["k"],
-                                "source": "results/orchestration/live2/oracle/oracle_fair_table.json"} for k, v in ss.items()},
+        "single_shot_acc": {k: {"acc": v["acc"], "n": v["n"], "k": v["k"]} for k, v in ss.items()},
+        "single_shot_table": {"file": "results/orchestration/live2/oracle/oracle_fair_table_v2.json",
+                              "sha256": sha, "n": 730, "format": "B (harness wrap, identical JPEG bytes)",
+                              "split": "EVAL", "banner": v2.get("_what", "")[:300]},
         "dashcam_ap_horizon": {"horizons_s": horizons,
                                "ap": ap, "ci95": ci,
                                "source": "reports/figures/early1_results.json formats epg-2fps (StudySH-EP) ALL"},
@@ -135,7 +149,8 @@ def p2_build(rows_out):
 def build_p2():
     rows = {}
     build = p2_build(rows)
-    body = ("Left: single-shot accuracy, cloud 32B and device 4B, on the 1,042 committed SS2 items (oracle fair table). "
+    body = ("Left: single-shot accuracy, cloud 32B and device 4B, format B, 730 EVAL items (oracle fair table v2, "
+            "sha256 b7261dea; the table's own banner reads DRAFT v2 (D345)). "
             "Middle: dashcam average precision against time to event for the 4B device and 32B cloud models "
             "(EARLY1, 2 fps episodic format, 95% bootstrap bands). Right: robot recall accuracy with the full history, "
             "the recent window, and reduced-history variants on 69 long-history questions (cloud 32B, cold prefill; "

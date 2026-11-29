@@ -1,0 +1,18 @@
+\documentclass[sigconf]{acmart}
+\usepackage{pgf}
+\usepackage[T1]{fontenc}
+\usepackage{libertine}
+\settopmatter{printacmref=false}
+\pagestyle{empty}
+\begin{document}
+{\fontfamily{LinuxBiolinumT}\selectfont
+\begin{figure}[t]
+  \centering
+  \input{../F10_robot_deadline.pgf}
+  \caption{[OLD DATA: harness unfixed (D346)] [PLACEHOLDER: OLD DATA, DEV candidate at 3 s; OLD rung 3 at 1.5 and 5 s; seed 4 only; no cells for slots shaded] Robot correct-by-deadline fraction against the robot deadline on the standard grid (16 devices, 1x memory, re-ask 30 s), seed 4 only (the only seed with cells at every deadline). COVEX is the candidate arm (filled marker, 3 s); open markers at 1.5 s and 5 s are the old rung 3 arm (pre-D249 cells), used because no candidate cell exists there. The grey cells below the plot mark arm and deadline slots with no cells (no COVEX cell at 2.5 s and 4 s; Mooncake at 4 s; ECO-LLM at 1.5, 4 and 5 s). One seed per point, no error bars; the on-device point is flat because device-only does not depend on the deadline in these cells.}
+  \label{fig:F10_robot_deadline}
+\end{figure}
+}
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{refs_stub}
+\end{document}

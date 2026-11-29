@@ -1,0 +1,18 @@
+\documentclass[sigconf]{acmart}
+\usepackage{pgf}
+\usepackage[T1]{fontenc}
+\usepackage{libertine}
+\settopmatter{printacmref=false}
+\pagestyle{empty}
+\begin{document}
+{\fontfamily{LinuxBiolinumT}\selectfont
+\begin{figure}[t]
+  \centering
+  \input{../P2_motivation.pgf}
+  \caption{Left: single-shot accuracy, cloud 32B and device 4B, format B, 730 EVAL items (oracle fair table v2, sha256 b7261dea; the table's own banner reads DRAFT v2 (D345)). Middle: dashcam average precision against time to event for the 4B device and 32B cloud models (EARLY1, 2 fps episodic format, 95\% bootstrap bands). Right: robot recall accuracy with the full history, the recent window, and reduced-history variants on 69 long-history questions (cloud 32B, cold prefill; errors counted as wrong). These are committed measurements, not D356 system cells.}
+  \label{fig:P2_motivation}
+\end{figure}
+}
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{refs_stub}
+\end{document}

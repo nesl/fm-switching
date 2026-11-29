@@ -1,0 +1,18 @@
+\documentclass[sigconf]{acmart}
+\usepackage{pgf}
+\usepackage[T1]{fontenc}
+\usepackage{libertine}
+\settopmatter{printacmref=false}
+\pagestyle{empty}
+\begin{document}
+{\fontfamily{LinuxBiolinumT}\selectfont
+\begin{figure}[t]
+  \centering
+  \input{../F8_memory.pgf}
+  \caption{{[}OLD DATA: harness unfixed (D346)] [PLACEHOLDER: DEV DATA, COVEX candidate (pre-freeze), seeds 4-7. Left out: Always-cloud FCFS, AttentionStore, EDF + feasibility, EDF, QueryStream, because their memory cells are the GPU-only kv0.5 condition (host not halved), an older and different condition] Halving GPU and host memory (kv0.5r\_h0.5) against the standard 1$\times$ condition, 16 devices, 3.0 s deadline. Bars: pooled robot plus single-shot correct-by-deadline fraction over seeds 4 to 7; ticks mark the four per-seed values; the dashed line is the on-device model. Bar fill shows class (blue COVEX candidate, dark grey stateful, light grey stateless).}
+  \label{fig:F8_memory}
+\end{figure}
+}
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{refs_stub}
+\end{document}

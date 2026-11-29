@@ -1,21 +1,27 @@
 {
  "figure": "P2_motivation",
  "status": "COMMITTED MEASUREMENTS, not D356 cells; no policy arms",
- "git_sha": "dc7dbdb7355aeae283377b3c6de0bbbf66ac844e",
+ "git_sha": "f0176c21882d1dfaeebaded8d3ac34c30ad0d5a0",
  "rows": {
   "single_shot_acc": {
    "cloud 32B": {
-    "acc": 0.621881,
-    "n": 1042,
-    "k": 648,
-    "source": "results/orchestration/live2/oracle/oracle_fair_table.json"
+    "acc": 0.712329,
+    "n": 730,
+    "k": 520
    },
    "device 4B": {
-    "acc": 0.547985,
-    "n": 1042,
-    "k": 571,
-    "source": "results/orchestration/live2/oracle/oracle_fair_table.json"
+    "acc": 0.615068,
+    "n": 730,
+    "k": 449
    }
+  },
+  "single_shot_table": {
+   "file": "results/orchestration/live2/oracle/oracle_fair_table_v2.json",
+   "sha256": "b7261deaf9e89953d53b82bf08e8dba52f8576f168ab1debff493710b9d7161f",
+   "n": 730,
+   "format": "B (harness wrap, identical JPEG bytes)",
+   "split": "EVAL",
+   "banner": "DRAFT v2 (D345): D268 conditioned FAIR table with ONLY the two single_shot entries replaced by format-B harness-wrap EVAL-set values on identical JPEG bytes; robot entries, histogram and cache-hit split are the v1 values bit for bit."
   },
   "dashcam_ap_horizon": {
    "horizons_s": [
