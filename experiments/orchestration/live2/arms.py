@@ -810,6 +810,14 @@ for _k in D355G1_ARMS:
         raise RuntimeError("arms_d355g1 would shadow the registered arm %r" % (_k,))
 ARMS.update(D355G1_ARMS)
 
+# D355 group 1 log-volume fix: `mooncake-v2-dedup`, `lmcache-v2-dedup` (and `-nodedupe`), NEW names beside
+# `mooncake-v2` / `lmcache-v2` (untouched). Registered HERE for the reason every family above is.
+from arms_d355g1_dedup import D355G1_DEDUP_ARMS                         # noqa: E402
+for _k in D355G1_DEDUP_ARMS:
+    if _k in ARMS:                                                      # pragma: no cover
+        raise RuntimeError("arms_d355g1_dedup would shadow the registered arm %r" % (_k,))
+ARMS.update(D355G1_DEDUP_ARMS)
+
 # D354 ablation arms (`-noplan`, `-p0b`): registered HERE, additively, for the reason every v6 family
 # above is. The module imports nothing heavy at import time (both factories import
 # `arms_final_ladder` at CALL time), and a name already in the registry raises.
