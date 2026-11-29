@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""D355 prompt-only PILOT for the StreamScout-style prompted stop rule. NOT RUN; needs the H100.
+"""[v2: --endpoint mode, no study_x_vllm.Server / session_check / gpu3_pids; server is started by hand] D355 prompt-only PILOT for the StreamScout-style prompted stop rule. NOT RUN; needs the H100.
 
 Question it answers BEFORE any harness cell is spent: does the real Qwen3-VL-32B-Instruct ever emit
 `<need_more_context/>` when shown the RECENT window with the added prompt line, how often, on which
@@ -31,6 +31,9 @@ concurrency 8 plus a RICH pass on the escalated subset; the committed K3 pass to
   python marker_pilot.py --selftest        (CPU, no server: accounting and parse checks only)
 """
 import argparse
+import gzip
+import os
+import urllib.request
 import asyncio
 import json
 import math
@@ -112,11 +115,11 @@ def _selftest():
     print("selftest ok")
 
 
-async def _send(R, X, client, b, row, first_piece_out):
+async def _send(R, base, client, b, row, first_piece_out):
     t0 = time.time()
     chunks, usage, finish, err, first = [], None, None, None, None
     try:
-        async with client.stream("POST", f"{X.BASE}/v1/chat/completions", json=b) as r:
+        async with client.stream("POST", f"{base}/chat/completions", json=b) as r:
             if r.status_code != 200:
                 err = f"HTTP {r.status_code}: {(await r.aread())[:400]!r}"
             else:
@@ -141,7 +144,7 @@ async def _send(R, X, client, b, row, first_piece_out):
     return text, first, usage, finish, err, round(time.time() - t0, 3)
 
 
-async def _pass(R, X, SSP, rows, order, cons, with_line, conc):
+async def _pass(R, base, SSP, rows, order, cons, with_line, conc):
     import httpx
     out = []
     sem = asyncio.Semaphore(conc)
@@ -153,7 +156,7 @@ async def _pass(R, X, SSP, rows, order, cons, with_line, conc):
                 if with_line:
                     row["text"] = row["text"] + "\n" + SSP.PROMPT_LINE
                 b, _, _ = await asyncio.to_thread(R.body, row, "pilot", model, params)
-                text, first, usage, finish, err, lat = await _send(R, X, c, b, row, None)
+                text, first, usage, finish, err, lat = await _send(R, base, c, b, row, None)
                 _, pred = R.score(text, False)
                 st = SSP.marker_state(text, final=True)
                 out.append(dict(question_id=q, construction=cons, question_category=row["question_category"],
@@ -177,6 +180,28 @@ def _committed(req_path, cell):
     return d or None
 
 
+def _manifest(R):
+    # same as study_r1_vllm.py manifest() (origin/main experiments/sember/study_r1_vllm.py:66-71); falls back to
+    # the committed .gz in memory when the uncompressed file is absent (nothing is written to the repo)
+    p = R.MANIFEST
+    gz = p.with_name(p.name + ".gz")
+    fh = open(p) if p.exists() else gzip.open(gz, "rt")
+    rows = {}
+    for r in map(json.loads, fh):
+        rows[(r["question_id"], r["construction"])] = r
+    order = sorted({(r["video_id"], r["question_id"]) for r in rows.values()})
+    return rows, [q for _, q in order]
+
+
+def _check_endpoint(base, model):
+    with urllib.request.urlopen(f"{base}/models", timeout=20) as r:
+        j = json.load(r)
+    ids = [m["id"] for m in j.get("data", [])]
+    if ids != [model]:
+        raise SystemExit(f"REFUSING: endpoint {base} serves {ids}, expected exactly ['{model}']")
+    return dict(endpoint=base, served_models=ids, started_by="hand (--endpoint mode; no Server class)")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--repo")
@@ -185,6 +210,7 @@ def main():
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--conc", type=int, default=8)
     ap.add_argument("--out", default="results/orchestration/streamscout_marker_pilot")
+    ap.add_argument("--endpoint", default="http://127.0.0.1:8031/v1")
     ap.add_argument("--selftest", action="store_true")
     a = ap.parse_args()
     if a.selftest:
@@ -192,27 +218,22 @@ def main():
     repo = Path(a.repo).resolve()
     sys.path[:0] = [str(repo / "experiments/sember"), str(repo / "experiments/cost"),
                     str(repo / "experiments/lib"), str(repo / "experiments/orchestration/live2")]
-    import os
     os.chdir(repo)
     import study_r1_vllm as R
-    import study_x_vllm as X
     import streamscout_prompted as SSP
-    rows, order = R.manifest()
+    rows, order = _manifest(R)
     order = sorted(order)
     random.Random(a.seed).shuffle(order)
     order = order[:a.limit]
     out_dir = repo / a.out
     out_dir.mkdir(parents=True, exist_ok=True)
-    srv = X.Server(a.model, R.MM_LIMIT)
-    try:
-        info = srv.start()
-        t0 = time.time()
-        rowsA = asyncio.run(_pass(R, X, SSP, rows, order, "RECENT", True, a.conc))
-        esc = [r["question_id"] for r in rowsA if r["marker_state"] == "marker"]
-        rowsB = asyncio.run(_pass(R, X, SSP, rows, esc, "RICH", False, a.conc)) if esc else []
-        wall = time.time() - t0
-    finally:
-        srv.stop()
+    base = a.endpoint.rstrip("/")
+    info = _check_endpoint(base, a.model)
+    t0 = time.time()
+    rowsA = asyncio.run(_pass(R, base, SSP, rows, order, "RECENT", True, a.conc))
+    esc = [r["question_id"] for r in rowsA if r["marker_state"] == "marker"]
+    rowsB = asyncio.run(_pass(R, base, SSP, rows, esc, "RICH", False, a.conc)) if esc else []
+    wall = time.time() - t0
     req = repo / "results/sember/study_r1/study_r1_requests_h100nvl.jsonl"
     summ = summarise(rowsA, rowsB, _committed(req, "K3"), _committed(req, "K1"))
     summ.update(wall_s=round(wall, 1), n_requests=len(rowsA) + len(rowsB), seed=a.seed, limit=a.limit,
@@ -220,7 +241,7 @@ def main():
     (out_dir / "pilot_passA.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rowsA))
     (out_dir / "pilot_passB.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rowsB))
     from _provenance import stamp
-    summ["_provenance"] = stamp(script="marker_pilot.py", model=a.model, device=X.DEV, n=len(rowsA), args=a)
+    summ["_provenance"] = stamp(script="marker_pilot.py", model=a.model, device=R.X.DEV, n=len(rowsA), args=a)
     (out_dir / "pilot_summary.json").write_text(json.dumps(summ, indent=1, default=str))
     print(json.dumps({k: v for k, v in summ.items() if k not in ("server", "_provenance")}, indent=1, default=str))
 
