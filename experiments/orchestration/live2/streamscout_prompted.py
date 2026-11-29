@@ -10,6 +10,7 @@ reached only when the arm declares `live2_streamscout_marker = True`; no other a
 Imports nothing, so `bodies.py` and `coordinator.py` can both import it without a cycle.
 """
 import hashlib
+import math
 import os
 
 MARKER = "<need_more_context/>"
@@ -53,3 +54,21 @@ def synth_marker(opportunity_id, rate=None):
         return False
     h = int(hashlib.sha1(str(opportunity_id).encode()).hexdigest()[:8], 16) / float(0xFFFFFFFF)
     return h < r
+
+
+UNI_FRAC = 0.25
+
+
+def uniform_indices(n, frac=UNI_FRAC):
+    """Indices of the uniform subsample of an n-frame history: the exact `select_uniform` /
+    `n_for` of research/d355_gap/reduced_history_check.py (lines 31-33 and 46-52), on indices.
+    k = floor(frac*n + 0.5) clamped to [1, n]; k == 1 gives the last frame; otherwise a linspace
+    over 0..n-1 rounded half-up, so the first and the last (most recent, question-time) frame
+    are always kept and the order is preserved."""
+    n = int(n)
+    if n <= 0:
+        return []
+    k = max(1, min(n, int(math.floor(frac * n + 0.5))))
+    if k == 1:
+        return [n - 1]
+    return [int(math.floor(i * (n - 1) / (k - 1) + 0.5)) for i in range(k)]
