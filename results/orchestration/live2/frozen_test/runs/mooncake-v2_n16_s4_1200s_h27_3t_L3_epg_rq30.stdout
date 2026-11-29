@@ -1,22 +1,7 @@
-[19:10:04] starting vLLM server: /home/pragya/.venvs/fm-switching-vllm/bin/vllm serve /home/pragya/.cache/huggingface/hub/models--Qwen--Qwen3-VL-32B-Instruct/snapshots/0cfaf48183f594c314753d30a4c4974bc75f3ccb --served-model-name 32BI --port 8031 --max-model-len 32768 --gpu-memory-utilization 0.9 --tensor-parallel-size 1 --no-enable-prefix-caching --limit-mm-per-prompt {"image": 16} --dtype bfloat16 --seed 0 --limit-mm-per-prompt {"image": 640, "video": 1} --mm-processor-kwargs {"size": {"shortest_edge": 4096, "longest_edge": 16777216}, "fps": 1.0, "do_sample_frames": false} --trust-request-mm-kwargs --host 127.0.0.1 --enable-prefix-caching --enable-prompt-tokens-details --mm-processor-cache-gb 128 --kv-offloading-backend native --kv-offloading-size 27 --enable-log-requests --enable-logging-iteration-details
-[19:11:08] server up: {"key": "32BI", "repo": "Qwen/Qwen3-VL-32B-Instruct", "revision": "0cfaf48183f594c314753d30a4c4974bc75f3ccb", "startup_s": 63.8, "log": "logs/study_x_server_32BI_1128_191004.log", "max_model_len": 32768, "gpu_memory_utilization": 0.9, "tensor_parallel_size": 1, "prefix_caching": false, "kv_cache_tokens": 62944, "max_concurrency_at_max_len": 1.92, "available_kv_gib": "15.37", "model_weights_gib": "62.66", "attention_backend_lines": ["(EngineCore pid=222554) INFO 2026-11-28 19:10:21.087 [cuda.py:585] Using backend AttentionBackendEnum.FLASH_ATTN for vit attention", "(EngineCore pid=222554) INFO 2026-11-28 19:10:21.087 [mm_encoder_attention.py:372] Using AttentionBackendEnum.FLASH_ATTN for MMEncoderAttention.", "(EngineCore pid=222554) INFO 2026-11-28 19:10:21.566 [cuda.py:526] Using FLASH_ATTN attention backend out of potential backends: ['FLASH_ATTN', 'FLASHINFER', 'TRITON_ATTN', 'FLEX_ATTENTION'].", "(EngineCore pid=222554) INFO 2026-11-28 19:10:21.566 [flash_attn.py:1167] Using FlashAttention version 3", "(EngineCore pid=222554) INFO 2026-11-28 19:10:31.287 [topk_topp_sampler.py:96] FlashInfer top-p/top-k sampling disabled via VLLM_USE_FLASHINFER_SAMPLER=0."], "cuda_graphs": true, "sampler": "vLLM PyTorch-native top-k/top-p (VLLM_USE_FLASHINFER_SAMPLER=0)", "extra_server_args": ["--limit-mm-per-prompt", "{\"image\": 640, \"video\": 1}", "--mm-processor-kwargs", "{\"size\": {\"shortest_edge\": 4096, \"longest_edge\": 16777216}, \"fps\": 1.0, \"do_sample_frames\": false}", "--
+[23:54:04] starting vLLM server: /home/pragya/.venvs/fm-switching-vllm/bin/vllm serve /home/pragya/.cache/huggingface/hub/models--Qwen--Qwen3-VL-32B-Instruct/snapshots/0cfaf48183f594c314753d30a4c4974bc75f3ccb --served-model-name 32BI --port 8031 --max-model-len 32768 --gpu-memory-utilization 0.9 --tensor-parallel-size 1 --no-enable-prefix-caching --limit-mm-per-prompt {"image": 16} --dtype bfloat16 --seed 0 --limit-mm-per-prompt {"image": 640, "video": 1} --mm-processor-kwargs {"size": {"shortest_edge": 4096, "longest_edge": 16777216}, "fps": 1.0, "do_sample_frames": false} --trust-request-mm-kwargs --host 127.0.0.1 --enable-prefix-caching --enable-prompt-tokens-details --mm-processor-cache-gb 128 --kv-offloading-backend native --kv-offloading-size 27 --enable-log-requests --enable-logging-iteration-details
+[23:55:08] server up: {"key": "32BI", "repo": "Qwen/Qwen3-VL-32B-Instruct", "revision": "0cfaf48183f594c314753d30a4c4974bc75f3ccb", "startup_s": 63.8, "log": "logs/study_x_server_32BI_1128_235404.log", "max_model_len": 32768, "gpu_memory_utilization": 0.9, "tensor_parallel_size": 1, "prefix_caching": false, "kv_cache_tokens": 62944, "max_concurrency_at_max_len": 1.92, "available_kv_gib": "15.37", "model_weights_gib": "62.66", "attention_backend_lines": ["(EngineCore pid=809253) INFO 2026-11-28 23:54:21.207 [cuda.py:585] Using backend AttentionBackendEnum.FLASH_ATTN for vit attention", "(EngineCore pid=809253) INFO 2026-11-28 23:54:21.207 [mm_encoder_attention.py:372] Using AttentionBackendEnum.FLASH_ATTN for MMEncoderAttention.", "(EngineCore pid=809253) INFO 2026-11-28 23:54:21.683 [cuda.py:526] Using FLASH_ATTN attention backend out of potential backends: ['FLASH_ATTN', 'FLASHINFER', 'TRITON_ATTN', 'FLEX_ATTENTION'].", "(EngineCore pid=809253) INFO 2026-11-28 23:54:21.684 [flash_attn.py:1167] Using FlashAttention version 3", "(EngineCore pid=809253) INFO 2026-11-28 23:54:31.290 [topk_topp_sampler.py:96] FlashInfer top-p/top-k sampling disabled via VLLM_USE_FLASHINFER_SAMPLER=0."], "cuda_graphs": true, "sampler": "vLLM PyTorch-native top-k/top-p (VLLM_USE_FLASHINFER_SAMPLER=0)", "extra_server_args": ["--limit-mm-per-prompt", "{\"image\": 640, \"video\": 1}", "--mm-processor-kwargs", "{\"size\": {\"shortest_edge\": 4096, \"longest_edge\": 16777216}, \"fps\": 1.0, \"do_sample_frames\": false}", "--
 D223 (2) context limit: 32768 tokens, source=the started server's argv (header.json server.command)
-Exception in thread live2-coord-rx:
-Traceback (most recent call last):
-  File "/usr/lib/python3.10/threading.py", line 1016, in _bootstrap_inner
-    self.run()
-  File "/usr/lib/python3.10/threading.py", line 953, in run
-    self._target(*self._args, **self._kwargs)
-  File "/home/pragya/Desktop/fm-switching/experiments/orchestration/live2/procsplit.py", line 390, in _rx
-    m = recv_msg(sock)
-  File "/home/pragya/Desktop/fm-switching/experiments/orchestration/live2/procsplit.py", line 94, in recv_msg
-    head = _recv_exact(sock, _HDR.size)
-  File "/home/pragya/Desktop/fm-switching/experiments/orchestration/live2/procsplit.py", line 86, in _recv_exact
-    chunk = sock.recv(n - len(buf))
-ConnectionResetError: [Errno 104] Connection reset by peer
-[19:35:17] server 32BI stopped
-*** REQUEST_LOG_INCOMPLETE: {"n_requests": null, "request_rows": 10574, "request_rows_abandoned": 0, "rows_match_submitted": false, "outcome_request_ids": 8909, "outcome_request_ids_unresolved": 0, "unresolved_first": [], "row_sources": {"completed": 10574}, "delivered_resolving_to_abandoned": 0, "delivered_abandoned_first": [], "request_log_complete": false}
-*** COORDINATOR_RESULT_MISSING: child_never_sent_result
+[00:15:19] server 32BI stopped
 {
  "arm": "mooncake-v2",
  "n_devices": 16,
@@ -26,21 +11,21 @@ ConnectionResetError: [Errno 104] Connection reset by peer
  "robot_upload": "per-frame",
  "split": true,
  "err": null,
- "wall_s": 1440.875,
+ "wall_s": 1203.117,
  "run_dir": "/home/pragya/data/live2/frozen_grid/runs/mooncake-v2_n16_s4_1200s_h27_3t_L3_epg_rq30",
  "trace_dir": "/home/pragya/data/live2/frozen_grid/work/traces/seed4_n16_1200s_A_r40-40-20_lh_req_ss2_L3_epg_perframe_rq30",
  "lateness": {
-  "max_ms": 310.4092,
-  "mean_ms": 0.0971,
-  "n": 43287,
-  "p50_ms": 0.0726,
-  "p90_ms": 0.1012,
-  "p99_ms": 0.1658
+  "max_ms": 438.2319,
+  "mean_ms": 0.1091,
+  "n": 43401,
+  "p50_ms": 0.0754,
+  "p90_ms": 0.1025,
+  "p99_ms": 0.1765
  },
  "run_valid": true,
  "digests_equal": true,
- "n_requests": null,
- "n_errors": null,
+ "n_requests": 12176,
+ "n_errors": 3,
  "server_kind": "vllm",
  "is_measurement": false,
  "request_log_reconciled": {
@@ -50,24 +35,44 @@ ConnectionResetError: [Errno 104] Connection reset by peer
   "reconstructed_ids_first": []
  },
  "request_log": {
-  "n_requests": null,
-  "request_rows": 10574,
-  "request_rows_abandoned": 0,
-  "rows_match_submitted": false,
-  "outcome_request_ids": 8909,
+  "n_requests": 12176,
+  "request_rows": 12176,
+  "request_rows_abandoned": 3153,
+  "rows_match_submitted": true,
+  "outcome_request_ids": 9023,
   "outcome_request_ids_unresolved": 0,
   "unresolved_first": [],
   "row_sources": {
-   "completed": 10574
+   "completed": 9015,
+   "first_token_forwarded_stream_unfinished": 8,
+   "abandoned": 3153
   },
   "delivered_resolving_to_abandoned": 0,
   "delivered_abandoned_first": [],
-  "request_log_complete": false
+  "request_log_complete": true
  },
- "flag": "REQUEST_LOG_INCOMPLETE",
- "result_status": "child_never_sent_result",
- "flag_result": "COORDINATOR_RESULT_MISSING: child_never_sent_result",
- "source_agreement": null,
+ "result_status": "received",
+ "source_agreement": {
+  "runner_loaded_n": 166,
+  "child_loaded_at_start_n": 141,
+  "overlap_n": 139,
+  "runner_only_n": 27,
+  "child_only_at_start_n": 2,
+  "runner_digest": "76ffb284c02ec473",
+  "child_start_digest": "ee7d25f44daab1e5",
+  "runner_child_mismatch": [],
+  "start_files_n": 537,
+  "start_hash_wall_s": 0.0309,
+  "verdict": "OK",
+  "torn_lazy_import": [],
+  "moved_after_import": [],
+  "child_only_late_n": 2,
+  "tree_files_changed_during_cell": [],
+  "tree_files_changed_during_cell_n": 0,
+  "end_files_n": 537,
+  "end_hash_wall_s": 0.0318,
+  "note": "sha256 of files ON DISK (did the tree move under the cell, not what bytecode executed). Case 1 runner_child_mismatch -> TornTree before running; case 2 moved_after_import -> WARNING, cell kept (an imported module is cached, the change did not execute); case 3 torn_lazy_import -> INVALID. Bounds: a file changed and changed back within a cell is invisible; runner-only files are outside case 1 and are covered by the runner's pre-flight refusal instead (disjoint halves, keep both); repo files only."
+ },
  "score": {
   "ok": true,
   "score": {
@@ -197,13 +202,13 @@ ConnectionResetError: [Errno 104] Connection reset by peer
      },
      "robot_worst_device": "robo000",
      "ss_pool_n": 357,
-     "ss_pool_on_time": 25,
-     "ss_pool_fraction": 0.070028,
+     "ss_pool_on_time": 26,
+     "ss_pool_fraction": 0.072829,
      "ss_per_device": {
       "asst000": {
        "n_questions": 119,
-       "on_time": 5,
-       "fraction": 0.042017
+       "on_time": 6,
+       "fraction": 0.05042
       },
       "asst001": {
        "n_questions": 120,
@@ -221,43 +226,43 @@ ConnectionResetError: [Errno 104] Connection reset by peer
      "dashcam_per_device": {
       "dash000": {
        "n_instants": 1940,
-       "on_time": 132,
-       "fraction": 0.068041,
+       "on_time": 126,
+       "fraction": 0.064948,
        "eligible": true,
        "meets": false
       },
       "dash001": {
        "n_instants": 1967,
-       "on_time": 141,
-       "fraction": 0.071683,
+       "on_time": 140,
+       "fraction": 0.071174,
        "eligible": true,
        "meets": false
       },
       "dash002": {
        "n_instants": 1957,
-       "on_time": 150,
-       "fraction": 0.076648,
+       "on_time": 141,
+       "fraction": 0.072049,
        "eligible": true,
        "meets": false
       },
       "dash003": {
        "n_instants": 1965,
-       "on_time": 153,
-       "fraction": 0.077863,
+       "on_time": 146,
+       "fraction": 0.0743,
        "eligible": true,
        "meets": false
       },
       "dash004": {
        "n_instants": 1983,
-       "on_time": 163,
-       "fraction": 0.082199,
+       "on_time": 155,
+       "fraction": 0.078164,
        "eligible": true,
        "meets": false
       },
       "dash005": {
        "n_instants": 1952,
-       "on_time": 132,
-       "fraction": 0.067623,
+       "on_time": 130,
+       "fraction": 0.066598,
        "eligible": true,
        "meets": false
       }
@@ -266,19 +271,19 @@ ConnectionResetError: [Errno 104] Connection reset by peer
    ],
    "diagnostics": {
     "emulator": {
-     "cpu_s": 76.684344,
-     "cpu_fraction": 0.0639,
-     "wall_s": 1200.000119,
+     "cpu_s": 77.531999,
+     "cpu_fraction": 0.0646,
+     "wall_s": 1200.000214,
      "lateness": {
-      "max_ms": 310.4092,
-      "mean_ms": 0.0971,
-      "n": 43287,
-      "p50_ms": 0.0726,
-      "p90_ms": 0.1012,
-      "p99_ms": 0.1658
+      "max_ms": 438.2319,
+      "mean_ms": 0.1091,
+      "n": 43401,
+      "p50_ms": 0.0754,
+      "p90_ms": 0.1025,
+      "p99_ms": 0.1765
      },
      "run_valid": true,
-     "maxrss_kb": 150320
+     "maxrss_kb": 150148
     },
     "uplink_queue": {
      "p99_s_median": 0.0
@@ -292,14 +297,14 @@ ConnectionResetError: [Errno 104] Connection reset by peer
     "decision_log_present": true,
     "request_log_present": true,
     "decisions": {
-     "n": 1260954,
+     "n": 1289657,
      "by_kind": {
-      "release_monitor": 11248,
-      "state_action": 1249238,
-      "release_recall": 393,
-      "decline": 75
+      "release_monitor": 11764,
+      "state_action": 1277404,
+      "release_recall": 412,
+      "decline": 77
      },
-     "hold_or_decline": 75,
+     "hold_or_decline": 77,
      "piece_tokens": {
       "n": 0,
       "p50": null,
@@ -307,17 +312,17 @@ ConnectionResetError: [Errno 104] Connection reset by peer
       "max": null
      },
      "decision_latency_ms": {
-      "n": 1260954,
-      "p50": 1.2412,
-      "p99": 2.4214
+      "n": 1289657,
+      "p50": 2.7009,
+      "p99": 4.7532
      },
      "predicted_vs_actual_rows": 0,
      "predicted_vs_actual_note": "D63: the joiner that pairs these predictions with the measured outcomes is the coordinator session's; where it is absent the rows are carried through unjoined"
     },
     "cache_path_counts": {
-     "COLD": 1602,
-     "WARM": 8966,
-     "None": 6
+     "COLD": 1326,
+     "WARM": 7686,
+     "None": 3164
     },
     "cache_path_caveat": "D81: vLLM's prefix-cache path is not output-identical to recompute (StudyORIN3 Part 2: first-token drift p50 0.22, max 0.45 nats; 39 / 40 answers agree). Robot accuracy is reported split WARM / COLD from the request log's cache_path."
    },
@@ -739,8 +744,8 @@ ConnectionResetError: [Errno 104] Connection reset by peer
      "gold": "E",
      "source": "device",
      "device_correct": true,
-     "cloud_letter": "B",
-     "cloud_correct": false,
+     "cloud_letter": "E",
+     "cloud_correct": true,
      "standing_correct": true,
      "source_by_deadline": "device",
      "device_latency_s": 0.2601,
@@ -2026,7 +2031,7 @@ ConnectionResetError: [Errno 104] Connection reset by peer
      "device_latency_s": 0.2704,
      "device_on_time": true,
      "standing_correct_by_deadline": true,
-     "cache_path": "COLD"
+     "cache_path": null
     },
     {
      "opportunity_id": "opp0009530",
@@ -2042,7 +2047,7 @@ ConnectionResetError: [Errno 104] Connection reset by peer
      "device_latency_s": 0.2704,
      "device_on_time": true,
      "standing_correct_by_deadline": true,
-     "cache_path": "WARM"
+     "cache_path": null
     },
     {
      "opportunity_id": "opp0009607",
@@ -2058,7 +2063,7 @@ ConnectionResetError: [Errno 104] Connection reset by peer
      "device_latency_s": 0.2704,
      "device_on_time": true,
      "standing_correct_by_deadline": true,
-     "cache_path": "WARM"
+     "cache_path": null
     },
     {
      "opportunity_id": "opp0009620",
@@ -2557,10 +2562,10 @@ ConnectionResetError: [Errno 104] Connection reset by peer
     "n_missing_cloud_score": 0,
     "caveat": "D85: dashcam task value is streaming AP over the clip-PLAYS completed in the run, indexed by play id and paired across arms. It is NOT comparable to the committed 300-clip AP. D84: repeated clips or sessions across devices are separate plays and are NOT independent samples.",
     "ap": {
-     "0.0": 0.019718,
-     "0.5": 0.015586,
-     "1.0": 0.011385,
-     "1.5": 0.009846
+     "0.0": 0.019491,
+     "0.5": 0.015505,
+     "1.0": 0.011371,
+     "1.5": 0.009831
     },
     "streams_digest_n": 183
    },
@@ -2810,15 +2815,15 @@ ConnectionResetError: [Errno 104] Connection reset by peer
      "device_id": "asst000",
      "question_id": "refspatial/location/18",
      "dataset": "refspatial",
-     "on_time": false,
-     "source": "device",
-     "source_by_deadline": "device",
+     "on_time": true,
+     "source": "cloud",
+     "source_by_deadline": "cloud",
      "device_latency_s": 0.8054848872125149,
      "device_within_deadline": true,
      "metric": "point_accuracy",
      "device_score": 1.0,
-     "standing_score": 1.0,
-     "standing_score_by_deadline": 1.0
+     "standing_score": null,
+     "standing_score_by_deadline": null
     },
     {
      "opportunity_id": "opp0000539",
@@ -7924,13 +7929,13 @@ ConnectionResetError: [Errno 104] Connection reset by peer
    "assistive_value": {
     "n": 357,
     "deadline_s": 2.0,
-    "on_time": 25,
-    "on_time_fraction": 0.070028,
-    "n_cloud_standing": 25,
-    "n_device_standing": 332,
+    "on_time": 26,
+    "on_time_fraction": 0.072829,
+    "n_cloud_standing": 26,
+    "n_device_standing": 331,
     "by_deadline": {
-     "n_cloud_standing": 25,
-     "n_device_standing": 332,
+     "n_cloud_standing": 26,
+     "n_device_standing": 331,
      "n_no_answer_by_deadline": 0,
      "n_device_late": 0,
      "n_device_latency_unknown": 0,
@@ -7940,8 +7945,8 @@ ConnectionResetError: [Errno 104] Connection reset by peer
        "mean": 0.62844
       },
       "refspatial": {
-       "n": 114,
-       "mean": 0.320175
+       "n": 113,
+       "mean": 0.314159
       }
      },
      "rule": "a device answer counts only if it arrived by the 2.0 s single-shot deadline. refspatial device completion is p50 1.9947 s against that deadline and 126 of 1,042 measured single-shot questions exceed it, all of them refspatial (45.5 percent of that dataset); realworldqa has none."
@@ -7952,8 +7957,8 @@ ConnectionResetError: [Errno 104] Connection reset by peer
       "mean": 0.62844
      },
      "refspatial": {
-      "n": 114,
-      "mean": 0.320175
+      "n": 113,
+      "mean": 0.314159
      }
     },
     "device_accuracy_all_opportunities": {
@@ -7984,12 +7989,16 @@ ConnectionResetError: [Errno 104] Connection reset by peer
   }
  },
  "metrics_health": {
-  "state": "unknown_no_backend_block",
+  "state": "never_scraped",
   "engine_metrics_trusted": false,
-  "n_scrapes": null,
-  "n_failures": null,
+  "n_scrapes": 0,
+  "n_failures": 0,
   "last_success_t": null,
   "metric_names_found": [],
+  "metric_names_missing": [],
+  "kv_key_seen": null,
+  "metrics_degraded": null,
+  "scrape_enabled": false,
   "untrusted_quantities": [
    "cloud.gpu_kv_fraction",
    "arm_stats.pd_kv_bound_by_engine_metric",
@@ -7998,6 +8007,6 @@ ConnectionResetError: [Errno 104] Connection reset by peer
    "arm_stats.pd_free_kv_sum",
    "backend.engine_metrics"
   ],
-  "why": "the backend published no metrics_health block, so this cell cannot say whether its scrape ran; it predates E1 or lost its backend block"
+  "why": "state 'never_scraped': the engine-metric quantities listed in untrusted_quantities are NOT observations of the engine in this cell and must not be reported as though a zero among them were a policy outcome"
  }
 }
