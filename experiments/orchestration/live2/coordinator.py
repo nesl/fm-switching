@@ -546,6 +546,11 @@ class Live2Coordinator:
         if self._ssp:
             for _k in SSP.COUNTERS:
                 self.counts[_k] += 0
+        # D356 item 3: the re-ask carries the uniform 25 percent view. Only the uni25 arm declares it.
+        self._ssp_uni = bool(self._ssp and getattr(arm, "live2_streamscout_reask_uni25", False))
+        if self._ssp_uni:
+            for _k in ("streamscout_reask_uni25_frames", "streamscout_reask_uni25_full_frames"):
+                self.counts[_k] += 0
         # D153: the dashcam format is read OFF THE TRACE, not configured here. A monitor_frame
         # that carries the episode fields puts this run in "epg"; a trace without them keeps the
         # committed one-frame contract. `_mon_sent` is per device the frames whose BYTES this
@@ -1783,6 +1788,13 @@ class Live2Coordinator:
         # as a host reload. Both helpers are committed in `cstate.py`.
         tokens = s.tokens_for_representation(getattr(o, "requested_representation", None),
                                              o.requested_window_s)
+        _uni_idx = None
+        if (self._ssp_uni and o.opp_id in self._ssp_state and s.frames
+                and str(getattr(o, "requested_representation", None) or "").upper() == "D2"):
+            # D356 item 3 READ SITE: the marker re-ask sends and is charged the uniform 25 percent view.
+            _uni_idx = SSP.uniform_indices(len(s.frames))
+            _whole = max(int(s.est_tokens), 1)
+            tokens = max(min(-(-len(_uni_idx) * _whole // len(s.frames)), _whole), 1)
         cost = C.recall_gpu_s(tokens, s.residency_readiness())
         # UNCACHED, not tokens: a warm recall re-presents a prefix the engine already holds, and
         # charging it for the whole history is the same wrong shape the touch charge had.
@@ -1928,6 +1940,12 @@ class Live2Coordinator:
         # at least 1. Every other representation is unchanged (byte-identical frame list).
         refs = list(s.frames)
         idx0 = 0
+        if _uni_idx is not None:
+            refs = [refs[i] for i in _uni_idx]
+            self.counts["streamscout_reask_uni25_frames"] += len(refs)
+            self.counts["streamscout_reask_uni25_full_frames"] += len(s.frames)
+            self._ssp_state[o.opp_id].update(reask_frames=len(refs), reask_full_frames=len(s.frames),
+                                             reask_tokens=int(tokens))
         if str(getattr(o, "requested_representation", None) or "").upper() == "RECENT" and refs:
             whole_tok = max(int(s.est_tokens), 1)
             k = max(1, min(len(refs), -(-len(refs) * int(tokens) // whole_tok)))
