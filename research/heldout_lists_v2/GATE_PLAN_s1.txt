@@ -1,32 +1,22 @@
-GATE_PLAN_s1 v2 (FINAL ORDER per user answers; DRAFT, nothing applied; every file is new; the two gated seed-1 files are never touched)
-ORDER: per seed: core, sweeps_ready, wal (3), composition (12, blocked until built); seed 1, then seed 2, then seed 3; then the 12 StreamScout cells (HELD until its ruling); then the ablation block (TBD, 24 cells, not drafted). Total 258 cells.
-MECHANISM (log 11-28 15:00 / 14:12): gate-file order = run order; a list line runs only if its 4-field key "arm n seed tag" is in A_CELLS (grep -qxF; server flags in fields 5+ are never in A_CELLS); finished cells are skipped. A key is therefore the only switch: a gated line whose key is absent from A_CELLS is inert.
-SEED 1 IMPACT: 0 ablation drops, 0 retags (no gated line wrong, nothing replaced). 4 streamscout keys leave A_CELLS now (their lines stay in the immutable gated heldout_s1_core.txt). 58 stay.
+GATE_PLAN_s1 v3 (STAGED, nothing applied or pushed; every file new; gated seed-1 files untouched)
+PRINCIPLES: gate-file (V6_GATE_OK) line order = run order among ACTIVE keys; a key in A_CELLS is the only switch; done cells are skipped; a gated line whose key is not in A_CELLS is inert. 0 ablation drops, 0 retags in seed 1.
 
-GATE LINES (V6_GATE_OK: keep the 2 existing lines first and unchanged; append in this order; shas in sha256_v2.txt)
-  1 heldout_s1_core.txt, 2 heldout_s1_sweeps_ready.txt        (existing)
-  3 heldout_s1_wal_v2.txt             85c89af8...   (append now; inert until its keys enter A_CELLS = stage B)
-  4 heldout_s1_blocked_v2.txt         (composition; append only AFTER the RATIOS_3 patch is pushed, the H100 pulls it, and the digest-identity proof passes)
-  5 heldout_s2_core_v2.txt, heldout_s2_sweeps_ready_v2.txt, heldout_s2_wal_v2.txt, heldout_s2_blocked_v2.txt
-  6 heldout_s3_core_v2.txt, heldout_s3_sweeps_ready_v2.txt, heldout_s3_wal_v2.txt, heldout_s3_blocked_v2.txt
-  7 heldout_streamscout_tail_v2.txt   (12 lines, seeds 1 to 3; the 4 seed-1 keys duplicate the old core file: see Q below)
-  8 ablation block: TBD (no file)
- Composition ordering caveat: a composition file gated AFTER seed 2 lines would run after them. The build is done (staged, unpushed). Cleanest: push the patch + proof before gating seed 2 (seed 1 alone needs about 28 h). Otherwise INSERT the blocked gate line at its position in V6_GATE_OK (the file is plain lines; reordering lines changes no list sha), at a cell boundary.
- Seeds 2 and 3 are gated in blocks as they are reached (not before: A_CELLS controls it anyway). Seeds 2/3 core_v2 contain NO streamscout lines; their 8 streamscout cells come only from line 7.
+NORMAL ORDER (per seed: core_v2, sweeps_ready_v2, wal_v2, composition blocked_v2, StreamScout)
+ Gate lines appended after the 2 existing (heldout_s1_core.txt, heldout_s1_sweeps_ready.txt):
+   heldout_s1_wal_v2.txt (now, inert until stage B) ; heldout_s1_blocked_v2.txt (composition: RATIOS_3 patch pushed, proof passed: stage C is LIVE per user)
+   heldout_s2_core_v2.txt, heldout_s2_sweeps_ready_v2.txt, heldout_s2_wal_v2.txt, heldout_s2_blocked_v2.txt, heldout_s2_streamscout_v2.txt
+   heldout_s3_core_v2.txt, heldout_s3_sweeps_ready_v2.txt, heldout_s3_wal_v2.txt, heldout_s3_blocked_v2.txt, heldout_s3_streamscout_v2.txt
+   ablation block: TBD (arm names pending the build agent; no file)
+ Seed 1 StreamScout has NO file: its 4 lines are in the immutable heldout_s1_core.txt; running them = adding their 4 keys to A_CELLS (stage C2). Seeds 2 and 3 have 4-line files (8 lines total; seeds 2,3 core_v2 contain no StreamScout line).
+ A_CELLS stages (files A_CELLS_v2_stage*, cumulative, 4-field): A 58 now | B 61 +s1 wal | C 73 +s1 composition (live) | C2 77 +s1 StreamScout (after s1 wal done AND the user's StreamScout ruling) | D 136 +s2 core_v2+sweeps_ready | E 139 +s2 wal | F 151 +s2 composition | F2 155 +s2 StreamScout (ruling) | G 214 +s3 core_v2+sweeps_ready | H 217 +s3 wal | I 229 +s3 composition | I2 233 +s3 StreamScout (ruling) | K +24 ablation keys (TBD).
+ All StreamScout stages are conditional on the ruling: until then skip C2/F2/I2 (use the same file minus those 4 keys). Never activate the seed 1 StreamScout keys early: the old core file is first in gate order, so they would start at the next boundary.
 
-A_CELLS BY STAGE (cumulative, 4-field, in run order; files A_CELLS_v2_stage{A..J}; each switch at a cell boundary, dry_enum.sh before removing STOP):
-  A  58  now: seed 1 core_v2 (26 incl. running edf) + sweeps_ready 32 (identical key set to A_CELLS_s1_v2)
-  B  61  + seed 1 wal (3)                         [when: all of A done or about to be; the keys order after sweeps_ready by gate order]
-  C  73  + seed 1 composition (12)                [when: line 4 gated]
-  D 132  + seed 2 core_v2 + sweeps_ready (59)
-  E 135  + seed 2 wal (3)
-  F 147  + seed 2 composition (12)
-  G 206  + seed 3 core_v2 + sweeps_ready (59)
-  H 209  + seed 3 wal (3)
-  I 221  + seed 3 composition (12)
-  J 233  + streamscout 12 (seed 1 four keys run from the OLD core file: it is earlier in gate order than every other list, so once their keys are active the next boundary starts them; add ONLY when everything else is done and the streamscout ruling is in)
-  K  +24 ablation keys: TBD (arms being defined elsewhere; none drafted)
- Because the old core file sorts first, never activate the s1 streamscout keys early. If a stage must be activated before the preceding block finishes, that is safe for all non-streamscout blocks (gate order places them after the running block).
-ROLLBACK: A_CELLS back to A_CELLS.full63; nothing deleted; old gate lines unchanged.
-IF A RETAG IS EVER NEEDED: never edit a gated file; write a _v3 file, gate it, remove the superseded keys from A_CELLS.
-OPEN Q: confirm with dry_enum.sh that a key present in both heldout_s1_core.txt and heldout_streamscout_tail_v2.txt is enumerated once (else gate a tail file for seeds 2 and 3 only: 8 lines).
+NO-SECOND-GPU FALLBACK ORDER (separate set; files A_CELLS_fallback_1 .. _15; cumulative)
+ Order: seed 1 rest (core, sweeps, wal, composition, StreamScout keys) | seed 2 core_v2 | seed 3 core_v2 | ABLATION block | seed 2 sweeps_ready | seed 3 sweeps_ready | s2 wal, s2 composition, s2 StreamScout | s3 wal, s3 composition, s3 StreamScout.
+ Gate lines in this order, appended from the start of seed 2:
+   heldout_s2_core_v2.txt, heldout_s3_core_v2.txt, [ablation file TBD], heldout_s2_sweeps_ready_v2.txt, heldout_s3_sweeps_ready_v2.txt, heldout_s2_wal_v2.txt, heldout_s2_blocked_v2.txt, heldout_s2_streamscout_v2.txt, heldout_s3_wal_v2.txt, heldout_s3_blocked_v2.txt, heldout_s3_streamscout_v2.txt
+ Stages: 1 58 | 2 61 +s1 wal | 3 73 +s1 comp | 4 77 +s1 StreamScout (ruling) | 5 104 +s2 core | 6 131 +s3 core | 7 131 ablation (keys TBD) | 8 163 +s2 sweeps | 9 195 +s3 sweeps | 10 198 +s2 wal | 11 210 +s2 comp | 12 214 +s2 StreamScout (ruling) | 13 217 +s3 wal | 14 229 +s3 comp | 15 233 +s3 StreamScout (ruling).
+ DECISION POINT: choose normal vs fallback BEFORE the first seed 2 gate line is appended (the H100 decides when seed 1's last active cell is about to finish, i.e. stage C2 reached, and the second-GPU answer is known). H100 action: append the gate lines of the chosen order only; do not gate seed 2/3 files earlier than needed. A later switch needs no new gate lines IF all of seeds 2/3's files were gated in an order compatible with the new order: active keys run in gate order, so activate keys stage by stage and withhold the rest; e.g. the fallback can be reached from the normal gate order by withholding s2/s3 sweeps_ready keys until after the ablation (the s2 sweeps line sits before s3 core in the normal gate order, but withheld keys are inert). The reverse (fallback gate order -> normal) works the same way via A_CELLS only, except two blocks cannot be reordered once BOTH are active at once. Gate lines are never edited or re-sorted after a run has used them (reordering lines is possible but changes run order mid-queue: only at a cell boundary).
+ RETAG (none needed): a _v3 file + new gate line; never edit a gated file.
+ ABLATION: slot reserved (24 cells at 21.7 min in eta_v2.txt: n16, n20 no-outage, n16 half-memory; 4 cumulative steps; seeds 1 to 3); arm names placeholder until the build agent reports; no cell drafted.
+ OPEN Q: none new; the seed 1 StreamScout duplication question is moot (no s1 StreamScout file).

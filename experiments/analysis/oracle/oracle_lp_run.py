@@ -12,8 +12,11 @@ from __future__ import annotations
 import json, os, sys, glob, collections, statistics
 from pathlib import Path
 
-REPO = Path("/home/nesl/fm-switching")
-RUNS = REPO / "results/orchestration/live2/frozen_test/runs"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import seed_cfg as SC  # noqa: E402
+CFG = SC.get(SC.DEV)
+REPO = CFG.repo
+RUNS = CFG.runs
 for p in ("experiments/orchestration/live2/fleet", "experiments/analysis/episodic",
           "experiments/analysis/oracle", "experiments/lib"):
     sys.path.insert(0, str(REPO / p))
@@ -24,8 +27,9 @@ from oracle_dashcam import Instant, Episode, max_over_subsets  # noqa: E402
 from oracle_lp import Unit, solve_oracle_lp, greedy_edf  # noqa: E402
 from _provenance import stamp  # noqa: E402
 import fair_guard as FG  # noqa: E402
+CFG.wire(E, DC)
 
-SEEDS = [4, 5, 6, 7]
+SEEDS = CFG.seeds
 FAIR_TABLE = FG.selected()  # --fair-table / env FAIR_TABLE; default v1 (dev)
 if FAIR_TABLE == "v1":
     SS_ACC_DEVICE = 0.547985   # v1 letter-template constant: dev only (== table v1 single_shot|device|NA)
@@ -241,10 +245,12 @@ def run_lp(units_list, T, which):
 
 def main():
     FG.guard(FG.seed_names(SEEDS))
+    conds = CFG.conditions()
+    CFG.count_cells(tags=[t for t, _ in conds], required_arms=("covex-v6-fair-final", "simplestream"))
     tier, th_dev, th_cloud = dev_tier()
     ssbox = ss_box()
-    results = {"1x": {}, "kv0.5r": {}}
-    for tag, mem in (("", "1x"), ("_kv0.5r", "kv0.5r")):
+    results = {m: {} for _, m in conds}
+    for tag, mem in conds:
         T = T_CAP[mem]
         for s in SEEDS:
             rc = recall_correctness(s, tag)
@@ -283,10 +289,9 @@ def main():
                     "device_floor + lp_opt. Intermediate; bound written after stage 6 control+STOP.",
            "capacity_T": T_CAP, "net_s": NET, "results": results}
     out["_provenance"] = stamp(script="oracle_lp_run.py", model="qwen3vl32b", device="jetson_orin")
-    outdir = REPO / "results/orchestration/live2/oracle"
-    _n = FG.out_name("oracle_lp_opt.json", FAIR_TABLE)
-    (outdir / _n).write_text(json.dumps(out, indent=1, default=float))
-    print("wrote", outdir / _n)
+    _p = CFG.out_path(FG.out_name("oracle_lp_opt.json", FAIR_TABLE))
+    _p.write_text(json.dumps(out, indent=1, default=float))
+    print("wrote", _p)
     return out
 
 

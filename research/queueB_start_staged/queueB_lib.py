@@ -9,7 +9,7 @@ cells   build B's own cell list file = ablation keys followed by A's list (dedup
 
 Hooks for tests (all optional): NVSMI (command), SYSFS (root, default /sys), SSCMD, QB_ME (user name), QB_BUSY_PCPU.
 Exit codes: 0 ok; 10 GPU 3; 11 queue A's own GPU; 12 not found / ambiguous; 13 busy; 14 foreign user; 15 model; 16 memory;
-17 NUMA; 18 cores; 19 port / state; 2 usage.
+17 NUMA; 18 cores; 19 port / state; 21 A result is not the same cell; 2 usage.
 """
 import argparse, getpass, importlib.util, json, math, os, re, shlex, subprocess, sys
 
@@ -348,38 +348,32 @@ REQUIRED_UPPER = ["lag_med_max", "ft2_p99", "n_errors"]
 LAG_MAX_S, FT2_MAX_S = 5.0, 10.0
 
 
-def interval(vals):
-    lo, hi = min(vals), max(vals)
-    w = (hi - lo) / 2.0
-    return lo - w, hi + w
-
-
-def judge(new, ref, repeats, req2=REQUIRED_TWO_SIDED, reqU=REQUIRED_UPPER):
-    """new / ref / each repeat: dict metric -> value or None.  Rule: per metric, B must lie inside [min, max] of {ref, repeats}
-    widened by half the range (two-sided for outcome metrics; upper side only for lag_med_max, ft2_p99 and n_errors, where lower is
-    better; n_errors gets an extra +0.1 percent of n_requests of room because it is an integer count of rare rows).  A required metric
-    that B lacks, or that has fewer than 2 source values, FAILS (unjudged is not a pass).  lag_med_max < 5 s and ft2_p99 < 10 s
-    are absolute limits as well.  Returns (ok, rows)."""
+def judge(new, a, repeats, req2=REQUIRED_TWO_SIDED, reqU=REQUIRED_UPPER):
+    """Rule (user amendment): CENTRE = queue A's own result `a` for the SAME cell; WIDTH = half = (max - min) / 2 of the same-code
+    replicate values `repeats` per metric (width only, never the centre); band = [a - half, a + half].
+    Two-sided (must lie in the band): robot_cbd, robot_cloud_ontime, assistive_ontime, dashcam_within_L.
+    One-sided (upper side of the same A-centred band, lower is better): lag_med_max (also < 5 s absolute), ft2_p99 (also < 10 s
+    absolute), n_errors (+ 0.1 percent of B's n_requests of room).  A missing value in B or A, or fewer than 2 repeat values, FAILS.
+    Returns (ok, rows)."""
     rows, ok = [], True
-    sources = [ref] + list(repeats)
     for m in req2 + reqU:
-        vals = [s.get(m) for s in sources if s.get(m) is not None]
-        b = new.get(m)
-        if b is None or len(vals) < 2:
-            rows.append((m, b, vals, None, "FAIL", "unjudged: missing in B" if b is None else f"unjudged: {len(vals)} source value(s), need 2"))
-            ok = False
-            continue
-        lo, hi = interval(vals)
+        reps = [r.get(m) for r in repeats if r.get(m) is not None]
+        A, b = a.get(m), new.get(m)
+        if b is None or A is None or len(reps) < 2:
+            why = "unjudged: missing in B" if b is None else "unjudged: missing in A" if A is None else f"unjudged: {len(reps)} repeat value(s), need 2"
+            rows.append((m, b, A, reps, None, "FAIL", why)); ok = False; continue
+        half = (max(reps) - min(reps)) / 2.0
         if m in reqU:
-            room = 0.001 * (new.get("n_requests") or 0) if m == "n_errors" else 0.0
-            passed = b <= hi + room
+            hi = A + half + (0.001 * (new.get("n_requests") or 0) if m == "n_errors" else 0.0)
+            passed = b <= hi
             lim = {"lag_med_max": LAG_MAX_S, "ft2_p99": FT2_MAX_S}.get(m)
             if lim is not None and not b < lim:
                 passed = False
-            rows.append((m, b, vals, (None, hi + room), "PASS" if passed else "FAIL", "upper bound" + (f", absolute < {lim}" if lim else "")))
+            rows.append((m, b, A, reps, (None, hi), "PASS" if passed else "FAIL", "upper side of A-centred band" + (f", absolute < {lim}" if lim else "")))
         else:
+            lo, hi = A - half, A + half
             passed = lo <= b <= hi
-            rows.append((m, b, vals, (lo, hi), "PASS" if passed else "FAIL", "two-sided"))
+            rows.append((m, b, A, reps, (lo, hi), "PASS" if passed else "FAIL", "A +- half-range of repeats"))
         ok = ok and passed
     return ok, rows
 
@@ -416,27 +410,39 @@ def cell_metrics(d, fc):
     return m
 
 
+def check_identity(cell, a_dir):
+    """The A result must be the SAME cell: directory name equals the cell name, and header.json (if present) agrees on arm / seed / n."""
+    if os.path.basename(a_dir.rstrip("/")) != cell:
+        raise Refuse(21, f"A run dir [{a_dir}] is not the cell [{cell}] (different arm / seed / format / tag): refused")
+    m = re.fullmatch(r"(.+)_n(\d+)_s(\d+)_1200s_h27_3t(_.*)", cell)
+    hp = os.path.join(a_dir, "header.json")
+    if m and os.path.exists(hp):
+        try:
+            h = json.load(open(hp))
+        except Exception:
+            raise Refuse(21, f"{hp} unreadable")
+        for k, v in (("arm", m.group(1)), ("seed", int(m.group(3))), ("n_devices", int(m.group(2)))):
+            if k in h and h[k] != v:
+                raise Refuse(21, f"A header.json {k}={h[k]} != cell {k}={v}: refused")
+        want = "B" if int(m.group(3)) in (1, 2, 3, 8) else None
+        for k in ("ss_format", "fm_ss_format"):
+            if want and k in h and h[k] not in (want, "B"):
+                raise Refuse(21, f"A header.json {k}={h[k]} is not format {want}: refused")
+
+
 def cmd_verdict(a):
+    check_identity(a.cell, a.a_run_dir)
     fc = load_fc(a.compare)
     new = cell_metrics(a.new, fc)
-    ref = cell_metrics(a.ref, fc)
+    A = cell_metrics(a.a_run_dir, fc)
     reps = [cell_metrics(r, fc) for r in a.repeats if os.path.isdir(r)]
     missing = [r for r in a.repeats if not os.path.isdir(r)]
-    ok, rows = judge(new, ref, reps)
-    print(f"matching-cell verdict on SCORED OUTCOMES (not decision-log agreement)\n  REF (GPU-A cell): {a.ref}\n  NEW (GPU-B)     : {a.new}\n  repeats used    : {len(reps)} ({', '.join(a.repeats)})" + (f"\n  repeats MISSING : {missing}" if missing else ""))
-    print("  rule: B inside [min, max] of {REF, repeats} widened by half the range; upper side only for lag_med_max, ft2_p99, n_errors")
-    print("  caveat: REF is seed 1 / SS format B, the repeats are seed 4 / letter format: the interval mixes a seed effect in, so it is wider than a pure replicate band")
-    for m, b, vals, iv, v, why in rows:
+    ok, rows = judge(new, A, reps)
+    print(f"matching-cell verdict on SCORED OUTCOMES (not decision-log agreement)\n  cell            : {a.cell}\n  A result (centre): {a.a_run_dir}\n  NEW (GPU-B)     : {a.new}\n  repeats (width only): {len(reps)} ({', '.join(a.repeats)})" + (f"\n  repeats MISSING : {missing}" if missing else ""))
+    print("  rule: band = A +- half, half = (max-min)/2 of the same-code repeats per metric; upper side only for lag_med_max (<5 s), ft2_p99 (<10 s), n_errors (+0.1% of n_requests)")
+    for m, b, Av, reps_, iv, v, why in rows:
         ivs = "" if iv is None else (f"<= {iv[1]:.4g}" if iv[0] is None else f"[{iv[0]:.4g}, {iv[1]:.4g}]")
-        print(f"  {v:4s} {m:20s} B={b} sources={[round(x, 4) if isinstance(x, float) else x for x in vals]} {ivs} ({why})")
-    info = []
-    for m in REQUIRED_TWO_SIDED:
-        vals = [r.get(m) for r in reps if r.get(m) is not None]
-        if len(vals) >= 2 and ref.get(m) is not None and new.get(m) is not None:
-            hw = (max(vals) - min(vals)) / 2.0
-            info.append(f"{m}: |B-REF| {abs(new[m] - ref[m]):.4g} vs same-code half-range {hw:.4g} -> {'inside' if abs(new[m] - ref[m]) <= hw else 'outside'}")
-    if info:
-        print("  informational (tight check, not part of the verdict): " + "; ".join(info))
+        print(f"  {v:4s} {m:20s} B={b} A={Av} repeats={[round(x, 4) if isinstance(x, float) else x for x in reps_]} {ivs} ({why})")
     print(f"VERDICT: {'PASS' if ok else 'FAIL'}")
     return 0 if ok else 1
 
@@ -466,7 +472,7 @@ def main():
     p = argparse.ArgumentParser()
     s = p.add_subparsers(dest="cmd", required=True)
     q = s.add_parser("plan"); q.add_argument("--gpu", required=True); q.add_argument("--dry-run", action="store_true"); q.add_argument("--as-gpu2", action="store_true"); q.add_argument("--cpus"); q.add_argument("--out", required=True)
-    v = s.add_parser("verdict"); v.add_argument("--ref", required=True); v.add_argument("--new", required=True); v.add_argument("--repeats", nargs="*", default=[]); v.add_argument("--compare", required=True)
+    v = s.add_parser("verdict"); v.add_argument("--cell", required=True); v.add_argument("--a-run-dir", required=True); v.add_argument("--new", required=True); v.add_argument("--repeats", nargs="*", default=[]); v.add_argument("--compare", required=True)
     c = s.add_parser("cells"); c.add_argument("--ablation"); c.add_argument("--a-cells"); c.add_argument("--out", required=True)
     a = p.parse_args()
     try:

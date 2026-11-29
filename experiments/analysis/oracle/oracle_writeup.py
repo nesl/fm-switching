@@ -14,15 +14,21 @@ import argparse, csv, json, os, sys
 from pathlib import Path
 import numpy as np
 
-REPO = Path("/home/nesl/fm-switching")
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import seed_cfg as SC  # noqa: E402
+CFG = SC.get(SC.DEV)
+REPO = CFG.repo
 sys.path.insert(0, str(REPO / "experiments/analysis/oracle"))
 sys.path.insert(0, str(REPO / "experiments/analysis/episodic"))
 import oracle_bootstrap as OB  # noqa: E402
 import oracle_lp_run as R  # noqa: E402
 import dashcam_episodic as DC  # noqa: E402
 from _provenance import stamp  # noqa: E402
+import episodic_lib as E  # noqa: E402
+import fair_guard as FG  # noqa: E402
+CFG.wire(E, DC)
 
-SEEDS = [4, 5, 6, 7]
+SEEDS = CFG.seeds
 # paper baseline set = D213. Ladder rungs and ablations (covex-v6-*, rules, state-*, fair-*) are NOT baselines.
 # device-only (offline by design, D217 (3)) and cascade-routing (port-rule fail, D217 (2)) are not scored here.
 PAPER = {"always-cloud-fcfs", "attentionstore-prefetch", "b7-edf-feasibility", "confidence-cascade", "eco-llm",
@@ -30,7 +36,8 @@ PAPER = {"always-cloud-fcfs", "attentionstore-prefetch", "b7-edf-feasibility", "
          "warm-all-lru", "kvflow-prefetch"}
 NOT_IN_BLOCK = {"device-only": "offline by design (D217 (3)); scored by the Orin, not in this block",
                 "cascade-routing": "reported, port-rule fail (D217 (2)); not counted as a baseline"}
-OUT = REPO / "results/orchestration/live2/oracle"
+OUT = CFG.out_dir
+POOLED = "4-7 pooled" if CFG.seeds == [4, 5, 6, 7] else "+".join(str(s) for s in CFG.seeds) + " pooled"
 
 
 def share_row(units, rng_seed=OB.BSEED):
@@ -48,10 +55,14 @@ def role_of(disp, policy_disp):
 
 
 def main():
+    SC.strip_argv()
     ap = argparse.ArgumentParser()
+    FG.add_args(ap)
     ap.add_argument("--policy-arm", default="covex-v6-fair-final")
     ap.add_argument("--status", default="PROVISIONAL", choices=["PROVISIONAL", "FROZEN"])
     a = ap.parse_args()
+    FG.guard(FG.seed_names(SEEDS))
+    CFG.count_cells(tags=[""], required_arms=("covex-v6-fair-final", "simplestream"))
     labels = DC.nexar_labels()
     dash_by = {s: OB.dash_precompute(s, R.simplestream_cloud(s, ""), labels) for s in SEEDS}
     dta = OB.dash_tier_acc(dash_by)
@@ -78,7 +89,7 @@ def main():
     for disp in arms:
         pooled = [u for s in SEEDS for u in by_seed[s].get(disp, [])]
         role = role_of(disp, policy_disp)
-        row = {"arm": disp, "role": role, "seeds": "4-7 pooled",
+        row = {"arm": disp, "role": role, "seeds": POOLED,
                "cell": "; ".join(f"s{s}={cell_of.get((disp, s)) or 'MISSING'}" for s in SEEDS),
                "s6_flag": "s6 recall device acc from 20-25 questions (single-question basis)"}
         row.update(share_row(pooled))
@@ -97,7 +108,7 @@ def main():
             rows.append(r)
     fields = ["arm", "role", "seeds", "cell", "n_units", "FAIR", "FAIR_lo", "FAIR_hi", "HIND", "HIND_lo", "HIND_hi", "s6_flag"]
     OUT.mkdir(parents=True, exist_ok=True)
-    with open(OUT / "oracle_robot_ss_figdata.csv", "w", newline="") as f:
+    with open(OUT / CFG.out_name("oracle_robot_ss_figdata.csv"), "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore")
         w.writeheader()
         for r in rows:
@@ -106,18 +117,18 @@ def main():
                "scope": "robot (recall) and single-shot only; dashcam excluded (82f5d019, b84a9f1d)",
                "not_in_block": NOT_IN_BLOCK,
                "rows": rows, "_provenance": stamp(script="oracle_writeup.py", model="none", device="jetson_orin")}
-    (OUT / "oracle_robot_ss_figdata.json").write_text(json.dumps(payload, indent=1, default=float))
-    pol = next((r for r in rows if r["arm"] == policy_disp and r["seeds"] == "4-7 pooled"), None)
-    best = max((r for r in rows if r["role"] == "paper baseline" and r["seeds"] == "4-7 pooled"
+    (OUT / CFG.out_name("oracle_robot_ss_figdata.json")).write_text(json.dumps(payload, indent=1, default=float))
+    pol = next((r for r in rows if r["arm"] == policy_disp and r["seeds"] == POOLED), None)
+    best = max((r for r in rows if r["role"] == "paper baseline" and r["seeds"] == POOLED
                 and r["FAIR"] is not None), key=lambda r: r["FAIR"])
     note = [f"# StudyORACLE results, {a.status} (robot and single-shot scope)", "",
             f"**{a.status}: recomputed on the {'frozen' if a.status=='FROZEN' else 'current'} policy arm `{a.policy_arm}` "
-            f"(row `{policy_disp}`).** 1x, seeds 4-7 pooled. Dashcam excluded (oracle share dropped, "
+            f"(row `{policy_disp}`).** 1x, seeds {POOLED}. Dashcam excluded (oracle share dropped, "
             "82f5d019). kv0.5r and h0.5 excluded (kv0.5r retired; h0.5 not in this block).", "",
             "| arm | role | FAIR share (95% CI) | HINDSIGHT share (95% CI) | units |",
             "|---|---|---|---|---|"]
     for r in rows:
-        if r["seeds"] != "4-7 pooled":
+        if r["seeds"] != POOLED:
             continue
         note.append(f"| {r['arm']} | {r['role']} | {r['FAIR']:.3f} ({r['FAIR_lo']:.3f}, {r['FAIR_hi']:.3f}) | "
                     f"{r['HIND']:.3f} ({r['HIND_lo']:.3f}, {r['HIND_hi']:.3f}) | {r['n_units']} |")
@@ -131,7 +142,8 @@ def main():
              "Limits: s6 recall device accuracy rests on 20 to 25 distinct questions per seed (flagged in every "
              "per-seed row). Capacity T does not bind in value (oracle_lp_d270.json). The FAIR table is pooled "
              "over the 1x and kv0.5r cells (D268).", ""]
-    (REPO / "reports/oracle_results_provisional.md").write_text("\n".join(note))
+    (REPO / "reports/oracle_results_provisional.md" if CFG.is_default_run
+     else OUT / CFG.out_name("oracle_results_provisional.md")).write_text("\n".join(note))
     print(f"{a.status}: policy {policy_disp} FAIR {pol['FAIR'] if pol else None} | "
           f"best baseline {best['arm']} {best['FAIR']:.3f}")
 

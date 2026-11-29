@@ -16,7 +16,10 @@ from __future__ import annotations
 import json, os, sys, collections
 from pathlib import Path
 
-REPO = Path("/home/nesl/fm-switching")
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import seed_cfg as SC  # noqa: E402
+CFG = SC.get(SC.DEV)
+REPO = CFG.repo
 for p in ("experiments/analysis/oracle", "experiments/analysis/episodic", "experiments/analysis/early1",
           "experiments/analysis/canon", "experiments/lib", "experiments/orchestration/live2/fleet"):
     sys.path.insert(0, str(REPO / p))
@@ -27,7 +30,8 @@ from oracle_lp import Unit  # noqa: E402
 from _provenance import stamp  # noqa: E402
 
 MODE = os.environ.get("DASH_THRESH", "instant")
-CONDS = [("", "1x", 17945.2, [4, 5, 6, 7]), ("_kv0.5r_h0.5", "h0.5", 11619.8, [4])]
+CONDS = [("", "1x", 17945.2, CFG.seeds), ("_kv0.5r_h0.5", "h0.5", 11619.8, CFG.seed_subset([4], "h0.5"))]
+CONDS = [c for c in CONDS if c[3]]
 A_RC_H, A_RD = OB.A_RC_H, OB.A_RD
 
 
@@ -42,10 +46,12 @@ def revalue(units, floor):
 
 
 def main():
-    FG.guard(FG.seed_names([4, 5, 6, 7]))
+    FG.guard(FG.seed_names(CFG.seeds))
+    for tag, _m, _T, _seeds in CONDS:
+        CFG.count_cells(tags=[tag], required_arms=("covex-v6-fair-final", "simplestream"), seeds=_seeds)
     tier, _, _ = LR.dev_tier()
     if MODE == "live_dev":
-        t = json.load(open(REPO / "results/orchestration/live2/oracle/dashcam_thresholds_live_dev.json"))["tiers"]
+        t = json.load(open(CFG.oracle_dir / "dashcam_thresholds_live_dev.json"))["tiers"]
         th_dev, th_cloud = t["device"]["theta"], t["cloud"]["theta"]
     else:
         th_dev, th_cloud = OB.TH_DEV, OB.TH_CLOUD
@@ -83,8 +89,9 @@ def main():
         out["conds"][mem] = cres
     out["_provenance"] = stamp(script="oracle_lp_d270.py", model="none", device="jetson_orin")
     name = FG.out_name("oracle_lp_d270" + ("" if MODE == "instant" else "_" + MODE) + ".json", OB.FAIR_TABLE)
-    (REPO / "results/orchestration/live2/oracle" / name).write_text(json.dumps(out, indent=1, default=float))
-    print("wrote", name)
+    _p = CFG.out_path(name)
+    _p.write_text(json.dumps(out, indent=1, default=float))
+    print("wrote", _p)
 
 
 if __name__ == "__main__":

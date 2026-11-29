@@ -20,21 +20,24 @@ from __future__ import annotations
 import json, os, sys, random, glob
 from pathlib import Path
 
-REPO = Path("/home/nesl/fm-switching")
-RUNS = REPO / "results/orchestration/live2/frozen_test/runs"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import seed_cfg as SC  # noqa: E402
+CFG = SC.get(SC.DEV)
+REPO = CFG.repo
+RUNS = CFG.runs
 for p in ("experiments/analysis/canon", "experiments/analysis/episodic", "experiments/lib"):
     sys.path.insert(0, str(REPO / p))
 import canon as C  # noqa: E402
 import episodic_lib as E  # noqa: E402
 import dashcam_episodic as DC  # noqa: E402
 from _provenance import stamp  # noqa: E402
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fair_guard as FG  # noqa: E402
+CFG.wire(E, DC)
 
-SEEDS = [4, 5, 6, 7]
+SEEDS = CFG.seeds
 # the LP oracle values embed the SS gain of the table they were built under: v2 reads oracle_lp_opt_fairv2.json
 # (oracle_lp_run.py --fair-table v2) and fails if it is absent, never the v1 file with v2 policy gains
-LP = json.load(open(REPO / "results/orchestration/live2/oracle" / FG.out_name("oracle_lp_opt.json")))["results"]
+LP = json.load(open(CFG.in_path(CFG.out_name(FG.out_name("oracle_lp_opt.json")), prefer_out=True)))["results"]
 FAIR_TABLE = FG.selected()  # --fair-table / env FAIR_TABLE; default v1 (dev)
 if FAIR_TABLE == "v1":
     SS_ACC_CLOUD, SS_ACC_DEVICE = 0.621881, 0.547985   # v1 letter-template constants: dev only
@@ -185,21 +188,24 @@ def arm_realized(arm_raw, seed, tag):
 
 def main():
     FG.guard(FG.seed_names(SEEDS))
+    conds = CFG.conditions()
+    CFG.count_cells(tags=[t for t, _ in conds], required_arms=("covex-v6-fair-final", "simplestream"))
     arms = list(E.ARMS)
     out = {"_what": "StudyORACLE stages 5-6: per-arm share, positive control, STOP gate. Each arm's "
                     "FAIR share values its served items with the SAME expected-accuracy valuation as "
                     "the FAIR oracle (matched, user ruling 2026-11-25); HINDSIGHT on realised "
                     "outcomes. Control: HINDSIGHT oracle >= FAIR oracle, and each oracle >= every "
                     "arm on its OWN valuation. D240 1x/kv0.5r separate; s6 is a flagged outlier.",
-           "1x": {}, "kv0.5r": {}}
+           **{m: {} for _, m in conds}}
     stop_flags = []
     control_fail = []
     TYPES = ("recall", "single_shot", "dashcam", "pooled")
-    for tag, mem in (("", "1x"), ("_kv0.5r", "kv0.5r")):
+    for tag, mem in conds:
         for s in SEEDS:
             key = f"s{s}"
             if key not in LP.get(mem, {}):
-                continue
+                raise SystemExit(f"REFUSED: declared seed {s} ({mem}) is absent from the LP input; run "
+                                 f"oracle_lp_run.py with the same --seeds/--conditions first")
             lp = LP[mem][key]
             acc_c, acc_d = acc_allq(s, tag)
             GAIN = {"recall": acc_c - acc_d, "single_shot": SS_FAIR_GAIN,
@@ -252,6 +258,9 @@ def main():
                 ho = lp["T"]["HINDSIGHT"][typ].get("oracle_total")
                 if fo is not None and ho is not None and ho < fo - 1e-6:
                     control_fail.append(f"{mem} {key} {typ}: HINDSIGHT oracle {ho:.2f} < FAIR oracle {fo:.2f}")
+            if not cell["arms"]:
+                raise SystemExit(f"REFUSED: no arm scored for declared seed {s} ({mem})")
+            print(f"{mem} s{s}: arms scored {len(cell['arms'])} of {len(arms)}")
             out[mem][key] = cell
     out["STOP_gate_flags"] = stop_flags
     out["control_failures_HIND_lt_FAIR"] = control_fail
@@ -259,10 +268,9 @@ def main():
                       ("STOP: HINDSIGHT oracle < FAIR oracle" if control_fail else
                        "PASS: HINDSIGHT >= FAIR >= every arm (matched valuations); no share>1"))
     out["_provenance"] = stamp(script="oracle_shares.py", model="qwen3vl32b", device="jetson_orin")
-    outdir = REPO / "results/orchestration/live2/oracle"
-    _n = FG.out_name("oracle_shares.json", FAIR_TABLE)
-    (outdir / _n).write_text(json.dumps(out, indent=1, default=float))
-    print("wrote", outdir / _n)
+    _p = CFG.out_path(FG.out_name("oracle_shares.json", FAIR_TABLE))
+    _p.write_text(json.dumps(out, indent=1, default=float))
+    print("wrote", _p)
     print("VERDICT:", out["verdict"])
     print("STOP flags:", len(stop_flags), "| control failures:", len(control_fail))
     for f in stop_flags[:10]:

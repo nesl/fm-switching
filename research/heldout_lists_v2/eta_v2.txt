@@ -1,10 +1,14 @@
-# eta_v2 (final order): per seed core_v2 27, sweeps_ready 32, wal 3, composition 12 (blocked until the RATIOS_3 patch is pushed); then streamscout 12 (end of the whole queue, held); then the ablation block (TBD, 24 cells reserved, redesigned D354, queued after the main matrix or on GPU B).
-# Basis: queue A on GPU 2 restarted Sat 11-28 14:12 host clock; cell 1 done so 233 main cells remain, +24 ablation = 257 remaining of 258 total; 21.7 min per cell, 25 for the 8 n24/n32 cells per seed (ablation cells counted at 21.7: n16/n20 only); "30" = 30 min per cell everywhere. Second GPU from Mon 11-30 08:00 (UNCONFIRMED: GPU 3 was occupied by another user). Matching cell on B not modelled. Compositions assumed built before they are reached.
-# 2GPU shared = one queue in gate order taken by whichever GPU is free (work-conserving). 2GPU seed3-on-B = B runs seed 3 (core, sweeps, wal, composition; its streamscout stays at the global end) from Mon 08:00, A runs seed 1 rest + seed 2 + the 12 streamscout cells of seeds 1,2 are left for the end; ablation cells then go to whichever GPU is free.
-main 234 only                  21.7/25   5135.3 min ( 85.6 h) | 1GPU Wed 12-02 03:47 | 2GPU shared Tue 12-01 05:53 | 2GPU seed3-on-B then pooled Tue 12-01 12:39
-main 234 + 24 ablation = 258   21.7/25   5656.1 min ( 94.3 h) | 1GPU Wed 12-02 12:28 | 2GPU shared Tue 12-01 10:14 | 2GPU seed3-on-B then pooled Tue 12-01 16:51
-MILESTONES 1GPU 21.7/25: seed 1 block (incl. composition) Sun 11-29 17:02 | seed 2 block Mon 11-30 20:14 | seed 3 block Tue 12-01 23:26 | then streamscout 12 + ablation 24
-main 234 only                  30        6990.0 min (116.5 h) | 1GPU Thu 12-03 10:42 | 2GPU shared Tue 12-01 21:21 | 2GPU seed3-on-B then pooled Wed 12-02 07:00
-main 234 + 24 ablation = 258   30        7710.0 min (128.5 h) | 1GPU Thu 12-03 22:42 | 2GPU shared Wed 12-02 03:21 | 2GPU seed3-on-B then pooled Wed 12-02 12:30
-MILESTONES 1GPU 30: seed 1 block (incl. composition) Mon 11-30 02:42 | seed 2 block Tue 12-01 15:42 | seed 3 block Thu 12-03 04:42 | then streamscout 12 + ablation 24
-Per-seed minutes at 21.7/25 (78 cells): 1719.0 each; 12 streamscout cells = 260.4 min (25 for none: all n16/n20); ablation 24 x 21.7 = 520.8 min; seed 8 NOT QUEUED (unchanged: 239 min at 21.7, 330 at 30)
+# eta_v2 FINAL ORDER (per seed: core_v2 27, sweeps_ready 32, wal 3, composition 12, StreamScout 4 (held); seeds 1,2,3; ablation block TBD reserved 24 cells at the end in the NORMAL order). 234 + 24 = 258 cells; totals are order-independent.
+# Basis: queue A restarted Sat 11-28 14:12; cell 1 done; 233 main + 24 ablation = 257 remaining; 21.7 min/cell, 25 for the 8 n24/n32 cells per seed; "30" = 30 min every cell; ablation cells at 21.7 (30 in the 30 column). Second GPU from Mon 11-30 08:00 UNCONFIRMED. Compositions assumed built; StreamScout assumed ruled (cells run at their stage).
+# NORMAL ORDER, 2 GPUs: shared = work-conserving single queue; seed3-on-B = B runs seed 3 whole (78 cells) from Mon 08:00, A runs seed 1 rest + seed 2; the 24 ablation cells then go to the earlier-free GPU.
+main 234           21.7/25   5135.3 min ( 85.6 h) | 1GPU Wed 12-02 03:47 | 2GPU shared Tue 12-01 05:53
+258 with ablation  21.7/25   5656.1 min ( 94.3 h) | 1GPU Wed 12-02 12:28 | 2GPU shared Tue 12-01 10:14
+258 seed3-on-B 21.7/25  2GPU done Tue 12-01 12:39 (main 234 only: Tue 12-01 12:39)
+NORMAL 1GPU milestones 21.7/25: seed 1 whole block Sun 11-29 18:29 | seed 2 whole Mon 11-30 23:08 | seed 3 whole Wed 12-02 03:47 | ablation 24 done Wed 12-02 12:28
+FALLBACK 1GPU (no second GPU) 21.7/25: seed 1 whole Sun 11-29 18:29 | s2+s3 core_v2 Mon 11-30 14:01 | ablation 24 Mon 11-30 22:41 | s2+s3 sweeps_ready Tue 12-01 22:43 | all tails (wal, composition, StreamScout of s2,s3) = ALL DONE Wed 12-02 12:28
+main 234           30        6990.0 min (116.5 h) | 1GPU Thu 12-03 10:42 | 2GPU shared Tue 12-01 21:21
+258 with ablation  30        7710.0 min (128.5 h) | 1GPU Thu 12-03 22:42 | 2GPU shared Wed 12-02 03:21
+258 seed3-on-B 30       2GPU done Wed 12-02 03:30 (main 234 only: Tue 12-01 23:00)
+NORMAL 1GPU milestones 30: seed 1 whole block Mon 11-30 04:42 | seed 2 whole Tue 12-01 19:42 | seed 3 whole Thu 12-03 10:42 | ablation 24 done Thu 12-03 22:42
+FALLBACK 1GPU (no second GPU) 30: seed 1 whole Mon 11-30 04:42 | s2+s3 core_v2 Tue 12-01 07:42 | ablation 24 Tue 12-01 19:42 | s2+s3 sweeps_ready Thu 12-03 03:42 | all tails (wal, composition, StreamScout of s2,s3) = ALL DONE Thu 12-03 22:42
+Check: fallback end = normal 1GPU end (same 258 cells); fallback puts seeds 2 and 3 core_v2 done about 1.5 days earlier (21.7: Mon 11-30 14:01 vs seed 3 whole Wed 12-02 03:47) and delays their sweeps_ready and tails. Seed 8 NOT QUEUED: 239 min at 21.7, 330 at 30.

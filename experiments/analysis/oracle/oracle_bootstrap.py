@@ -26,8 +26,11 @@ import json, os, sys, gzip, collections
 from pathlib import Path
 import numpy as np
 
-REPO = Path("/home/nesl/fm-switching")
-RUNS = REPO / "results/orchestration/live2/frozen_test/runs"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import seed_cfg as SC  # noqa: E402
+CFG = SC.get(SC.DEV)
+REPO = CFG.repo
+RUNS = CFG.runs
 for p in ("experiments/analysis/oracle", "experiments/analysis/canon",
           "experiments/analysis/episodic", "experiments/lib"):
     sys.path.insert(0, str(REPO / p))
@@ -38,8 +41,9 @@ import oracle_lp_run as R  # noqa: E402
 import fair_guard as FG  # noqa: E402
 from oracle_dashcam import Instant, Episode, max_over_subsets, episode_correct  # noqa: E402
 from _provenance import stamp  # noqa: E402
+CFG.wire(E, DC)
 
-SEEDS = [4, 5, 6, 7]
+SEEDS = CFG.seeds
 HIST_TOK = 2000
 NB, BSEED = 2000, 0
 # confidence-cascade was dropped from E.ARMS under D205 (delivered_scores constant 0.0 reader). Re-added
@@ -49,8 +53,7 @@ FLAGGED = {"confidence-cascade"}
 ARMS = list(E.ARMS) + [("confidence-cascade", "confidence-cascade"),
                        ("fair-final-rung3", "covex-v6-fair-final")]
 FAIR_TABLE = FG.selected()      # v1 (default, dev) or v2 (D345 held-out table): --fair-table / env FAIR_TABLE
-_FT_PATH = REPO / ("results/orchestration/live2/oracle/oracle_fair_table_v2.json" if FAIR_TABLE == "v2"
-                   else "results/orchestration/live2/oracle/oracle_fair_table.json")
+_FT_PATH = CFG.oracle_dir / ("oracle_fair_table_v2.json" if FAIR_TABLE == "v2" else "oracle_fair_table.json")
 FG.verify(_FT_PATH, FAIR_TABLE)
 FT = json.load(open(_FT_PATH))["table"]
 A_RC_H = FT["recall|cloud|WITH_HISTORY"]["acc"]
@@ -64,7 +67,7 @@ TH_DEV, TH_CLOUD = THR["device"], THR["cloud"]   # INSTANT thresholds (match com
 # Writes separate outputs and never the bound file.
 DASH_MODE = os.environ.get("DASH_THRESH", "instant")
 if DASH_MODE == "live_dev":
-    _t = json.load(open(REPO / "results/orchestration/live2/oracle/dashcam_thresholds_live_dev.json"))["tiers"]
+    _t = json.load(open(CFG.oracle_dir / "dashcam_thresholds_live_dev.json"))["tiers"]
     TH_DEV, TH_CLOUD = _t["device"]["theta"], _t["cloud"]["theta"]
 OUT_SUFFIX = "" if DASH_MODE == "instant" else "_" + DASH_MODE
 
@@ -249,6 +252,8 @@ def oracle_control(units, rng):
 
 def main():
     FG.guard(FG.seed_names(SEEDS))
+    conds = CFG.conditions()
+    CFG.count_cells(tags=sorted({""} | {t for t, _ in conds}), required_arms=("covex-v6-fair-final", "simplestream"))
     labels = DC.nexar_labels()
     dash_by_seed = {s: dash_precompute(s, R.simplestream_cloud(s, ""), labels) for s in SEEDS}
     dta = dash_tier_acc(dash_by_seed)
@@ -263,8 +268,9 @@ def main():
            "fair_recall_device": A_RD, "single_shot_cloud": A_SC, "single_shot_device": A_SD,
            "dashcam_tier_acc": {f"{t}|{k}": round(v, 6) for (t, k), v in dta.items()},
            "n_bootstrap": NB, "bootstrap_seed": BSEED, "cells_used_rung3": [],
-           "stop_share_gt_1": [], "reported_share_lt_0": [], "oracle_control": {}, "1x": {}, "kv0.5r": {}}
-    for tag, mem in (("", "1x"), ("_kv0.5r", "kv0.5r")):
+           "stop_share_gt_1": [], "reported_share_lt_0": [], "oracle_control": {},
+           **{m: {} for _, m in conds}}
+    for tag, mem in conds:
         pooled = collections.defaultdict(list)            # arm -> units across seeds
         ctrl_pool = []                                    # arm-independent units for oracle control
         out["oracle_control"][mem] = {"per_seed": {}, "pooled": {}}
@@ -313,11 +319,12 @@ def main():
     # D270: share>1 is a hard STOP; share<0 reported; HIND>=FAIR pooled over seeds AND per seed,
     # a failure only when the gap exceeds the clustered bootstrap CI. kv0.5r is retired (ruling).
     stop = list(out["stop_share_gt_1"])
-    for ty, v in out["oracle_control"]["1x"]["pooled"].items():
+    _m0 = conds[0][1]
+    for ty, v in out["oracle_control"][_m0]["pooled"].items():
         if v["fail"]:
             stop.append(f"1x pooled oracle-control {ty}: FAIR {v['fair_oracle']} > HIND "
                         f"{v['hind_oracle']}, CI {v['fair_minus_hind_ci95']}")
-    for sk, blk in out["oracle_control"]["1x"]["per_seed"].items():
+    for sk, blk in out["oracle_control"][_m0]["per_seed"].items():
         for ty, v in blk.items():
             if v["fail"]:
                 stop.append(f"1x {sk} oracle-control {ty}: FAIR {v['fair_oracle']} > HIND "
@@ -329,11 +336,12 @@ def main():
     out["_provenance"] = stamp(script="oracle_bootstrap.py", model="qwen3vl32b", device="jetson_orin")
     if FAIR_TABLE != "v1":
         out["fair_table"] = FG.tag(FAIR_TABLE)
-    od = REPO / "results/orchestration/live2/oracle"
-    (od / FG.out_name(f"oracle_shares_v2{OUT_SUFFIX}.json", FAIR_TABLE)).write_text(json.dumps(out, indent=1, default=float))
-    if not stop and DASH_MODE == "instant" and FAIR_TABLE == "v1":
-        (od / "oracle_results.json").write_text(json.dumps(out, indent=1, default=float))
+    CFG.out_path(FG.out_name(f"oracle_shares_v2{OUT_SUFFIX}.json", FAIR_TABLE)).write_text(json.dumps(out, indent=1, default=float))
+    if not stop and DASH_MODE == "instant" and FAIR_TABLE == "v1" and CFG.is_default_run:
+        CFG.out_path("oracle_results.json").write_text(json.dumps(out, indent=1, default=float))
         print("wrote oracle_results.json (THE BOUND)")
+    elif not stop and DASH_MODE == "instant" and FAIR_TABLE == "v1":
+        print("non-default seeds/conditions: oracle_results.json (THE BOUND) NOT written")
     elif not stop:
         print(f"wrote oracle_shares_v2{OUT_SUFFIX}.json (rescore only; bound file NOT written)")
     print("VERDICT:", out["verdict"])
