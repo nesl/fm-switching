@@ -2191,3 +2191,4 @@ file so a reader can find the evidence rather than only the state.
 - 22:46 mooncake-v3 dev cell started 22:46:03; STOP re-set so the driver exits after it (then the twin).
 - 23:16 mooncake-v3 dev cell ended 23:07:21; twin _actionfix_off started (tmux actionfix_off, fix OFF via env, same pinning/env); STOP stays.
 - 23:40 GAP started: cron watchdog line commented (#GAPPAUSE; backup ~/crontab.before_gap.bak; RESTORE after), live watcher paused (killed), STOP + stopkeep stay, supervisor stays; script ~/data/live2/queues/overnight/gap_run.sh in tmux gap (A pilot own server 8011, then B server 8031 cold prefill + reduced_history_check); guard loop kills any pragya process on a non-GPU-2 device and enforces the 1 h cap.
+- 23:43 flash approved option (a): zcat'd results/sember/study_r1/study_r1_inputs_manifest.jsonl.gz -> .jsonl (untracked decompressed copy, never commit, never delete; sha256 recorded).
