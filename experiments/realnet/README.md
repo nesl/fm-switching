@@ -112,6 +112,17 @@ floor are all hard errors.
   profiles, host floors and MTUs — so a new link model or a new host needs **no edit to
   `mnwifi_profiles.py`**. See `cells/profiles_example.json`.
 
+## D356: the settings every live cell must declare
+
+`cell_config.py` refuses a cell unless it declares `env` with `FM_SS_FORMAT=B`,
+`FAIR_TABLE=v2`, `LIVE2_SS_TEXT_LOG=1` (per-action fix on: `LIVE2_BELIEF_MEMO` unset or `1`,
+`LIVE2_DECISION_BUF` unset), seed 4, 16 devices, recipe `L3_epg_rq30`, tag
+`_L3_epg_rq30_d356` and a `_d356` comparator. `--check-env` also checks the shell it runs in.
+Only `transport_test` cells (stub coordinator, synthetic frames, no comparator) are exempt.
+
+This validates declarations. The server and device agents do not yet load cell files, so no
+code applies the environment or the link profile to a run.
+
 ## Shaping: emitted, applied only on confirmation
 
 `mnwifi_profiles.py` produces the exact commands and applies nothing by default:

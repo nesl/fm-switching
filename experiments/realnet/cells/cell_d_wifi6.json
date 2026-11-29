@@ -1,9 +1,10 @@
 {
   "comparator": {
     "arm": "covex-v6-fair-final",
-    "cell": "covex-v6-fair-final_n16_s4_1200s_h27_3t_L3_epg_rq30",
+    "cell": "covex-v6-fair-final_n16_s4_1200s_h27_3t_L3_epg_rq30_d356",
     "fairness_digest": "96c1a0b486381709e2fc63e9b0f33f9e1ba1d887d6cedf21d89d407621177849",
     "note": "The emulated comparator. Its trace is generated on demand by run_live2_real.py and is NOT committed: only device_answers.jsonl.gz and dashcam_instants.jsonl.gz are. Generating it needs the JPEG frame manifest at /home/pragya/data/live2/jpeg/, which lives on the H100, so trace_dir below must point at the H100's generated copy and the digest gate will confirm it before any cell runs.",
+    "status": "planned in research/d356_lists (B2 ablation arms); not on origin when this config was written (2026-11-29)",
     "trace_dir": "/home/pragya/data/live2/frozen_grid/work/traces/seed4_n16_1200s_A_r40-40-20_lh_req_ss2_L3_epg_perframe_rq30"
   },
   "coordinator": "stub",
@@ -111,6 +112,11 @@
     }
   ],
   "drain_s": 5.0,
+  "env": {
+    "FAIR_TABLE": "v2",
+    "FM_SS_FORMAT": "B",
+    "LIVE2_SS_TEXT_LOG": "1"
+  },
   "frames_root": null,
   "mode": "A",
   "name": "cell_d_wifi6",
@@ -125,6 +131,7 @@
     "port": 47900
   },
   "synthetic_frames": false,
+  "tag": "_L3_epg_rq30_d356",
   "tick_s": 0.01,
   "trace_dir": "../../../results/orchestration/live2/frozen_test/traces/seed4_n16_1200s_A_r40-40-20_lh_req_ss2_L3_epg_perframe_rq30"
 }

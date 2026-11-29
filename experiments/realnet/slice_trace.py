@@ -133,6 +133,8 @@ def frame_refs_of(rec: Dict[str, Any]) -> List[str]:
         out.append(str(fr))
     for f in (rec.get("frame_refs") or []):
         out.append(str(f))
+    # `episode_frames` is a COUNT in the EP-G format (D153): refs are in `frame_refs`, read above.
+    # Older formats carry a list; only a list/tuple is read, and the seen-set in split dedupes.
     ef = rec.get("episode_frames")
     if isinstance(ef, (list, tuple)):
         out.extend(str(f) for f in ef)
