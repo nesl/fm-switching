@@ -1,0 +1,18 @@
+\documentclass[sigconf]{acmart}
+\usepackage{pgf}
+\usepackage[T1]{fontenc}
+\usepackage{libertine}
+\settopmatter{printacmref=false}
+\pagestyle{empty}
+\begin{document}
+{\fontfamily{LinuxBiolinumT}\selectfont
+\begin{figure}[t]
+  \centering
+  \input{../P1_teaser.pgf}
+  \caption{Gain over the on-device model: correct, on-time robot and single-shot answers, summed over the seeds present (format B, per-action fix on, n16 1x, 3.0 s). COVEX is covex-v6-fair-final-cand-tl (actionfix reference). Right: dashcam alert attainment per arm (the on-device model has no dashcam path, so its floor is 0 by definition). Arms with no seed-4 cell yet are listed under the plot. Paired question-clustered CIs are added once seed 5 is present.}
+  \label{fig:P1_teaser}
+\end{figure}
+}
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{refs_stub}
+\end{document}
