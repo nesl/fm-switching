@@ -26,8 +26,8 @@ cd "$REPO" || { echo "no repo $REPO"; exit 1; }
 # USER RULING D: EXP_ORCH and EXP_LIVE2 below are the trees AFTER the single-type RATIOS_3 keys (1:0:0, 0:1:0, 0:0:1; fleet/trace.py + fleet/tests/test_ratios3_single_type.py); previously orchestration abc4c58b, live2 27b98da4.
 # D354 ablation arms (new live2/arms_v6ablate.py + a 7-line registration hook in live2/arms.py): EXP_ORCH and EXP_LIVE2 are the trees AFTER it; previously orchestration 888340cc, live2 30f9041d.
 # D355 per-action decision-log fix (schema.py buffered JsonlWriter + write_spliced; coordinator.py _enact belief memo, _log_decision) and StreamScout-style prompted stop rule (new live2/streamscout_prompted.py, arms_streamscout_prompted.py, tests/test_streamscout_prompted.py; additive edits to coordinator.py, bodies.py, arms.py, scorer/score.py): EXP_ORCH and EXP_LIVE2 are the trees AFTER both; previously orchestration cabd0d08, live2 9261ab77.
-EXP_ORCH=a5a844ad9545a3fb6e7b776ba6e681f10af37fd1
-EXP_LIVE2=65997956e8c2beb031950caf3250532c78a5c9cc
+EXP_ORCH=3fb50a6e0c5d31711f4d5663d0ed270f189461c8
+EXP_LIVE2=08978fc9530ce0f958d13e14dfd6f4f918f35dd3
 EXP_LIB=b84c63cb663be2ed007541c64c82532b116003f0
 EXP_SEMBER=ee3970cba579a939f3696aa05a3c93893122377a
 EXP_COST=17474b56859f48042c33ac9c93285432fb745eeb
