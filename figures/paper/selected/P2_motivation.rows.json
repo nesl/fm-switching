@@ -1,0 +1,137 @@
+{
+ "figure": "P2_motivation",
+ "status": "COMMITTED MEASUREMENTS, not D356 cells; no policy arms",
+ "git_sha": "dc7dbdb7355aeae283377b3c6de0bbbf66ac844e",
+ "rows": {
+  "single_shot_acc": {
+   "cloud 32B": {
+    "acc": 0.621881,
+    "n": 1042,
+    "k": 648,
+    "source": "results/orchestration/live2/oracle/oracle_fair_table.json"
+   },
+   "device 4B": {
+    "acc": 0.547985,
+    "n": 1042,
+    "k": 571,
+    "source": "results/orchestration/live2/oracle/oracle_fair_table.json"
+   }
+  },
+  "dashcam_ap_horizon": {
+   "horizons_s": [
+    0.5,
+    1.0,
+    1.5,
+    2.0,
+    2.5,
+    3.0
+   ],
+   "ap": {
+    "4B": [
+     0.6231251920248713,
+     0.5813269407548731,
+     0.5372058189564346,
+     0.5298188647765114,
+     0.5236164084537144,
+     0.5251998221636871
+    ],
+    "32B": [
+     0.7196253727680781,
+     0.6466345522135659,
+     0.6125873134973612,
+     0.6077997720502276,
+     0.5981855379626325,
+     0.5846082655467979
+    ]
+   },
+   "ci95": {
+    "4B": [
+     [
+      0.5621910476877867,
+      0.6886066055620624
+     ],
+     [
+      0.5246375806903086,
+      0.6499565701385678
+     ],
+     [
+      0.4882460535614393,
+      0.6042601729513641
+     ],
+     [
+      0.4817763555594498,
+      0.5979908123015714
+     ],
+     [
+      0.4737940641066783,
+      0.5920514717914946
+     ],
+     [
+      0.4763055242508158,
+      0.5891982334694006
+     ]
+    ],
+    "32B": [
+     [
+      0.6576369615221549,
+      0.7826022856063702
+     ],
+     [
+      0.584501205116115,
+      0.714428144598457
+     ],
+     [
+      0.5553868598689651,
+      0.6819062505249452
+     ],
+     [
+      0.5498521703552526,
+      0.6771196166903293
+     ],
+     [
+      0.5393591476616292,
+      0.6717926513579774
+     ],
+     [
+      0.5250174844703256,
+      0.6552883343966017
+     ]
+    ]
+   },
+   "source": "reports/figures/early1_results.json formats epg-2fps (StudySH-EP) ALL"
+  },
+  "robot_recall_memory": {
+   "values": [
+    {
+     "label": "Full history",
+     "acc_err_wrong": 0.536,
+     "variant": "full"
+    },
+    {
+     "label": "Recent window",
+     "acc_err_wrong": 0.203,
+     "variant": "recent"
+    },
+    {
+     "label": "Uniform 25%",
+     "acc_err_wrong": 0.377,
+     "variant": "uni25"
+    },
+    {
+     "label": "Uniform 10%",
+     "acc_err_wrong": 0.232,
+     "variant": "uni10"
+    },
+    {
+     "label": "Query-pruned 30%",
+     "acc_err_wrong": 0.377,
+     "variant": "qdp30"
+    }
+   ],
+   "n": 69,
+   "denominator": "69, errors counted as wrong (full: 3 HTTP-400 excluded in the 66 subset)",
+   "source": "research/d355_gap/reduced_history_table.md (cloud 32B, format B, cold)"
+  }
+ },
+ "device_color_note": "device-only purple #7A4E9C is a PLACEHOLDER until the user supplies the exact Figure 3 purple"
+}
