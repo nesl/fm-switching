@@ -169,6 +169,9 @@ class UplinkSender:
                 # FIFO: a transfer starts when the uplink is free, not when it was offered.
                 t_start = max(t_offer, self.free_at, self.clock())
                 nbytes = len(blob) if blob else 0
+                # Underscore keys are the DEVICE's own uplink stamps (run-relative device clock).
+                # The server's event builder reads named fields only, so they never reach live2.
+                msg = dict(msg, _t_offer=round(t_offer, 6), _t_start=round(t_start, 6))
                 self.wire.send(msg, blob=blob)
                 t_done = self.clock()
                 self.free_at = t_done
@@ -268,14 +271,24 @@ class DeviceAgent:
                     self.n_pull += 1
                 elif k == "run_start":
                     pass
-        except (EOFError, OSError):
+        except EOFError:
             pass
+        except OSError as e:
+            if not self._stop.is_set():
+                self.err = "recv: %s: %s" % (type(e).__name__, e)
         except Exception as e:
             self.err = "recv: %s: %s" % (type(e).__name__, e)
 
     # ---- the run
     def run(self) -> Dict[str, Any]:
         self.wire = W.connect(self.host, self.port)
+        # W.connect leaves a 10 s CONNECT timeout on the socket. Left in place it also bounds every
+        # recv: the run_start wait at the barrier (minutes) and the receive thread's idle gaps
+        # (a dashcam device's first cloud answer comes up to 30 s into the run) both exceed it, and
+        # the receive loop swallowed the resulting socket.timeout (an OSError), so a device went
+        # deaf and fell back to its own answer for every request. Found by the first
+        # real-coordinator dry run: 15 of 16 devices received 0 of the 1,884 replies sent.
+        self.wire.sock.settimeout(None)
         reg = [r for r in self.records if r["kind"] == "device_register"]
         if not reg:
             raise ValueError("slice %s has no device_register record" % self.dir)
@@ -327,7 +340,9 @@ class DeviceAgent:
         self.sleep_until(horizon + 0.05)
         self._resolve_due(deadlines, force=True)
         try:
-            self.wire.send(dict(kind="device_done", device_id=self.device_id))
+            self.wire.send(dict(kind="device_done", device_id=self.device_id,
+                                recv={o: round(float(a["_t_recv"]), 6)
+                                      for o, a in self.answers.items() if "_t_recv" in a}))
         except OSError:
             pass
         self._stop.set()

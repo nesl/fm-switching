@@ -147,12 +147,26 @@ class NetFleetServer:
         self._lsock: Optional[socket.socket] = None
         self._arrivals_fh = None
         self._out_dir: Optional[Path] = None
+        # Real-coordinator mode (real_cell.py) sets this to an object with optional
+        # on_arrival(conn, msg, t, blob), on_reply(reply, t) and on_done(conn, msg). Default
+        # None: the stub path is unchanged.
+        self.hooks = None
+        self._quorum_done = False
+        self.stop_requested = False
 
     # ---- clock
     def now(self) -> float:
         return time.monotonic() - self.t0
 
     # ---- phase 1: registration barrier
+    def barrier(self) -> None:
+        """Run the registration barrier once; `run()` then skips it. real_cell.py calls this
+        BEFORE the coordinator child is started, so the child's idle self-ticks do not run while
+        devices are still connecting (they would put the coordinator's clock ahead of t=0)."""
+        if not self._quorum_done:
+            self.accept_until_quorum()
+            self._quorum_done = True
+
     def accept_until_quorum(self) -> None:
         """Hold t=0 until every expected device has registered (or we time out)."""
         self._lsock = W.listener(self.port)
@@ -249,7 +263,7 @@ class NetFleetServer:
             self._out_dir = Path(out_dir)
             self._out_dir.mkdir(parents=True, exist_ok=True)
             self._arrivals_fh = open(self._out_dir / "arrivals.jsonl", "w")
-        self.accept_until_quorum()
+        self.barrier()
         # Feed every device_register to the coordinator at t=0, then release the fleet.
         self.t0 = time.monotonic()
         self.t0_unix = time.time()
@@ -284,6 +298,8 @@ class NetFleetServer:
         while True:
             t = self.now()
             if t > horizon:
+                break
+            if self.stop_requested:
                 break
             if self.by_device and all(c.done for c in self.by_device.values()):
                 break
@@ -330,6 +346,13 @@ class NetFleetServer:
                 self.next_tick = round(self.next_tick + self.tick_s, 9)
             for c in rl:
                 self._read_one(c)
+                # DRAIN WHAT THE BUFFER ALREADY HOLDS. select() fires on the socket, not on Wire's
+                # user-space buffer: messages that arrived in the same recv() as the one just read
+                # would otherwise wait for the device's NEXT send (found by the first
+                # real-coordinator dry run: a recall_question stamped 2.000 s late, behind a
+                # history batch sent 2 ms earlier, with the device's own log showing it left on time).
+                while not c.done and c.wire.buffered_ready():
+                    self._read_one(c)
         return self._finish(out_dir)
 
     def _read_one(self, c: DeviceConn) -> None:
@@ -342,6 +365,8 @@ class NetFleetServer:
             return
         kind = msg.get("kind")
         if kind == "device_done":
+            if self.hooks is not None and hasattr(self.hooks, "on_done"):
+                self.hooks.on_done(c, msg)
             c.done = True
             return
         # (2) t_arrive IS STAMPED HERE, on the run clock. This is what removes the need for
@@ -352,6 +377,8 @@ class NetFleetServer:
                                  t_arrive=round(t, 6),
                                  t_capture=msg.get("t_capture"),
                                  bytes=(len(blob) if blob else 0)))
+        if self.hooks is not None and hasattr(self.hooks, "on_arrival"):
+            self.hooks.on_arrival(c, msg, t, blob)
         ev = self._to_wire_event(msg, t, blob)
         if ev is None:
             return
@@ -415,6 +442,8 @@ class NetFleetServer:
 
     def _route(self, reply: Dict[str, Any], t: float) -> None:
         """Send a coordinator reply back to the owning device socket."""
+        if self.hooks is not None and hasattr(self.hooks, "on_reply"):
+            self.hooks.on_reply(reply, t)
         d = str(reply.get("device_id"))
         c = self.by_device.get(d)
         if c is None or c.done:
@@ -460,7 +489,7 @@ class NetFleetServer:
             # A stub run is NOT a measurement. The scorer refuses one, and this field is what
             # it reads, so it is set from the coordinator itself rather than asserted here.
             server_kind=kind or "unknown",
-            is_measurement=(kind not in ("stub", None)),
+            is_measurement=(kind not in ("stub", "fake", None)),
             n_devices=len(self.roster),
             roster=self.roster,
             run_s=self.run_s, tick_s=self.tick_s,
@@ -528,6 +557,14 @@ def build_stub(capacity_per_s: float = 8.0, service_s: float = 0.25):
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    for i, tok in enumerate(argv):
+        if tok == "--coordinator" and i + 1 < len(argv) and argv[i + 1] == "real":
+            import real_cell as RCELL
+            return RCELL.main(argv[:i] + argv[i + 2:])
+        if tok == "--coordinator=real":
+            import real_cell as RCELL
+            return RCELL.main(argv[:i] + argv[i + 1:])
     ap = argparse.ArgumentParser(description="StudyREAL-NET network front end")
     ap.add_argument("--expect-devices", type=int, required=True)
     ap.add_argument("--run-s", type=float, required=True)
@@ -543,8 +580,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                     help="the trace's own run_s; --run-s must match it (F5)")
     ap.add_argument("--allow-short-run", action="store_true",
                     help="accept a --run-s shorter than the trace, producing a PARTIAL cell")
-    ap.add_argument("--coordinator", default="stub", choices=("stub",),
-                    help="stub only for now; the real bridge lands at integration step 4")
+    ap.add_argument("--coordinator", default="stub", choices=("stub", "real"),
+                    help="stub: live2's StubCoordinator. real: the live2 Coordinator exactly as "
+                         "run_live2_real.run() builds it (see real_cell.py; every other flag is "
+                         "then run_live2_real's plus real_cell's own)")
     ap.add_argument("--stub-capacity", type=float, default=8.0)
     ap.add_argument("--stub-service-s", type=float, default=0.25)
     ap.add_argument("--out", default=None)

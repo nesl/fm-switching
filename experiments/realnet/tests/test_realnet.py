@@ -681,6 +681,169 @@ def test_host_timing_control():
     return p99
 
 
+
+# ---------------------------------------------------------------- real-coordinator mode
+def test_real_cell(slice_root=None, devs=None):
+    """Invariant (blob hashes), D356 enforcement, server hooks, device receive timeout."""
+    import hashlib
+    print("\n[real_cell] invariant, D356 enforcement, hooks")
+    repo = HERE.parents[2]
+    pin = json.loads((HERE / "pinned_blobs.json").read_text())["blobs"]
+    bad = []
+    for rel, want in sorted(pin.items()):
+        data = (repo / rel).read_bytes()
+        got = hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+        if got != want:
+            bad.append(rel)
+    check("coordinator, bridge, links, arms_*, arms.py match the pinned main blobs",
+          not bad and len(pin) >= 33, "differ: %s" % bad[:5])
+    # positive control: the check is not vacuous (a one-byte change must be seen)
+    one = next(iter(sorted(pin)))
+    data = (repo / one).read_bytes() + b"\n"
+    check("blob check detects a one-byte change (positive control)",
+          hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest() != pin[one])
+
+    import real_cell as RC
+    ok_env = dict(FM_SS_FORMAT="B", FAIR_TABLE="v2", LIVE2_SS_TEXT_LOG="1")
+
+    class A:
+        seed, n_devices, out = 4, 16, "/x/covex_n16_s4_1200s_h27_3t_L3_epg_rq30_d356"
+
+    def refuses(env, **kw):
+        a = A()
+        for k, v in kw.items():
+            setattr(a, k, v)
+        try:
+            RC.check_d356(a, env)
+            return False
+        except SystemExit:
+            return True
+    check("D356 settings accepted when all hold (positive control)", not refuses(dict(ok_env)))
+    for name, env, kw in [
+            ("FM_SS_FORMAT=A", dict(ok_env, FM_SS_FORMAT="A"), {}),
+            ("FM_SS_FORMAT unset", {k: v for k, v in ok_env.items() if k != "FM_SS_FORMAT"}, {}),
+            ("FAIR_TABLE=v1", dict(ok_env, FAIR_TABLE="v1"), {}),
+            ("LIVE2_SS_TEXT_LOG=0", dict(ok_env, LIVE2_SS_TEXT_LOG="0"), {}),
+            ("LIVE2_BELIEF_MEMO=0", dict(ok_env, LIVE2_BELIEF_MEMO="0"), {}),
+            ("LIVE2_DECISION_BUF=1", dict(ok_env, LIVE2_DECISION_BUF="1"), {}),
+            ("LIVE2_DECISION_BUF=0", dict(ok_env, LIVE2_DECISION_BUF="0"), {}),
+            ("FM_HELDOUT set", dict(ok_env, FM_HELDOUT="1"), {}),
+            ("seed 5", dict(ok_env), dict(seed=5)),
+            ("n 20", dict(ok_env), dict(n_devices=20)),
+            ("tag missing", dict(ok_env), dict(out="/x/covex_n16_s4_1200s_h27_3t_L3_epg_d356")),
+            ("suffix missing", dict(ok_env), dict(out="/x/covex_n16_s4_1200s_h27_3t_L3_epg_rq30")),
+            ("_qp comparator tag", dict(ok_env), dict(out="/x/covex_n16_s4_L3_epg_rq30_qp"))]:
+        check("D356 refuses: %s" % name, refuses(env, **kw))
+    check("D356 accepts LIVE2_DECISION_BUF at the default 1<<20",
+          not refuses(dict(ok_env, LIVE2_DECISION_BUF=str(1 << 20))))
+
+    # hooks: the server calls them; on_reply fires even for an unroutable reply; barrier is once-only
+    import net_fleet_server as S
+    seen = []
+
+    class H:
+        def on_reply(self, reply, t):
+            seen.append(("reply", reply.get("device_id")))
+    srv = S.NetFleetServer(S.build_stub(), 1, 1.0, 47999)
+    srv.hooks = H()
+    srv._route(dict(kind="cloud_answer", device_id="nobody", opportunity_id="o"), 0.0)
+    check("server on_reply hook fires for an unroutable reply", seen == [("reply", "nobody")]
+          and srv.n_unroutable == 1)
+    srv._quorum_done = True
+    srv.barrier()
+    check("barrier() is a no-op once done", srv._lsock is None)
+
+    # buffered messages: two messages in one send must both be visible without a further send
+    a_, b_ = socket.socketpair()
+    wa, wb = W.Wire(a_), W.Wire(b_)
+    blob = os.urandom(5000)
+    a_.sendall(json.dumps(dict(kind="x", blob_bytes=len(blob))).encode() + b"\n" + blob
+               + json.dumps(dict(kind="y")).encode() + b"\n")
+    time.sleep(0.05)
+    m1, bl = wb.recv()
+    check("buffered_ready is True while a complete second message is buffered",
+          m1["kind"] == "x" and bl == blob and wb.buffered_ready())
+    m2, _ = wb.recv()
+    check("the second buffered message is delivered, then buffered_ready is False",
+          m2["kind"] == "y" and not wb.buffered_ready())
+    a_.sendall(json.dumps(dict(kind="z", blob_bytes=100)).encode() + b"\n" + b"short")
+    time.sleep(0.05)
+    wb._buf += wb.sock.recv(65536)
+    check("a header whose blob is only partly buffered is not 'ready'", not wb.buffered_ready())
+    wa.close(); wb.close()
+
+    # server level: a burst sent in ONE sendall is stamped within a tick of its arrival
+    port2 = 47997
+    st = {}
+
+    class HB:
+        def on_arrival(self, c, msg, t, blob):
+            st.setdefault("t", []).append((msg.get("kind"), t))
+    srv2 = S.NetFleetServer(S.build_stub(), 1, 3.0, port2, 0.01, 0.5, 20.0)
+    srv2.hooks = HB()
+    box = {}
+    th2 = threading.Thread(target=lambda: box.setdefault("s", srv2.run()), daemon=True)
+    th2.start()
+    time.sleep(0.4)
+    cw = W.connect("127.0.0.1", port2)
+    cw.sock.settimeout(None)
+    cw.send(dict(kind="device_register", device_id="dashB", type="dashcam", n_records=0))
+    cw.recv()
+    burst = b"".join(json.dumps(dict(kind="session_start", device_id="dashB", session_id="s%d" % i,
+                                      t=0.0)).encode() + b"\n" for i in range(5))
+    cw.sock.sendall(burst)
+    time.sleep(0.6)
+    cw.send(dict(kind="device_done", device_id="dashB"))
+    th2.join(timeout=10)
+    ts = [t for k, t in st.get("t", []) if k == "session_start"]
+    check("server stamps a 5-message burst together, not one per later send",
+          len(ts) == 5 and (max(ts) - min(ts)) < 0.2, "stamps=%s" % ts)
+
+    if slice_root and devs:
+        import device_agent as DA2
+        orig = W.connect
+        port = 47998
+        res = {}
+
+        def fake_server():
+            ls = W.listener(port)
+            s, _ = ls.accept()
+            w = W.Wire(s)
+            m, _ = w.recv()
+            time.sleep(0.9)                      # longer than the 0.3 s connect timeout below
+            w.send(dict(kind="run_start", device_id=m["device_id"], t0_unix=time.time()))
+            t_end = time.time() + 20
+            while time.time() < t_end:
+                try:
+                    m, _b = w.recv()
+                except Exception:
+                    break
+                if m.get("kind") == "device_done":
+                    res["done"] = m
+                    break
+            w.close()
+            ls.close()
+        th = threading.Thread(target=fake_server, daemon=True)
+        th.start()
+        time.sleep(0.3)
+        W.connect = lambda h, p, timeout=10.0: orig(h, p, timeout=0.3)
+        try:
+            ag = DA2.DeviceAgent(Path(slice_root) / "asst000", "127.0.0.1", port,
+                                 synthetic_frames=True, speed=400.0)
+            err = None
+            try:
+                ag.run()
+            except Exception as e:
+                err = "%s: %s" % (type(e).__name__, e)
+        finally:
+            W.connect = orig
+        th.join(timeout=25)
+        check("device survives a barrier wait longer than the connect timeout",
+              err is None and "done" in res and ag.err is None,
+              "err=%s agent.err=%s" % (err, ag.err))
+        check("device_done carries the recv map", "recv" in res.get("done", {}))
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--trace-dir", default=None)
@@ -718,6 +881,7 @@ def main(argv=None):
         test_integration(slice_root, a.port,
                          ["dash000", "robo000", "asst000"], a.run_s, a.speed)
     test_host_timing_control()
+    test_real_cell(slice_root, devs)
 
     n = len(RESULTS)
     bad = [r for r in RESULTS if not r[1]]

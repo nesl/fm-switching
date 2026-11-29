@@ -110,6 +110,23 @@ class Wire:
         self.bytes_recv += len(line) + 1 + (len(blob) if blob else 0)
         return msg, blob
 
+    def buffered_ready(self) -> bool:
+        """True when the user-space buffer already holds one COMPLETE message (line plus blob).
+
+        select() reports the SOCKET, not this buffer. A recv() that pulls several messages in one
+        syscall (a history batch and a question sent microseconds apart) leaves the later ones
+        here, and select() will not fire again until the peer sends more. A caller that reads one
+        message per readiness event therefore sees them only when the NEXT message arrives.
+        """
+        i = self._buf.find(b"\n")
+        if i < 0:
+            return False
+        try:
+            n = int(json.loads(bytes(self._buf[:i]).decode("utf-8")).get(BLOB_KEY) or 0)
+        except Exception:
+            return True          # let recv() raise the framing error
+        return len(self._buf) >= i + 1 + max(0, n)
+
     def close(self) -> None:
         try:
             self.sock.shutdown(socket.SHUT_RDWR)
