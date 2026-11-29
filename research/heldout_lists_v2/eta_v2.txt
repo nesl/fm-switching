@@ -1,14 +1,7 @@
-# eta_v2 FINAL ORDER (per seed: core_v2 27, sweeps_ready 32, wal 3, composition 12, StreamScout 4 (held); seeds 1,2,3; ablation block TBD reserved 24 cells at the end in the NORMAL order). 234 + 24 = 258 cells; totals are order-independent.
-# Basis: queue A restarted Sat 11-28 14:12; cell 1 done; 233 main + 24 ablation = 257 remaining; 21.7 min/cell, 25 for the 8 n24/n32 cells per seed; "30" = 30 min every cell; ablation cells at 21.7 (30 in the 30 column). Second GPU from Mon 11-30 08:00 UNCONFIRMED. Compositions assumed built; StreamScout assumed ruled (cells run at their stage).
-# NORMAL ORDER, 2 GPUs: shared = work-conserving single queue; seed3-on-B = B runs seed 3 whole (78 cells) from Mon 08:00, A runs seed 1 rest + seed 2; the 24 ablation cells then go to the earlier-free GPU.
-main 234           21.7/25   5135.3 min ( 85.6 h) | 1GPU Wed 12-02 03:47 | 2GPU shared Tue 12-01 05:53
-258 with ablation  21.7/25   5656.1 min ( 94.3 h) | 1GPU Wed 12-02 12:28 | 2GPU shared Tue 12-01 10:14
-258 seed3-on-B 21.7/25  2GPU done Tue 12-01 12:39 (main 234 only: Tue 12-01 12:39)
-NORMAL 1GPU milestones 21.7/25: seed 1 whole block Sun 11-29 18:29 | seed 2 whole Mon 11-30 23:08 | seed 3 whole Wed 12-02 03:47 | ablation 24 done Wed 12-02 12:28
-FALLBACK 1GPU (no second GPU) 21.7/25: seed 1 whole Sun 11-29 18:29 | s2+s3 core_v2 Mon 11-30 14:01 | ablation 24 Mon 11-30 22:41 | s2+s3 sweeps_ready Tue 12-01 22:43 | all tails (wal, composition, StreamScout of s2,s3) = ALL DONE Wed 12-02 12:28
-main 234           30        6990.0 min (116.5 h) | 1GPU Thu 12-03 10:42 | 2GPU shared Tue 12-01 21:21
-258 with ablation  30        7710.0 min (128.5 h) | 1GPU Thu 12-03 22:42 | 2GPU shared Wed 12-02 03:21
-258 seed3-on-B 30       2GPU done Wed 12-02 03:30 (main 234 only: Tue 12-01 23:00)
-NORMAL 1GPU milestones 30: seed 1 whole block Mon 11-30 04:42 | seed 2 whole Tue 12-01 19:42 | seed 3 whole Thu 12-03 10:42 | ablation 24 done Thu 12-03 22:42
-FALLBACK 1GPU (no second GPU) 30: seed 1 whole Mon 11-30 04:42 | s2+s3 core_v2 Tue 12-01 07:42 | ablation 24 Tue 12-01 19:42 | s2+s3 sweeps_ready Thu 12-03 03:42 | all tails (wal, composition, StreamScout of s2,s3) = ALL DONE Thu 12-03 22:42
-Check: fallback end = normal 1GPU end (same 258 cells); fallback puts seeds 2 and 3 core_v2 done about 1.5 days earlier (21.7: Mon 11-30 14:01 vs seed 3 whole Wed 12-02 03:47) and delays their sweeps_ready and tails. Seed 8 NOT QUEUED: 239 min at 21.7, 330 at 30.
+# eta_v2 D355 (HELD arms excluded). Counts: 165 runnable (incl running cell 13) + 81 held + 12 done = 258. Run now: cell 13 confidence-cascade running; clock start = next cell boundary after cell 13, ASSUMED Sat 11-28 18:30 (cell 1 started 13:48:08; 12 cells x 21.7 = 18:08 plus cell 13; the H100 should substitute the real boundary).
+# Blocks after cell 13: seed 1 remainder 42 (core 9 + sweeps 24 incl 6 at n24/n32 + composition 9) | ablation 24 | seed 2 49 (core 16, sweeps 24 incl 6 n24/n32, composition 9) | seed 3 49. Minutes at 21.7/25: 42 -> 931.2, 24 -> 520.8, 49 -> 1083.1; at 30: 1260 / 720 / 1470.
+1 GPU 21.7/25: seed 1 remainder Sun 11-29 10:01 | ablation Sun 11-29 18:42 | seed 2 Mon 11-30 12:45 | seed 3 Tue 12-01 06:48 (total 3618 min = 60.3 h)
+2 GPUs 21.7/25 (second GPU Mon 11-30 08:00 UNCONFIRMED): shared work-conserving queue done Mon 11-30 19:24 | seed 3 on B (A: seed 1 rest, ablation, seed 2): done Tue 12-01 02:03; A alone would pass Monday 08:00 inside seed 2
+1 GPU 30: seed 1 remainder Sun 11-29 15:30 | ablation Mon 11-30 03:30 | seed 2 Tue 12-01 04:00 | seed 3 Wed 12-02 04:30 (total 4920 min = 82.0 h)
+2 GPUs 30 (second GPU Mon 11-30 08:00 UNCONFIRMED): shared work-conserving queue done Tue 12-01 06:15 | seed 3 on B (A: seed 1 rest, ablation, seed 2): done Tue 12-01 08:30; A alone would pass Monday 08:00 inside seed 2
+Held (to run after the fixes), cells not yet run: mooncake 44 (s1 14, s2 15, s3 15), streamscout 12 (4 per seed), warm-all-lru 9 (3 per seed), attentionstore-prefetch 5 (1/2/2), eco-llm 5 (1/2/2), kvflow-prefetch 2 (0/1/1), lmcache 2 (0/1/1), querystream-proactive 2 (0/1/1) = 81; 21.7 min each = 1,758 min (29.3 h) if all at 21.7 (mooncake sweeps include 6 n24/n32 cells per seed at 25: about +1 h). Seed 8 not queued.
