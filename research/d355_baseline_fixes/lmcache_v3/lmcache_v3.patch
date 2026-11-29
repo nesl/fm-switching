@@ -1,0 +1,212 @@
+diff --git a/experiments/orchestration/live2/arms.py b/experiments/orchestration/live2/arms.py
+index aa48962..c78e5f8 100644
+--- a/experiments/orchestration/live2/arms.py
++++ b/experiments/orchestration/live2/arms.py
+@@ -818,6 +818,13 @@ for _k in D355G1_DEDUP_ARMS:
+         raise RuntimeError("arms_d355g1_dedup would shadow the registered arm %r" % (_k,))
+ ARMS.update(D355G1_DEDUP_ARMS)
+ 
++# `lmcache-v3` (`lmcache-v2-dedup` that does not address ended sessions): a NEW name, staged, not part of any dev block.
++from arms_d355g1_v3 import D355G1_V3_ARMS                               # noqa: E402
++for _k in D355G1_V3_ARMS:
++    if _k in ARMS:                                                      # pragma: no cover
++        raise RuntimeError("arms_d355g1_v3 would shadow the registered arm %r" % (_k,))
++ARMS.update(D355G1_V3_ARMS)
++
+ # D354 ablation arms (`-noplan`, `-p0b`): registered HERE, additively, for the reason every v6 family
+ # above is. The module imports nothing heavy at import time (both factories import
+ # `arms_final_ladder` at CALL time), and a name already in the registry raises.
+diff --git a/experiments/orchestration/live2/arms_d355g1_v3.py b/experiments/orchestration/live2/arms_d355g1_v3.py
+new file mode 100644
+index 0000000..f68e78b
+--- /dev/null
++++ b/experiments/orchestration/live2/arms_d355g1_v3.py
+@@ -0,0 +1,62 @@
++#!/usr/bin/env python3
++"""`lmcache-v3`: `lmcache-v2-dedup` that does not address ENDED sessions. NEW name; every v2 arm is untouched.
++
++DEFECT (dry, seed 4, n20 outage): `lmcache-v2-dedup` still sent actions to sessions that had ended
++(47; 4,086 of 24,538 for `lmcache-v2`). A recall that completes AFTER `session_end` runs
++`coordinator._settle`'s residency branch, which has no `open` check, so it re-registers
++`built_tokens` and a gpu belief for an ended session and nothing resets it; the session then sits in
++`obs.cloud.gpu_warm_sessions` for the rest of the run, which is the pool's `known` set.
++
++FIX, ARM SIDE. Every session the pool would address, and every pending recall that ranks a session,
++is intersected with `obs.live_sessions` (the coordinator's open sessions) before the pool and the
++dedup run. An ended session therefore (a) is never emitted, (b) never holds one of the
++`gpu_warm_slots` KEEP slots, and (c) is forgotten by the dedup memory like any session absent from a
++pool result. The coordinator is untouched: it still registers residency for the ended session, which
++is inert for placement, eviction and KV occupancy because `cstate.enact_placement` only reads
++`open` sessions (`live = [x ... if x.open and x.built_tokens > 0]`).
++
++IDENTITY. While every known session is open, the filter is the identity, so `lmcache-v3` and
++`lmcache-v2-dedup` emit the same actions. If the observation carries no `live_sessions` (a bare
++test double), nothing is filtered.
++"""
++from __future__ import annotations
++
++import types
++from typing import Any, Dict, List
++
++from interface import SessionAction
++from arms_d355g1_dedup import LMCacheV2DedupArm
++
++D355G1_V3_VERSION = "d355g1-v3-1.0"
++
++
++class LMCacheV3Arm(LMCacheV2DedupArm):
++    def __init__(self, *a: Any, **kw: Any) -> None:
++        super().__init__(*a, **kw)
++        self.name = "lmcache-v3"
++        self.arm_version = D355G1_V3_VERSION
++
++    def _pool_sessions(self, obs: Any, pending_order: List[str]) -> List[SessionAction]:
++        live = getattr(obs, "live_sessions", None)
++        if live is None:
++            return super()._pool_sessions(obs, pending_order)
++        live = set(live)
++        cl = obs.cloud
++        view = types.SimpleNamespace(
++            now_s=obs.now_s, recall=obs.recall,
++            cloud=types.SimpleNamespace(
++                gpu_warm_sessions=tuple(s for s in cl.gpu_warm_sessions if s in live),
++                host_warm_sessions=tuple(s for s in cl.host_warm_sessions if s in live)))
++        n_end = (sum(1 for s in set(cl.gpu_warm_sessions) | set(cl.host_warm_sessions) | set(pending_order)
++                     if s not in live))
++        self.pool_stats["v3_ended_filtered"] = self.pool_stats.get("v3_ended_filtered", 0) + n_end
++        return super()._pool_sessions(view, [s for s in pending_order if s in live])
++
++    def live2_describe(self) -> Dict[str, Any]:
++        d = dict(super().live2_describe())
++        d.update(arm=self.name, arm_version=D355G1_V3_VERSION)
++        d["d355g1"] = dict(d["d355g1"], parent="lmcache-v2-dedup", skip_ended_sessions=True)
++        return d
++
++
++D355G1_V3_ARMS = {"lmcache-v3": lambda **kw: LMCacheV3Arm(**kw)}
+diff --git a/experiments/orchestration/live2/tests/test_d355g1_v3.py b/experiments/orchestration/live2/tests/test_d355g1_v3.py
+new file mode 100644
+index 0000000..c093a7c
+--- /dev/null
++++ b/experiments/orchestration/live2/tests/test_d355g1_v3.py
+@@ -0,0 +1,92 @@
++#!/usr/bin/env python3
++"""`lmcache-v3` unit tests. CPU only. Run: python -I test_d355g1_v3.py"""
++import sys
++import types
++import unittest
++from pathlib import Path
++
++L = Path(__file__).resolve().parents[1]
++for p in (L, L / "hybrid", L / "tests", L / ".." / "baselines", L / ".." / "sim"):
++    sys.path.insert(0, str(p))
++
++import run_live2_real  # noqa: F401,E402
++import arms as A  # noqa: E402
++from interface import RecallQuery  # noqa: E402
++
++
++def _obs(now, gpu=(), host=(), recall=(), live="all"):
++    cloud = types.SimpleNamespace(queued_by_class={}, gpu_warm_sessions=tuple(gpu),
++                                  host_warm_sessions=tuple(host))
++    o = types.SimpleNamespace(now_s=now, cloud=cloud, recall=tuple(recall), streams=())
++    if live != "none":
++        o.live_sessions = tuple(sorted(set(gpu) | set(host))) if live == "all" else tuple(live)
++    return o
++
++
++def _q(sid, dl=100.0):
++    return RecallQuery(query_id="q" + sid, session_id=sid, category="recall", arrival_s=0.0,
++                       deadline_s=dl, evidence=(), readiness="COLD", readiness_tokens=1000)
++
++
++def _acts(act):
++    return sorted((s.session_id, s.action) for s in act.sessions)
++
++
++def _mk(name, slots=1):
++    a = A.make_arm(name)
++    a.gpu_slots = slots
++    return a
++
++
++class V3(unittest.TestCase):
++    def test_registry(self):
++        self.assertIn("lmcache-v3", A.ARMS)
++        self.assertNotIn("outage", "lmcache-v3")
++        a = A.make_arm("lmcache-v3")
++        self.assertEqual(a.name, "lmcache-v3")
++        self.assertTrue(a.live2_recall_residency)
++        self.assertTrue(a.live2_describe()["d355g1"]["skip_ended_sessions"])
++
++    def test_identity_while_all_sessions_open(self):
++        v, d = _mk("lmcache-v3", 2), _mk("lmcache-v2-dedup", 2)
++        seq = [_obs(1.0, gpu=["a", "b", "c"], recall=[_q("a")]),
++               _obs(2.0, gpu=["a", "b", "c"], recall=[_q("a")]),
++               _obs(3.0, gpu=["a", "b"], host=["c"], recall=[_q("c")]),
++               _obs(4.0, gpu=["a", "b"], host=["c"])]
++        for o in seq:
++            self.assertEqual(_acts(v.decide(o)), _acts(d.decide(o)))
++
++    def test_ended_session_never_addressed_and_frees_its_slot(self):
++        v, d = _mk("lmcache-v3", 1), _mk("lmcache-v2-dedup", 1)
++        o1 = _obs(1.0, gpu=["a", "b"], recall=[_q("a")])
++        self.assertEqual(_acts(v.decide(o1)), _acts(d.decide(o1)))
++        o2 = _obs(2.0, gpu=["a", "b"], recall=[_q("b")], live=["b"])
++        got = _acts(v.decide(o2))
++        self.assertNotIn("a", [s for s, _ in got])
++        self.assertEqual(got, [("b", "KEEP_GPU_WARM")])
++        self.assertEqual(v.pool_stats["v3_ended_filtered"], 1)
++
++    def test_ended_pending_recall_does_not_rank(self):
++        v = _mk("lmcache-v3", 1)
++        o = _obs(1.0, gpu=["a", "b"], recall=[_q("a", 1.0)], live=["b"])
++        self.assertEqual(_acts(v.decide(o)), [("b", "KEEP_GPU_WARM")])
++
++    def test_ended_session_forgotten_by_dedup(self):
++        v = _mk("lmcache-v3", 1)
++        v.decide(_obs(1.0, gpu=["a"], recall=[_q("a")]))
++        v.decide(_obs(2.0, gpu=["a"], live=[]))
++        self.assertEqual(v._last_emit, {})
++
++    def test_no_live_sessions_attribute_means_no_filter(self):
++        v, d = _mk("lmcache-v3"), _mk("lmcache-v2-dedup")
++        o = _obs(1.0, gpu=["a", "b"], recall=[_q("a")], live="none")
++        self.assertEqual(_acts(v.decide(o)), _acts(d.decide(o)))
++
++    def test_v2_arms_unchanged(self):
++        d = _mk("lmcache-v2-dedup")
++        o = _obs(1.0, gpu=["a", "b"], recall=[_q("a")], live=["b"])
++        self.assertIn("a", [s for s, _ in _acts(d.decide(o))])
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/experiments/analysis/fixcheck/d346_perdevice_check.sh b/experiments/analysis/fixcheck/d346_perdevice_check.sh
+index 0448f89..e9d62e2 100644
+--- a/experiments/analysis/fixcheck/d346_perdevice_check.sh
++++ b/experiments/analysis/fixcheck/d346_perdevice_check.sh
+@@ -26,8 +26,8 @@ cd "$REPO" || { echo "no repo $REPO"; exit 1; }
+ # USER RULING D: EXP_ORCH and EXP_LIVE2 below are the trees AFTER the single-type RATIOS_3 keys (1:0:0, 0:1:0, 0:0:1; fleet/trace.py + fleet/tests/test_ratios3_single_type.py); previously orchestration abc4c58b, live2 27b98da4.
+ # D354 ablation arms (new live2/arms_v6ablate.py + a 7-line registration hook in live2/arms.py): EXP_ORCH and EXP_LIVE2 are the trees AFTER it; previously orchestration 888340cc, live2 30f9041d.
+ # D355 per-action decision-log fix (schema.py buffered JsonlWriter + write_spliced; coordinator.py _enact belief memo, _log_decision) and StreamScout-style prompted stop rule (new live2/streamscout_prompted.py, arms_streamscout_prompted.py, tests/test_streamscout_prompted.py; additive edits to coordinator.py, bodies.py, arms.py, scorer/score.py): EXP_ORCH and EXP_LIVE2 are the trees AFTER both; previously orchestration cabd0d08, live2 9261ab77.
+-EXP_ORCH=3fb50a6e0c5d31711f4d5663d0ed270f189461c8
+-EXP_LIVE2=08978fc9530ce0f958d13e14dfd6f4f918f35dd3
++EXP_ORCH=6eea0e0d2a9768fe577723c2fe1f529dd4253139
++EXP_LIVE2=3ed0ca9a8502501c30765b6d210aac15bd568588
+ EXP_LIB=b84c63cb663be2ed007541c64c82532b116003f0
+ EXP_SEMBER=ee3970cba579a939f3696aa05a3c93893122377a
+ EXP_COST=17474b56859f48042c33ac9c93285432fb745eeb
+diff --git a/experiments/analysis/fixcheck/queueB_matching_cell.sh b/experiments/analysis/fixcheck/queueB_matching_cell.sh
+index deb4b30..d2b71ec 100755
+--- a/experiments/analysis/fixcheck/queueB_matching_cell.sh
++++ b/experiments/analysis/fixcheck/queueB_matching_cell.sh
+@@ -43,7 +43,7 @@ case "$B_GPU_UUID" in GPU-????????-????-????-????-????????????) ;; *) die "B_GPU
+ case "${B_CPUS:-}" in ""|FILL*|*[!0-9,-]*) die "B_CPUS unset / FILL (fill it in queues.local.conf): the cell runs pinned to queue B's core set";; esac
+ git diff --quiet HEAD -- experiments || die "working tree differs from HEAD under experiments/"
+ [ "$(git rev-parse HEAD:experiments)" = "${EXPECT_TREE_EXPERIMENTS:-$(git rev-parse HEAD:experiments)}" ] || die "experiments tree $(git rev-parse HEAD:experiments) != EXPECT_TREE_EXPERIMENTS (queue A's tree)"
+-[ "$(git rev-parse HEAD:experiments/orchestration)" = "${EXPECT_TREE_ORCH:-3fb50a6e0c5d31711f4d5663d0ed270f189461c8}" ] || die "experiments/orchestration tree $(git rev-parse HEAD:experiments/orchestration) != the final configuration 98c7452bfbb6dd0ed70ba945c08e86b5cd927398 (bundle + per-device client + queue scoping + A migration; override only with EXPECT_TREE_ORCH)"
++[ "$(git rev-parse HEAD:experiments/orchestration)" = "${EXPECT_TREE_ORCH:-6eea0e0d2a9768fe577723c2fe1f529dd4253139}" ] || die "experiments/orchestration tree $(git rev-parse HEAD:experiments/orchestration) != the final configuration 98c7452bfbb6dd0ed70ba945c08e86b5cd927398 (bundle + per-device client + queue scoping + A migration; override only with EXPECT_TREE_ORCH)"
+ used=$(nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits -i $B_GPU_UUID | tr -d ' '); [ "${used:-99999}" -lt 2000 ] || die "GPU B holds ${used} MiB"
+ ss -ltn "( sport = :$B_PORT )" | grep -q ":$B_PORT" && die "port $B_PORT in use"
+ mkdir -p $RAW/runs $RAW/work
