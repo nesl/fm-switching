@@ -1,6 +1,6 @@
 # Leave-one-out ablation at n32 (D356 addendum): design, status and what is NOT separable
 
-STATUS: seed 4 complete (5 cells scored with figdata.cell_core); seeds 5 and 7 pending. Results are added per seed.
+STATUS: seeds 4 and 5 complete (5 cells each, scored with figdata.cell_core); seed 7 pending (queued after seeds 4 and 5, about Tuesday). Results are added per seed.
 
 ## Question and hypotheses (as pre-registered by the user; conditions and metric are not changed after results)
 H1: removing load-aware admission (B) or work booking (0b) at n32 moves COVEX substantially toward the baselines' collapse. H2: removing the residency belief (P) or the planner costs less at n32 than H1's components and more under memory pressure. Null: every single removal stays within the same-config noise band of full COVEX (the A/A repeat).
@@ -54,3 +54,19 @@ TTFT = (t_first_token - t_submit) in ms from request.jsonl.gz; minute = floor(t_
 | -admission | 493 / 910 | 500 / 1,163 | 398 / 804 | 897 / 4 / 57 | 5,739 / 6,994 |
 | -planner and tl | 454 / 1,103 | 391 / 710 | 498 / 1,030 | 838 / 33 / 116 | 6,220 / 6,420 |
 At minute 12 all five cells have 0 unanswered requests (the p90 column is clean); unanswered rows occur only at the ends of runs (minutes 13 to 19; minute 19 is end-of-run censoring, biased low). The A/A pair differs by 68 ms at the minute-12 p90 (960 vs 1,028), by 7% in monitor-sent, and moves recall defer 40 to 24 and reject 121 to 97: the run-to-run noise floor for these columns. -qp (1,005) and -planner and tl (1,030) are inside it; -admission (804) is 224 ms below the B3 cell, outside it, with far fewer recall defers and rejects (4 and 57 vs 24 to 40 and 97 to 121) and more recalls admitted to the cloud (897 vs 832 to 857). Reading (single cells; mechanism not tested): with admission off, recalls that admission would have deferred or rejected were sent to the cloud, and the server did not queue (first-token p90 at minute 12 did not rise), which fits the pooled gain (+101 vs +91 and +93); this says that at n32 on seed 4 the admission rule is conservative; it does not say it is useless in other conditions. n_requests in the CSV includes touch/state rows; -planner and tl has none (about 7.3k rows vs about 11.5k elsewhere): not missing data.
+
+
+## RESULTS, seed 5 (n32 `_L3_epg_rq30`; 905 units = 193 robot + 712 SS; device floor 424; queue B, GPU 3, 00:15 to 02:03 host time; all cells valid)
+Units: 193 robot + 712 SS = 905; device floor 424 (pooled minus gain: 517 - 93); figdata.cell_core.
+| cell | removed | robot | SS | pooled | gain over device | dashcam | n_err |
+|---|---|---|---|---|---|---|---|
+| full cand-tl `_qp` (the B3 cell) | none | 102/193 | 415/712 | 517 | +93 | 0.246 | 0 |
+| cand-tl `_qp` A/A repeat | none | 101/193 | 416/712 | 517 | +93 | 0.244 | 1 |
+| -qp (`_loo-nq`) | question-first uplink | 101/193 | 411/712 | 512 | +88 | 0.218 | 1 |
+| -admission (`loo-noadm`) | load-aware admission B | 79/193 | 411/712 | 490 | +66 | 0.222 | 1 |
+| -planner and tl (`loo-noplantl`) | planner AND tl | 101/193 | 408/712 | 509 | +85 | 0.254 | 0 |
+A/A noise band at seed 5: 0 pooled points (517 vs 517; robot 102 vs 101; SS 415 vs 416; dashcam 0.246 vs 0.244). The seed-4 A/A band was 2 pooled points; with only one repeat pair per seed the band is a weak estimate. At seed 5: -qp (-5), -admission (-27) and -planner and tl (-8) all fall BELOW the full cell (outside a band of 0 to 2 points); -admission is the large one, in the DEGRADING direction: robot 79 vs 101 to 102, 23 fewer correct-by-deadline robot answers.
+First-token latency and recall admission (`research/d356_reports/loo_n32_seed5_metrics.md`): minute-12 p90 (ms): full 962, A/A 951, -qp 1,437, -admission 1,714, -planner and tl 916; minute-3 p90: full 739, A/A 786, -qp 963, -admission 3,584 (a standing queue early), -planner and tl 748; recall admit / defer / reject: full 846 / 30 / 59, A/A 840 / 32 / 65, -qp 826 / 48 / 79, -admission 867 / 3 / 38, -planner and tl 834 / 40 / 71. Without admission at seed 5 the cell admitted more recalls to the cloud (867 vs 840 to 846), rejected fewer (38 vs 59 to 65) and its first-token latency rose (p90 3.6 s at minute 3, 1.7 s at minute 12): the pre-registered H1 direction (removing admission moves COVEX toward queueing) at this seed. Sanity checks (H100 counters): -admission la_arrival_evals = 0; -planner and tl state_decisions 0, state_deviations 0, state_touch_emitted 0, submitted_touch 0, KEEP_GPU_WARM and touch_* absent; -qp: no flag in the harness argv; live tl counters in full and A/A cells: touch_issued 5,457 and 5,359, touch_guard consulted / allowed 8 / 8 and 15 / 15, pb_resyncs 11,824 and 11,845.
+
+## TWO SEEDS SIDE BY SIDE (gain over device, pooled): full cand-tl (A/A): seed 4 +91 (+93), seed 5 +93 (+93); -qp +95, +88; -admission +101, +66; -planner and tl +110, +85.
+Differences vs full COVEX (mean of the two full cells per seed): -qp seed 4 +3, seed 5 -5; -admission seed 4 +9, seed 5 -27; -planner and tl seed 4 +18, seed 5 -8. THE SIGN OF EVERY REMOVAL'S EFFECT DIFFERS BETWEEN SEEDS 4 AND 5: no removal has a consistent direction across the two seeds, and the seed-4 improvement of removing the planner and tl (and admission) did not replicate at seed 5. Seed 7 (queued last) is the third seed; the per-seed mean difference with a 95% Student-t interval over three seeds (df 2, t = 4.303) is computed when it lands; with two seeds the interval is not informative (df 1, t = 12.7) and is not reported.
