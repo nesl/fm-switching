@@ -1,0 +1,782 @@
+# HELP python_gc_objects_collected_total Objects collected during gc
+# TYPE python_gc_objects_collected_total counter
+python_gc_objects_collected_total{generation="0"} 173256.0
+python_gc_objects_collected_total{generation="1"} 77754.0
+python_gc_objects_collected_total{generation="2"} 27045.0
+# HELP python_gc_objects_uncollectable_total Uncollectable objects found during GC
+# TYPE python_gc_objects_uncollectable_total counter
+python_gc_objects_uncollectable_total{generation="0"} 0.0
+python_gc_objects_uncollectable_total{generation="1"} 0.0
+python_gc_objects_uncollectable_total{generation="2"} 0.0
+# HELP python_gc_collections_total Number of times this generation was collected
+# TYPE python_gc_collections_total counter
+python_gc_collections_total{generation="0"} 5666.0
+python_gc_collections_total{generation="1"} 516.0
+python_gc_collections_total{generation="2"} 31.0
+# HELP python_info Python platform information
+# TYPE python_info gauge
+python_info{implementation="CPython",major="3",minor="10",patchlevel="12",version="3.10.12"} 1.0
+# HELP process_virtual_memory_bytes Virtual memory size in bytes.
+# TYPE process_virtual_memory_bytes gauge
+process_virtual_memory_bytes 1.7794514944e+10
+# HELP process_resident_memory_bytes Resident memory size in bytes.
+# TYPE process_resident_memory_bytes gauge
+process_resident_memory_bytes 2.733305856e+09
+# HELP process_start_time_seconds Start time of the process since unix epoch in seconds.
+# TYPE process_start_time_seconds gauge
+process_start_time_seconds 1.79606047772e+09
+# HELP process_cpu_seconds_total Total user and system CPU time spent in seconds.
+# TYPE process_cpu_seconds_total counter
+process_cpu_seconds_total 216.24
+# HELP process_open_fds Number of open file descriptors.
+# TYPE process_open_fds gauge
+process_open_fds 74.0
+# HELP process_max_fds Maximum number of open file descriptors.
+# TYPE process_max_fds gauge
+process_max_fds 1.048576e+06
+# HELP vllm:kv_offload_total_bytes_total Number of bytes offloaded by KV connector
+# TYPE vllm:kv_offload_total_bytes_total counter
+vllm:kv_offload_total_bytes_total{engine="0",model_name="32BI",transfer_type="CPU_to_GPU"} 3.990880256e+10
+vllm:kv_offload_total_bytes_total{engine="0",model_name="32BI",transfer_type="GPU_to_CPU"} 7.201619968e+11
+# HELP vllm:kv_offload_total_bytes_created Number of bytes offloaded by KV connector
+# TYPE vllm:kv_offload_total_bytes_created gauge
+vllm:kv_offload_total_bytes_created{engine="0",model_name="32BI",transfer_type="CPU_to_GPU"} 1.796060540719136e+09
+vllm:kv_offload_total_bytes_created{engine="0",model_name="32BI",transfer_type="GPU_to_CPU"} 1.7960605407192373e+09
+# HELP vllm:kv_offload_total_time_total Total time measured by all KV offloading operations
+# TYPE vllm:kv_offload_total_time_total counter
+vllm:kv_offload_total_time_total{engine="0",model_name="32BI",transfer_type="CPU_to_GPU"} 0.8264109077453613
+vllm:kv_offload_total_time_total{engine="0",model_name="32BI",transfer_type="GPU_to_CPU"} 18.582814091682458
+# HELP vllm:kv_offload_total_time_created Total time measured by all KV offloading operations
+# TYPE vllm:kv_offload_total_time_created gauge
+vllm:kv_offload_total_time_created{engine="0",model_name="32BI",transfer_type="CPU_to_GPU"} 1.7960605407191558e+09
+vllm:kv_offload_total_time_created{engine="0",model_name="32BI",transfer_type="GPU_to_CPU"} 1.796060540719251e+09
+# HELP vllm:kv_offload_size Histogram of KV offload transfer size, in bytes.
+# TYPE vllm:kv_offload_size histogram
+vllm:kv_offload_size_bucket{engine="0",le="1e+06",model_name="32BI",transfer_type="CPU_to_GPU"} 0.0
+vllm:kv_offload_size_bucket{engine="0",le="5e+06",model_name="32BI",transfer_type="CPU_to_GPU"} 0.0
+vllm:kv_offload_size_bucket{engine="0",le="1e+07",model_name="32BI",transfer_type="CPU_to_GPU"} 0.0
+vllm:kv_offload_size_bucket{engine="0",le="2e+07",model_name="32BI",transfer_type="CPU_to_GPU"} 0.0
+vllm:kv_offload_size_bucket{engine="0",le="4e+07",model_name="32BI",transfer_type="CPU_to_GPU"} 0.0
+vllm:kv_offload_size_bucket{engine="0",le="6e+07",model_name="32BI",transfer_type="CPU_to_GPU"} 0.0
+vllm:kv_offload_size_bucket{engine="0",le="8e+07",model_name="32BI",transfer_type="CPU_to_GPU"} 0.0
+vllm:kv_offload_size_bucket{engine="0",le="1e+08",model_name="32BI",transfer_type="CPU_to_GPU"} 0.0
+vllm:kv_offload_size_bucket{engine="0",le="1.5e+08",model_name="32BI",transfer_type="CPU_to_GPU"} 0.0
+vllm:kv_offload_size_bucket{engine="0",le="2e+08",model_name="32BI",transfer_type="CPU_to_GPU"} 0.0
+vllm:kv_offload_size_bucket{engine="0",le="+Inf",model_name="32BI",transfer_type="CPU_to_GPU"} 12.0
+vllm:kv_offload_size_count{engine="0",model_name="32BI",transfer_type="CPU_to_GPU"} 12.0
+vllm:kv_offload_size_sum{engine="0",model_name="32BI",transfer_type="CPU_to_GPU"} 3.990880256e+10
+vllm:kv_offload_size_bucket{engine="0",le="1e+06",model_name="32BI",transfer_type="GPU_to_CPU"} 0.0
+vllm:kv_offload_size_bucket{engine="0",le="5e+06",model_name="32BI",transfer_type="GPU_to_CPU"} 0.0
+vllm:kv_offload_size_bucket{engine="0",le="1e+07",model_name="32BI",transfer_type="GPU_to_CPU"} 0.0
+vllm:kv_offload_size_bucket{engine="0",le="2e+07",model_name="32BI",transfer_type="GPU_to_CPU"} 0.0
+vllm:kv_offload_size_bucket{engine="0",le="4e+07",model_name="32BI",transfer_type="GPU_to_CPU"} 4.0
+vllm:kv_offload_size_bucket{engine="0",le="6e+07",model_name="32BI",transfer_type="GPU_to_CPU"} 13.0
+vllm:kv_offload_size_bucket{engine="0",le="8e+07",model_name="32BI",transfer_type="GPU_to_CPU"} 35.0
+vllm:kv_offload_size_bucket{engine="0",le="1e+08",model_name="32BI",transfer_type="GPU_to_CPU"} 2743.0
+vllm:kv_offload_size_bucket{engine="0",le="1.5e+08",model_name="32BI",transfer_type="GPU_to_CPU"} 2762.0
+vllm:kv_offload_size_bucket{engine="0",le="2e+08",model_name="32BI",transfer_type="GPU_to_CPU"} 2853.0
+vllm:kv_offload_size_bucket{engine="0",le="+Inf",model_name="32BI",transfer_type="GPU_to_CPU"} 3591.0
+vllm:kv_offload_size_count{engine="0",model_name="32BI",transfer_type="GPU_to_CPU"} 3591.0
+vllm:kv_offload_size_sum{engine="0",model_name="32BI",transfer_type="GPU_to_CPU"} 7.201619968e+11
+# HELP vllm:kv_offload_size_created Histogram of KV offload transfer size, in bytes.
+# TYPE vllm:kv_offload_size_created gauge
+vllm:kv_offload_size_created{engine="0",model_name="32BI",transfer_type="CPU_to_GPU"} 1.7960605407190347e+09
+vllm:kv_offload_size_created{engine="0",model_name="32BI",transfer_type="GPU_to_CPU"} 1.7960605407191782e+09
+# HELP vllm:kv_offload_cpu_cache_usage_perc Fraction of CPU KV-cache space currently pinned by active transfers (0.0 = idle, 1.0 = saturated). Sustained high values indicate transfers (stores or promotions) may be dropped due to insufficient capacity.
+# TYPE vllm:kv_offload_cpu_cache_usage_perc gauge
+vllm:kv_offload_cpu_cache_usage_perc{engine="0",model_name="32BI"} 0.055844907407407406
+# HELP vllm:kv_offload_cpu_cache_write_usage_perc Fraction of CPU KV-cache space currently pinned by in-flight stores that have not yet completed (0.0 = idle, 1.0 = saturated).
+# TYPE vllm:kv_offload_cpu_cache_write_usage_perc gauge
+vllm:kv_offload_cpu_cache_write_usage_perc{engine="0",model_name="32BI"} 0.055844907407407406
+# HELP vllm:kv_offload_cpu_cache_read_usage_perc Fraction of CPU KV-cache space currently pinned by in-flight loads that have not yet completed (0.0 = idle, 1.0 = saturated).
+# TYPE vllm:kv_offload_cpu_cache_read_usage_perc gauge
+vllm:kv_offload_cpu_cache_read_usage_perc{engine="0",model_name="32BI"} 0.0
+# HELP vllm:kv_offload_cpu_allocation_size Histogram of the number of CPU chunks requested by each KV offload prepare_store call.
+# TYPE vllm:kv_offload_cpu_allocation_size histogram
+vllm:kv_offload_cpu_allocation_size_bucket{engine="0",le="1.0",model_name="32BI"} 0.0
+vllm:kv_offload_cpu_allocation_size_bucket{engine="0",le="4.0",model_name="32BI"} 0.0
+vllm:kv_offload_cpu_allocation_size_bucket{engine="0",le="16.0",model_name="32BI"} 28.0
+vllm:kv_offload_cpu_allocation_size_bucket{engine="0",le="64.0",model_name="32BI"} 2860.0
+vllm:kv_offload_cpu_allocation_size_bucket{engine="0",le="256.0",model_name="32BI"} 3501.0
+vllm:kv_offload_cpu_allocation_size_bucket{engine="0",le="1024.0",model_name="32BI"} 3595.0
+vllm:kv_offload_cpu_allocation_size_bucket{engine="0",le="4096.0",model_name="32BI"} 3595.0
+vllm:kv_offload_cpu_allocation_size_bucket{engine="0",le="16384.0",model_name="32BI"} 3595.0
+vllm:kv_offload_cpu_allocation_size_bucket{engine="0",le="65536.0",model_name="32BI"} 3595.0
+vllm:kv_offload_cpu_allocation_size_bucket{engine="0",le="262144.0",model_name="32BI"} 3595.0
+vllm:kv_offload_cpu_allocation_size_bucket{engine="0",le="+Inf",model_name="32BI"} 3595.0
+vllm:kv_offload_cpu_allocation_size_count{engine="0",model_name="32BI"} 3595.0
+vllm:kv_offload_cpu_allocation_size_sum{engine="0",model_name="32BI"} 172086.0
+# HELP vllm:kv_offload_cpu_allocation_size_created Histogram of the number of CPU chunks requested by each KV offload prepare_store call.
+# TYPE vllm:kv_offload_cpu_allocation_size_created gauge
+vllm:kv_offload_cpu_allocation_size_created{engine="0",model_name="32BI"} 1.7960605557072647e+09
+# HELP vllm:kv_offload_load_bytes_total Total bytes loaded from offload storage to GPU.
+# TYPE vllm:kv_offload_load_bytes_total counter
+vllm:kv_offload_load_bytes_total{engine="0",model_name="32BI"} 3.990880256e+10
+# HELP vllm:kv_offload_load_bytes_created Total bytes loaded from offload storage to GPU.
+# TYPE vllm:kv_offload_load_bytes_created gauge
+vllm:kv_offload_load_bytes_created{engine="0",model_name="32BI"} 1.796060851842465e+09
+# HELP vllm:kv_offload_load_time_total Total load time from offload storage to GPU, in seconds.
+# TYPE vllm:kv_offload_load_time_total counter
+vllm:kv_offload_load_time_total{engine="0",model_name="32BI"} 0.8264109077453613
+# HELP vllm:kv_offload_load_time_created Total load time from offload storage to GPU, in seconds.
+# TYPE vllm:kv_offload_load_time_created gauge
+vllm:kv_offload_load_time_created{engine="0",model_name="32BI"} 1.7960608518424957e+09
+# HELP vllm:kv_offload_load_size Histogram of KV offload load operation size, in bytes.
+# TYPE vllm:kv_offload_load_size histogram
+vllm:kv_offload_load_size_bucket{engine="0",le="1e+06",model_name="32BI"} 0.0
+vllm:kv_offload_load_size_bucket{engine="0",le="5e+06",model_name="32BI"} 0.0
+vllm:kv_offload_load_size_bucket{engine="0",le="1e+07",model_name="32BI"} 0.0
+vllm:kv_offload_load_size_bucket{engine="0",le="2e+07",model_name="32BI"} 0.0
+vllm:kv_offload_load_size_bucket{engine="0",le="4e+07",model_name="32BI"} 0.0
+vllm:kv_offload_load_size_bucket{engine="0",le="6e+07",model_name="32BI"} 0.0
+vllm:kv_offload_load_size_bucket{engine="0",le="8e+07",model_name="32BI"} 0.0
+vllm:kv_offload_load_size_bucket{engine="0",le="1e+08",model_name="32BI"} 0.0
+vllm:kv_offload_load_size_bucket{engine="0",le="1.5e+08",model_name="32BI"} 0.0
+vllm:kv_offload_load_size_bucket{engine="0",le="2e+08",model_name="32BI"} 0.0
+vllm:kv_offload_load_size_bucket{engine="0",le="+Inf",model_name="32BI"} 12.0
+vllm:kv_offload_load_size_count{engine="0",model_name="32BI"} 12.0
+vllm:kv_offload_load_size_sum{engine="0",model_name="32BI"} 3.990880256e+10
+# HELP vllm:kv_offload_load_size_created Histogram of KV offload load operation size, in bytes.
+# TYPE vllm:kv_offload_load_size_created gauge
+vllm:kv_offload_load_size_created{engine="0",model_name="32BI"} 1.7960608518425395e+09
+# HELP vllm:kv_offload_store_bytes_total Total bytes stored from GPU to offload storage.
+# TYPE vllm:kv_offload_store_bytes_total counter
+vllm:kv_offload_store_bytes_total{engine="0",model_name="32BI"} 7.201619968e+11
+# HELP vllm:kv_offload_store_bytes_created Total bytes stored from GPU to offload storage.
+# TYPE vllm:kv_offload_store_bytes_created gauge
+vllm:kv_offload_store_bytes_created{engine="0",model_name="32BI"} 1.7960605557089849e+09
+# HELP vllm:kv_offload_store_time_total Total store time from GPU to offload storage, in seconds.
+# TYPE vllm:kv_offload_store_time_total counter
+vllm:kv_offload_store_time_total{engine="0",model_name="32BI"} 18.582814091682458
+# HELP vllm:kv_offload_store_time_created Total store time from GPU to offload storage, in seconds.
+# TYPE vllm:kv_offload_store_time_created gauge
+vllm:kv_offload_store_time_created{engine="0",model_name="32BI"} 1.7960605557090023e+09
+# HELP vllm:kv_offload_store_size Histogram of KV offload store operation size, in bytes.
+# TYPE vllm:kv_offload_store_size histogram
+vllm:kv_offload_store_size_bucket{engine="0",le="1e+06",model_name="32BI"} 0.0
+vllm:kv_offload_store_size_bucket{engine="0",le="5e+06",model_name="32BI"} 0.0
+vllm:kv_offload_store_size_bucket{engine="0",le="1e+07",model_name="32BI"} 0.0
+vllm:kv_offload_store_size_bucket{engine="0",le="2e+07",model_name="32BI"} 0.0
+vllm:kv_offload_store_size_bucket{engine="0",le="4e+07",model_name="32BI"} 4.0
+vllm:kv_offload_store_size_bucket{engine="0",le="6e+07",model_name="32BI"} 13.0
+vllm:kv_offload_store_size_bucket{engine="0",le="8e+07",model_name="32BI"} 35.0
+vllm:kv_offload_store_size_bucket{engine="0",le="1e+08",model_name="32BI"} 2743.0
+vllm:kv_offload_store_size_bucket{engine="0",le="1.5e+08",model_name="32BI"} 2762.0
+vllm:kv_offload_store_size_bucket{engine="0",le="2e+08",model_name="32BI"} 2853.0
+vllm:kv_offload_store_size_bucket{engine="0",le="+Inf",model_name="32BI"} 3591.0
+vllm:kv_offload_store_size_count{engine="0",model_name="32BI"} 3591.0
+vllm:kv_offload_store_size_sum{engine="0",model_name="32BI"} 7.201619968e+11
+# HELP vllm:kv_offload_store_size_created Histogram of KV offload store operation size, in bytes.
+# TYPE vllm:kv_offload_store_size_created gauge
+vllm:kv_offload_store_size_created{engine="0",model_name="32BI"} 1.7960605557090232e+09
+# HELP vllm:kv_offload_lookup_sync_delay_seconds Histogram of the time spent in a single offload lookup call, in seconds.
+# TYPE vllm:kv_offload_lookup_sync_delay_seconds histogram
+vllm:kv_offload_lookup_sync_delay_seconds_bucket{engine="0",le="1e-05",model_name="32BI"} 788.0
+vllm:kv_offload_lookup_sync_delay_seconds_bucket{engine="0",le="5e-05",model_name="32BI"} 3531.0
+vllm:kv_offload_lookup_sync_delay_seconds_bucket{engine="0",le="0.0001",model_name="32BI"} 3541.0
+vllm:kv_offload_lookup_sync_delay_seconds_bucket{engine="0",le="0.0005",model_name="32BI"} 3549.0
+vllm:kv_offload_lookup_sync_delay_seconds_bucket{engine="0",le="0.001",model_name="32BI"} 3551.0
+vllm:kv_offload_lookup_sync_delay_seconds_bucket{engine="0",le="0.005",model_name="32BI"} 3557.0
+vllm:kv_offload_lookup_sync_delay_seconds_bucket{engine="0",le="0.01",model_name="32BI"} 3557.0
+vllm:kv_offload_lookup_sync_delay_seconds_bucket{engine="0",le="0.05",model_name="32BI"} 3557.0
+vllm:kv_offload_lookup_sync_delay_seconds_bucket{engine="0",le="0.1",model_name="32BI"} 3557.0
+vllm:kv_offload_lookup_sync_delay_seconds_bucket{engine="0",le="0.5",model_name="32BI"} 3557.0
+vllm:kv_offload_lookup_sync_delay_seconds_bucket{engine="0",le="1.0",model_name="32BI"} 3557.0
+vllm:kv_offload_lookup_sync_delay_seconds_bucket{engine="0",le="+Inf",model_name="32BI"} 3557.0
+vllm:kv_offload_lookup_sync_delay_seconds_count{engine="0",model_name="32BI"} 3557.0
+vllm:kv_offload_lookup_sync_delay_seconds_sum{engine="0",model_name="32BI"} 0.08169015310704708
+# HELP vllm:kv_offload_lookup_sync_delay_seconds_created Histogram of the time spent in a single offload lookup call, in seconds.
+# TYPE vllm:kv_offload_lookup_sync_delay_seconds_created gauge
+vllm:kv_offload_lookup_sync_delay_seconds_created{engine="0",model_name="32BI"} 1.7960605557071981e+09
+# HELP vllm:kv_offload_lookup_async_delay_seconds Histogram of time between a request's offload lookup first deferring and the following lookup resolving, or request finish, in seconds.
+# TYPE vllm:kv_offload_lookup_async_delay_seconds histogram
+vllm:kv_offload_lookup_async_delay_seconds_bucket{engine="0",le="0.0001",model_name="32BI"} 0.0
+vllm:kv_offload_lookup_async_delay_seconds_bucket{engine="0",le="0.0005",model_name="32BI"} 0.0
+vllm:kv_offload_lookup_async_delay_seconds_bucket{engine="0",le="0.001",model_name="32BI"} 0.0
+vllm:kv_offload_lookup_async_delay_seconds_bucket{engine="0",le="0.005",model_name="32BI"} 0.0
+vllm:kv_offload_lookup_async_delay_seconds_bucket{engine="0",le="0.01",model_name="32BI"} 0.0
+vllm:kv_offload_lookup_async_delay_seconds_bucket{engine="0",le="0.05",model_name="32BI"} 0.0
+vllm:kv_offload_lookup_async_delay_seconds_bucket{engine="0",le="0.1",model_name="32BI"} 0.0
+vllm:kv_offload_lookup_async_delay_seconds_bucket{engine="0",le="0.5",model_name="32BI"} 0.0
+vllm:kv_offload_lookup_async_delay_seconds_bucket{engine="0",le="1.0",model_name="32BI"} 0.0
+vllm:kv_offload_lookup_async_delay_seconds_bucket{engine="0",le="5.0",model_name="32BI"} 1.0
+vllm:kv_offload_lookup_async_delay_seconds_bucket{engine="0",le="10.0",model_name="32BI"} 1.0
+vllm:kv_offload_lookup_async_delay_seconds_bucket{engine="0",le="+Inf",model_name="32BI"} 1.0
+vllm:kv_offload_lookup_async_delay_seconds_count{engine="0",model_name="32BI"} 1.0
+vllm:kv_offload_lookup_async_delay_seconds_sum{engine="0",model_name="32BI"} 4.336286438629031
+# HELP vllm:kv_offload_lookup_async_delay_seconds_created Histogram of time between a request's offload lookup first deferring and the following lookup resolving, or request finish, in seconds.
+# TYPE vllm:kv_offload_lookup_async_delay_seconds_created gauge
+vllm:kv_offload_lookup_async_delay_seconds_created{engine="0",model_name="32BI"} 1.796061410060642e+09
+# HELP vllm:kv_offload_allocation_failure_total Number of KV offload store allocation attempts that failed.
+# TYPE vllm:kv_offload_allocation_failure_total counter
+# HELP vllm:estimated_flops_per_gpu_total Estimated number of floating point operations per GPU (for Model Flops Utilization calculations).
+# TYPE vllm:estimated_flops_per_gpu_total counter
+vllm:estimated_flops_per_gpu_total{engine="0",model_name="32BI"} 0.0
+# HELP vllm:estimated_flops_per_gpu_created Estimated number of floating point operations per GPU (for Model Flops Utilization calculations).
+# TYPE vllm:estimated_flops_per_gpu_created gauge
+vllm:estimated_flops_per_gpu_created{engine="0",model_name="32BI"} 1.7960605408151658e+09
+# HELP vllm:estimated_read_bytes_per_gpu_total Estimated number of bytes read from memory per GPU (for Model Flops Utilization calculations).
+# TYPE vllm:estimated_read_bytes_per_gpu_total counter
+vllm:estimated_read_bytes_per_gpu_total{engine="0",model_name="32BI"} 0.0
+# HELP vllm:estimated_read_bytes_per_gpu_created Estimated number of bytes read from memory per GPU (for Model Flops Utilization calculations).
+# TYPE vllm:estimated_read_bytes_per_gpu_created gauge
+vllm:estimated_read_bytes_per_gpu_created{engine="0",model_name="32BI"} 1.7960605408152177e+09
+# HELP vllm:estimated_write_bytes_per_gpu_total Estimated number of bytes written to memory per GPU (for Model Flops Utilization calculations).
+# TYPE vllm:estimated_write_bytes_per_gpu_total counter
+vllm:estimated_write_bytes_per_gpu_total{engine="0",model_name="32BI"} 0.0
+# HELP vllm:estimated_write_bytes_per_gpu_created Estimated number of bytes written to memory per GPU (for Model Flops Utilization calculations).
+# TYPE vllm:estimated_write_bytes_per_gpu_created gauge
+vllm:estimated_write_bytes_per_gpu_created{engine="0",model_name="32BI"} 1.7960605408152368e+09
+# HELP vllm:num_requests_running Number of requests in model execution batches.
+# TYPE vllm:num_requests_running gauge
+vllm:num_requests_running{engine="0",model_name="32BI"} 4.0
+# HELP vllm:num_requests_waiting Number of requests waiting to be processed.
+# TYPE vllm:num_requests_waiting gauge
+vllm:num_requests_waiting{engine="0",model_name="32BI"} 0.0
+# HELP vllm:num_requests_waiting_by_reason Number of waiting requests by reason. Reason labels: 'capacity' = waiting for scheduling capacity; 'deferred' = deferred by transient constraints (LoRA budget, KV transfer, blocked status). Sum of all reasons equals vllm:num_requests_waiting.
+# TYPE vllm:num_requests_waiting_by_reason gauge
+vllm:num_requests_waiting_by_reason{engine="0",model_name="32BI",reason="capacity"} 0.0
+vllm:num_requests_waiting_by_reason{engine="0",model_name="32BI",reason="deferred"} 0.0
+# HELP vllm:engine_sleep_state Engine sleep state; awake = 0 means engine is sleeping; awake = 1 means engine is awake; weights_offloaded = 1 means sleep level 1; discard_all = 1 means sleep level 2.
+# TYPE vllm:engine_sleep_state gauge
+vllm:engine_sleep_state{engine="0",model_name="32BI",sleep_state="awake"} 1.0
+vllm:engine_sleep_state{engine="0",model_name="32BI",sleep_state="weights_offloaded"} 0.0
+vllm:engine_sleep_state{engine="0",model_name="32BI",sleep_state="discard_all"} 0.0
+# HELP vllm:kv_cache_usage_perc KV-cache usage. 1 means 100 percent usage.
+# TYPE vllm:kv_cache_usage_perc gauge
+vllm:kv_cache_usage_perc{engine="0",model_name="32BI"} 0.24459699974574112
+# HELP vllm:prefix_cache_queries_total Prefix cache queries, in terms of number of queried tokens.
+# TYPE vllm:prefix_cache_queries_total counter
+vllm:prefix_cache_queries_total{engine="0",model_name="32BI"} 1.3864275e+07
+# HELP vllm:prefix_cache_queries_created Prefix cache queries, in terms of number of queried tokens.
+# TYPE vllm:prefix_cache_queries_created gauge
+vllm:prefix_cache_queries_created{engine="0",model_name="32BI"} 1.7960605408154318e+09
+# HELP vllm:prefix_cache_hits_total Prefix cache hits, in terms of number of cached tokens.
+# TYPE vllm:prefix_cache_hits_total counter
+vllm:prefix_cache_hits_total{engine="0",model_name="32BI"} 1.090488e+07
+# HELP vllm:prefix_cache_hits_created Prefix cache hits, in terms of number of cached tokens.
+# TYPE vllm:prefix_cache_hits_created gauge
+vllm:prefix_cache_hits_created{engine="0",model_name="32BI"} 1.7960605408154488e+09
+# HELP vllm:external_prefix_cache_queries_total External prefix cache queries from KV connector cross-instance cache sharing, in terms of number of queried tokens.
+# TYPE vllm:external_prefix_cache_queries_total counter
+vllm:external_prefix_cache_queries_total{engine="0",model_name="32BI"} 2.959395e+06
+# HELP vllm:external_prefix_cache_queries_created External prefix cache queries from KV connector cross-instance cache sharing, in terms of number of queried tokens.
+# TYPE vllm:external_prefix_cache_queries_created gauge
+vllm:external_prefix_cache_queries_created{engine="0",model_name="32BI"} 1.7960605408154645e+09
+# HELP vllm:external_prefix_cache_hits_total External prefix cache hits from KV connector cross-instance cache sharing, in terms of number of cached tokens.
+# TYPE vllm:external_prefix_cache_hits_total counter
+vllm:external_prefix_cache_hits_total{engine="0",model_name="32BI"} 152240.0
+# HELP vllm:external_prefix_cache_hits_created External prefix cache hits from KV connector cross-instance cache sharing, in terms of number of cached tokens.
+# TYPE vllm:external_prefix_cache_hits_created gauge
+vllm:external_prefix_cache_hits_created{engine="0",model_name="32BI"} 1.7960605408154795e+09
+# HELP vllm:mm_cache_queries_total Multi-modal cache queries, in terms of number of queried items.
+# TYPE vllm:mm_cache_queries_total counter
+vllm:mm_cache_queries_total{engine="0",model_name="32BI"} 47172.0
+# HELP vllm:mm_cache_queries_created Multi-modal cache queries, in terms of number of queried items.
+# TYPE vllm:mm_cache_queries_created gauge
+vllm:mm_cache_queries_created{engine="0",model_name="32BI"} 1.7960605408154924e+09
+# HELP vllm:mm_cache_hits_total Multi-modal cache hits, in terms of number of cached items.
+# TYPE vllm:mm_cache_hits_total counter
+vllm:mm_cache_hits_total{engine="0",model_name="32BI"} 38529.0
+# HELP vllm:mm_cache_hits_created Multi-modal cache hits, in terms of number of cached items.
+# TYPE vllm:mm_cache_hits_created gauge
+vllm:mm_cache_hits_created{engine="0",model_name="32BI"} 1.7960605408155057e+09
+# HELP vllm:num_preemptions_total Cumulative number of preemption from the engine.
+# TYPE vllm:num_preemptions_total counter
+vllm:num_preemptions_total{engine="0",model_name="32BI"} 3.0
+# HELP vllm:num_preemptions_created Cumulative number of preemption from the engine.
+# TYPE vllm:num_preemptions_created gauge
+vllm:num_preemptions_created{engine="0",model_name="32BI"} 1.796060540815518e+09
+# HELP vllm:prompt_tokens_total Number of prefill tokens processed.
+# TYPE vllm:prompt_tokens_total counter
+vllm:prompt_tokens_total{engine="0",model_name="32BI"} 1.3858149e+07
+# HELP vllm:prompt_tokens_created Number of prefill tokens processed.
+# TYPE vllm:prompt_tokens_created gauge
+vllm:prompt_tokens_created{engine="0",model_name="32BI"} 1.7960605408155303e+09
+# HELP vllm:prompt_tokens_by_source_total Number of prompt tokens by source.
+# TYPE vllm:prompt_tokens_by_source_total counter
+vllm:prompt_tokens_by_source_total{engine="0",model_name="32BI",source="local_compute"} 2.806789e+06
+vllm:prompt_tokens_by_source_total{engine="0",model_name="32BI",source="local_cache_hit"} 1.089912e+07
+vllm:prompt_tokens_by_source_total{engine="0",model_name="32BI",source="external_kv_transfer"} 152240.0
+# HELP vllm:prompt_tokens_by_source_created Number of prompt tokens by source.
+# TYPE vllm:prompt_tokens_by_source_created gauge
+vllm:prompt_tokens_by_source_created{engine="0",model_name="32BI",source="local_compute"} 1.7960605408155482e+09
+vllm:prompt_tokens_by_source_created{engine="0",model_name="32BI",source="local_cache_hit"} 1.7960605408155544e+09
+vllm:prompt_tokens_by_source_created{engine="0",model_name="32BI",source="external_kv_transfer"} 1.79606054081556e+09
+# HELP vllm:prompt_tokens_cached_total Number of cached prompt tokens (local + external).
+# TYPE vllm:prompt_tokens_cached_total counter
+vllm:prompt_tokens_cached_total{engine="0",model_name="32BI"} 1.105136e+07
+# HELP vllm:prompt_tokens_cached_created Number of cached prompt tokens (local + external).
+# TYPE vllm:prompt_tokens_cached_created gauge
+vllm:prompt_tokens_cached_created{engine="0",model_name="32BI"} 1.7960605408155723e+09
+# HELP vllm:generation_tokens_total Number of generation tokens processed.
+# TYPE vllm:generation_tokens_total counter
+vllm:generation_tokens_total{engine="0",model_name="32BI"} 7672.0
+# HELP vllm:generation_tokens_created Number of generation tokens processed.
+# TYPE vllm:generation_tokens_created gauge
+vllm:generation_tokens_created{engine="0",model_name="32BI"} 1.7960605408155842e+09
+# HELP vllm:request_success_total Count of successfully processed requests.
+# TYPE vllm:request_success_total counter
+vllm:request_success_total{engine="0",finished_reason="stop",model_name="32BI"} 3545.0
+vllm:request_success_total{engine="0",finished_reason="length",model_name="32BI"} 1.0
+vllm:request_success_total{engine="0",finished_reason="abort",model_name="32BI"} 0.0
+vllm:request_success_total{engine="0",finished_reason="error",model_name="32BI"} 0.0
+vllm:request_success_total{engine="0",finished_reason="repetition",model_name="32BI"} 0.0
+# HELP vllm:request_success_created Count of successfully processed requests.
+# TYPE vllm:request_success_created gauge
+vllm:request_success_created{engine="0",finished_reason="stop",model_name="32BI"} 1.7960605408156183e+09
+vllm:request_success_created{engine="0",finished_reason="length",model_name="32BI"} 1.7960605408156261e+09
+vllm:request_success_created{engine="0",finished_reason="abort",model_name="32BI"} 1.7960605408156333e+09
+vllm:request_success_created{engine="0",finished_reason="error",model_name="32BI"} 1.7960605408156402e+09
+vllm:request_success_created{engine="0",finished_reason="repetition",model_name="32BI"} 1.7960605408156502e+09
+# HELP vllm:request_prompt_tokens Number of prefill tokens processed.
+# TYPE vllm:request_prompt_tokens histogram
+vllm:request_prompt_tokens_bucket{engine="0",le="1.0",model_name="32BI"} 0.0
+vllm:request_prompt_tokens_bucket{engine="0",le="2.0",model_name="32BI"} 0.0
+vllm:request_prompt_tokens_bucket{engine="0",le="5.0",model_name="32BI"} 0.0
+vllm:request_prompt_tokens_bucket{engine="0",le="10.0",model_name="32BI"} 0.0
+vllm:request_prompt_tokens_bucket{engine="0",le="20.0",model_name="32BI"} 0.0
+vllm:request_prompt_tokens_bucket{engine="0",le="50.0",model_name="32BI"} 0.0
+vllm:request_prompt_tokens_bucket{engine="0",le="100.0",model_name="32BI"} 0.0
+vllm:request_prompt_tokens_bucket{engine="0",le="200.0",model_name="32BI"} 0.0
+vllm:request_prompt_tokens_bucket{engine="0",le="500.0",model_name="32BI"} 69.0
+vllm:request_prompt_tokens_bucket{engine="0",le="1000.0",model_name="32BI"} 72.0
+vllm:request_prompt_tokens_bucket{engine="0",le="2000.0",model_name="32BI"} 754.0
+vllm:request_prompt_tokens_bucket{engine="0",le="5000.0",model_name="32BI"} 2479.0
+vllm:request_prompt_tokens_bucket{engine="0",le="10000.0",model_name="32BI"} 3504.0
+vllm:request_prompt_tokens_bucket{engine="0",le="20000.0",model_name="32BI"} 3524.0
+vllm:request_prompt_tokens_bucket{engine="0",le="+Inf",model_name="32BI"} 3546.0
+vllm:request_prompt_tokens_count{engine="0",model_name="32BI"} 3546.0
+vllm:request_prompt_tokens_sum{engine="0",model_name="32BI"} 1.3842813e+07
+# HELP vllm:request_prompt_tokens_created Number of prefill tokens processed.
+# TYPE vllm:request_prompt_tokens_created gauge
+vllm:request_prompt_tokens_created{engine="0",model_name="32BI"} 1.7960605408156955e+09
+# HELP vllm:request_generation_tokens Number of generation tokens processed.
+# TYPE vllm:request_generation_tokens histogram
+vllm:request_generation_tokens_bucket{engine="0",le="1.0",model_name="32BI"} 0.0
+vllm:request_generation_tokens_bucket{engine="0",le="2.0",model_name="32BI"} 3483.0
+vllm:request_generation_tokens_bucket{engine="0",le="5.0",model_name="32BI"} 3483.0
+vllm:request_generation_tokens_bucket{engine="0",le="10.0",model_name="32BI"} 3486.0
+vllm:request_generation_tokens_bucket{engine="0",le="20.0",model_name="32BI"} 3545.0
+vllm:request_generation_tokens_bucket{engine="0",le="50.0",model_name="32BI"} 3546.0
+vllm:request_generation_tokens_bucket{engine="0",le="100.0",model_name="32BI"} 3546.0
+vllm:request_generation_tokens_bucket{engine="0",le="200.0",model_name="32BI"} 3546.0
+vllm:request_generation_tokens_bucket{engine="0",le="500.0",model_name="32BI"} 3546.0
+vllm:request_generation_tokens_bucket{engine="0",le="1000.0",model_name="32BI"} 3546.0
+vllm:request_generation_tokens_bucket{engine="0",le="2000.0",model_name="32BI"} 3546.0
+vllm:request_generation_tokens_bucket{engine="0",le="5000.0",model_name="32BI"} 3546.0
+vllm:request_generation_tokens_bucket{engine="0",le="10000.0",model_name="32BI"} 3546.0
+vllm:request_generation_tokens_bucket{engine="0",le="20000.0",model_name="32BI"} 3546.0
+vllm:request_generation_tokens_bucket{engine="0",le="+Inf",model_name="32BI"} 3546.0
+vllm:request_generation_tokens_count{engine="0",model_name="32BI"} 3546.0
+vllm:request_generation_tokens_sum{engine="0",model_name="32BI"} 7669.0
+# HELP vllm:request_generation_tokens_created Number of generation tokens processed.
+# TYPE vllm:request_generation_tokens_created gauge
+vllm:request_generation_tokens_created{engine="0",model_name="32BI"} 1.7960605408157382e+09
+# HELP vllm:iteration_tokens_total Histogram of number of tokens per engine_step.
+# TYPE vllm:iteration_tokens_total histogram
+vllm:iteration_tokens_total_bucket{engine="0",le="1.0",model_name="32BI"} 2322.0
+vllm:iteration_tokens_total_bucket{engine="0",le="8.0",model_name="32BI"} 2535.0
+vllm:iteration_tokens_total_bucket{engine="0",le="16.0",model_name="32BI"} 2535.0
+vllm:iteration_tokens_total_bucket{engine="0",le="32.0",model_name="32BI"} 2535.0
+vllm:iteration_tokens_total_bucket{engine="0",le="64.0",model_name="32BI"} 2535.0
+vllm:iteration_tokens_total_bucket{engine="0",le="128.0",model_name="32BI"} 2535.0
+vllm:iteration_tokens_total_bucket{engine="0",le="256.0",model_name="32BI"} 2537.0
+vllm:iteration_tokens_total_bucket{engine="0",le="512.0",model_name="32BI"} 4338.0
+vllm:iteration_tokens_total_bucket{engine="0",le="1024.0",model_name="32BI"} 4523.0
+vllm:iteration_tokens_total_bucket{engine="0",le="2048.0",model_name="32BI"} 4976.0
+vllm:iteration_tokens_total_bucket{engine="0",le="4096.0",model_name="32BI"} 5130.0
+vllm:iteration_tokens_total_bucket{engine="0",le="8192.0",model_name="32BI"} 5237.0
+vllm:iteration_tokens_total_bucket{engine="0",le="16384.0",model_name="32BI"} 5248.0
+vllm:iteration_tokens_total_bucket{engine="0",le="+Inf",model_name="32BI"} 5258.0
+vllm:iteration_tokens_total_count{engine="0",model_name="32BI"} 5258.0
+vllm:iteration_tokens_total_sum{engine="0",model_name="32BI"} 2.814461e+06
+# HELP vllm:iteration_tokens_total_created Histogram of number of tokens per engine_step.
+# TYPE vllm:iteration_tokens_total_created gauge
+vllm:iteration_tokens_total_created{engine="0",model_name="32BI"} 1.7960605408157728e+09
+# HELP vllm:request_max_num_generation_tokens Histogram of maximum number of requested generation tokens.
+# TYPE vllm:request_max_num_generation_tokens histogram
+vllm:request_max_num_generation_tokens_bucket{engine="0",le="1.0",model_name="32BI"} 0.0
+vllm:request_max_num_generation_tokens_bucket{engine="0",le="2.0",model_name="32BI"} 3483.0
+vllm:request_max_num_generation_tokens_bucket{engine="0",le="5.0",model_name="32BI"} 3483.0
+vllm:request_max_num_generation_tokens_bucket{engine="0",le="10.0",model_name="32BI"} 3486.0
+vllm:request_max_num_generation_tokens_bucket{engine="0",le="20.0",model_name="32BI"} 3545.0
+vllm:request_max_num_generation_tokens_bucket{engine="0",le="50.0",model_name="32BI"} 3546.0
+vllm:request_max_num_generation_tokens_bucket{engine="0",le="100.0",model_name="32BI"} 3546.0
+vllm:request_max_num_generation_tokens_bucket{engine="0",le="200.0",model_name="32BI"} 3546.0
+vllm:request_max_num_generation_tokens_bucket{engine="0",le="500.0",model_name="32BI"} 3546.0
+vllm:request_max_num_generation_tokens_bucket{engine="0",le="1000.0",model_name="32BI"} 3546.0
+vllm:request_max_num_generation_tokens_bucket{engine="0",le="2000.0",model_name="32BI"} 3546.0
+vllm:request_max_num_generation_tokens_bucket{engine="0",le="5000.0",model_name="32BI"} 3546.0
+vllm:request_max_num_generation_tokens_bucket{engine="0",le="10000.0",model_name="32BI"} 3546.0
+vllm:request_max_num_generation_tokens_bucket{engine="0",le="20000.0",model_name="32BI"} 3546.0
+vllm:request_max_num_generation_tokens_bucket{engine="0",le="+Inf",model_name="32BI"} 3546.0
+vllm:request_max_num_generation_tokens_count{engine="0",model_name="32BI"} 3546.0
+vllm:request_max_num_generation_tokens_sum{engine="0",model_name="32BI"} 7669.0
+# HELP vllm:request_max_num_generation_tokens_created Histogram of maximum number of requested generation tokens.
+# TYPE vllm:request_max_num_generation_tokens_created gauge
+vllm:request_max_num_generation_tokens_created{engine="0",model_name="32BI"} 1.7960605408158069e+09
+# HELP vllm:request_params_n Histogram of the n request parameter.
+# TYPE vllm:request_params_n histogram
+vllm:request_params_n_bucket{engine="0",le="1.0",model_name="32BI"} 3546.0
+vllm:request_params_n_bucket{engine="0",le="2.0",model_name="32BI"} 3546.0
+vllm:request_params_n_bucket{engine="0",le="5.0",model_name="32BI"} 3546.0
+vllm:request_params_n_bucket{engine="0",le="10.0",model_name="32BI"} 3546.0
+vllm:request_params_n_bucket{engine="0",le="20.0",model_name="32BI"} 3546.0
+vllm:request_params_n_bucket{engine="0",le="+Inf",model_name="32BI"} 3546.0
+vllm:request_params_n_count{engine="0",model_name="32BI"} 3546.0
+vllm:request_params_n_sum{engine="0",model_name="32BI"} 3546.0
+# HELP vllm:request_params_n_created Histogram of the n request parameter.
+# TYPE vllm:request_params_n_created gauge
+vllm:request_params_n_created{engine="0",model_name="32BI"} 1.79606054081584e+09
+# HELP vllm:request_params_max_tokens Histogram of the max_tokens request parameter.
+# TYPE vllm:request_params_max_tokens histogram
+vllm:request_params_max_tokens_bucket{engine="0",le="1.0",model_name="32BI"} 0.0
+vllm:request_params_max_tokens_bucket{engine="0",le="2.0",model_name="32BI"} 0.0
+vllm:request_params_max_tokens_bucket{engine="0",le="5.0",model_name="32BI"} 0.0
+vllm:request_params_max_tokens_bucket{engine="0",le="10.0",model_name="32BI"} 3328.0
+vllm:request_params_max_tokens_bucket{engine="0",le="20.0",model_name="32BI"} 3439.0
+vllm:request_params_max_tokens_bucket{engine="0",le="50.0",model_name="32BI"} 3502.0
+vllm:request_params_max_tokens_bucket{engine="0",le="100.0",model_name="32BI"} 3502.0
+vllm:request_params_max_tokens_bucket{engine="0",le="200.0",model_name="32BI"} 3502.0
+vllm:request_params_max_tokens_bucket{engine="0",le="500.0",model_name="32BI"} 3502.0
+vllm:request_params_max_tokens_bucket{engine="0",le="1000.0",model_name="32BI"} 3546.0
+vllm:request_params_max_tokens_bucket{engine="0",le="2000.0",model_name="32BI"} 3546.0
+vllm:request_params_max_tokens_bucket{engine="0",le="5000.0",model_name="32BI"} 3546.0
+vllm:request_params_max_tokens_bucket{engine="0",le="10000.0",model_name="32BI"} 3546.0
+vllm:request_params_max_tokens_bucket{engine="0",le="20000.0",model_name="32BI"} 3546.0
+vllm:request_params_max_tokens_bucket{engine="0",le="+Inf",model_name="32BI"} 3546.0
+vllm:request_params_max_tokens_count{engine="0",model_name="32BI"} 3546.0
+vllm:request_params_max_tokens_sum{engine="0",model_name="32BI"} 52440.0
+# HELP vllm:request_params_max_tokens_created Histogram of the max_tokens request parameter.
+# TYPE vllm:request_params_max_tokens_created gauge
+vllm:request_params_max_tokens_created{engine="0",model_name="32BI"} 1.7960605408158634e+09
+# HELP vllm:time_to_first_token_seconds Histogram of time to first token in seconds.
+# TYPE vllm:time_to_first_token_seconds histogram
+vllm:time_to_first_token_seconds_bucket{engine="0",le="0.001",model_name="32BI"} 0.0
+vllm:time_to_first_token_seconds_bucket{engine="0",le="0.005",model_name="32BI"} 0.0
+vllm:time_to_first_token_seconds_bucket{engine="0",le="0.01",model_name="32BI"} 0.0
+vllm:time_to_first_token_seconds_bucket{engine="0",le="0.02",model_name="32BI"} 0.0
+vllm:time_to_first_token_seconds_bucket{engine="0",le="0.04",model_name="32BI"} 0.0
+vllm:time_to_first_token_seconds_bucket{engine="0",le="0.06",model_name="32BI"} 0.0
+vllm:time_to_first_token_seconds_bucket{engine="0",le="0.08",model_name="32BI"} 0.0
+vllm:time_to_first_token_seconds_bucket{engine="0",le="0.1",model_name="32BI"} 4.0
+vllm:time_to_first_token_seconds_bucket{engine="0",le="0.25",model_name="32BI"} 1585.0
+vllm:time_to_first_token_seconds_bucket{engine="0",le="0.5",model_name="32BI"} 2366.0
+vllm:time_to_first_token_seconds_bucket{engine="0",le="0.75",model_name="32BI"} 2646.0
+vllm:time_to_first_token_seconds_bucket{engine="0",le="1.0",model_name="32BI"} 2837.0
+vllm:time_to_first_token_seconds_bucket{engine="0",le="2.5",model_name="32BI"} 3206.0
+vllm:time_to_first_token_seconds_bucket{engine="0",le="5.0",model_name="32BI"} 3344.0
+vllm:time_to_first_token_seconds_bucket{engine="0",le="7.5",model_name="32BI"} 3464.0
+vllm:time_to_first_token_seconds_bucket{engine="0",le="10.0",model_name="32BI"} 3544.0
+vllm:time_to_first_token_seconds_bucket{engine="0",le="20.0",model_name="32BI"} 3549.0
+vllm:time_to_first_token_seconds_bucket{engine="0",le="40.0",model_name="32BI"} 3549.0
+vllm:time_to_first_token_seconds_bucket{engine="0",le="80.0",model_name="32BI"} 3549.0
+vllm:time_to_first_token_seconds_bucket{engine="0",le="160.0",model_name="32BI"} 3549.0
+vllm:time_to_first_token_seconds_bucket{engine="0",le="640.0",model_name="32BI"} 3549.0
+vllm:time_to_first_token_seconds_bucket{engine="0",le="2560.0",model_name="32BI"} 3549.0
+vllm:time_to_first_token_seconds_bucket{engine="0",le="+Inf",model_name="32BI"} 3549.0
+vllm:time_to_first_token_seconds_count{engine="0",model_name="32BI"} 3549.0
+vllm:time_to_first_token_seconds_sum{engine="0",model_name="32BI"} 3342.6969237327576
+# HELP vllm:time_to_first_token_seconds_created Histogram of time to first token in seconds.
+# TYPE vllm:time_to_first_token_seconds_created gauge
+vllm:time_to_first_token_seconds_created{engine="0",model_name="32BI"} 1.7960605408158972e+09
+# HELP vllm:inter_token_latency_seconds Histogram of inter-token latency in seconds.
+# TYPE vllm:inter_token_latency_seconds histogram
+vllm:inter_token_latency_seconds_bucket{engine="0",le="0.01",model_name="32BI"} 0.0
+vllm:inter_token_latency_seconds_bucket{engine="0",le="0.025",model_name="32BI"} 656.0
+vllm:inter_token_latency_seconds_bucket{engine="0",le="0.05",model_name="32BI"} 2672.0
+vllm:inter_token_latency_seconds_bucket{engine="0",le="0.075",model_name="32BI"} 2857.0
+vllm:inter_token_latency_seconds_bucket{engine="0",le="0.1",model_name="32BI"} 3228.0
+vllm:inter_token_latency_seconds_bucket{engine="0",le="0.15",model_name="32BI"} 3473.0
+vllm:inter_token_latency_seconds_bucket{engine="0",le="0.2",model_name="32BI"} 3589.0
+vllm:inter_token_latency_seconds_bucket{engine="0",le="0.3",model_name="32BI"} 3732.0
+vllm:inter_token_latency_seconds_bucket{engine="0",le="0.4",model_name="32BI"} 3796.0
+vllm:inter_token_latency_seconds_bucket{engine="0",le="0.5",model_name="32BI"} 3845.0
+vllm:inter_token_latency_seconds_bucket{engine="0",le="0.75",model_name="32BI"} 3882.0
+vllm:inter_token_latency_seconds_bucket{engine="0",le="1.0",model_name="32BI"} 3968.0
+vllm:inter_token_latency_seconds_bucket{engine="0",le="2.5",model_name="32BI"} 4103.0
+vllm:inter_token_latency_seconds_bucket{engine="0",le="5.0",model_name="32BI"} 4123.0
+vllm:inter_token_latency_seconds_bucket{engine="0",le="7.5",model_name="32BI"} 4123.0
+vllm:inter_token_latency_seconds_bucket{engine="0",le="10.0",model_name="32BI"} 4123.0
+vllm:inter_token_latency_seconds_bucket{engine="0",le="20.0",model_name="32BI"} 4123.0
+vllm:inter_token_latency_seconds_bucket{engine="0",le="40.0",model_name="32BI"} 4123.0
+vllm:inter_token_latency_seconds_bucket{engine="0",le="80.0",model_name="32BI"} 4123.0
+vllm:inter_token_latency_seconds_bucket{engine="0",le="+Inf",model_name="32BI"} 4123.0
+vllm:inter_token_latency_seconds_count{engine="0",model_name="32BI"} 4123.0
+vllm:inter_token_latency_seconds_sum{engine="0",model_name="32BI"} 600.5620219642296
+# HELP vllm:inter_token_latency_seconds_created Histogram of inter-token latency in seconds.
+# TYPE vllm:inter_token_latency_seconds_created gauge
+vllm:inter_token_latency_seconds_created{engine="0",model_name="32BI"} 1.7960605408159764e+09
+# HELP vllm:request_time_per_output_token_seconds Histogram of time_per_output_token_seconds per request.
+# TYPE vllm:request_time_per_output_token_seconds histogram
+vllm:request_time_per_output_token_seconds_bucket{engine="0",le="0.01",model_name="32BI"} 0.0
+vllm:request_time_per_output_token_seconds_bucket{engine="0",le="0.025",model_name="32BI"} 283.0
+vllm:request_time_per_output_token_seconds_bucket{engine="0",le="0.05",model_name="32BI"} 2225.0
+vllm:request_time_per_output_token_seconds_bucket{engine="0",le="0.075",model_name="32BI"} 2370.0
+vllm:request_time_per_output_token_seconds_bucket{engine="0",le="0.1",model_name="32BI"} 2717.0
+vllm:request_time_per_output_token_seconds_bucket{engine="0",le="0.15",model_name="32BI"} 2939.0
+vllm:request_time_per_output_token_seconds_bucket{engine="0",le="0.2",model_name="32BI"} 3048.0
+vllm:request_time_per_output_token_seconds_bucket{engine="0",le="0.3",model_name="32BI"} 3187.0
+vllm:request_time_per_output_token_seconds_bucket{engine="0",le="0.4",model_name="32BI"} 3247.0
+vllm:request_time_per_output_token_seconds_bucket{engine="0",le="0.5",model_name="32BI"} 3290.0
+vllm:request_time_per_output_token_seconds_bucket{engine="0",le="0.75",model_name="32BI"} 3322.0
+vllm:request_time_per_output_token_seconds_bucket{engine="0",le="1.0",model_name="32BI"} 3403.0
+vllm:request_time_per_output_token_seconds_bucket{engine="0",le="2.5",model_name="32BI"} 3527.0
+vllm:request_time_per_output_token_seconds_bucket{engine="0",le="5.0",model_name="32BI"} 3546.0
+vllm:request_time_per_output_token_seconds_bucket{engine="0",le="7.5",model_name="32BI"} 3546.0
+vllm:request_time_per_output_token_seconds_bucket{engine="0",le="10.0",model_name="32BI"} 3546.0
+vllm:request_time_per_output_token_seconds_bucket{engine="0",le="20.0",model_name="32BI"} 3546.0
+vllm:request_time_per_output_token_seconds_bucket{engine="0",le="40.0",model_name="32BI"} 3546.0
+vllm:request_time_per_output_token_seconds_bucket{engine="0",le="80.0",model_name="32BI"} 3546.0
+vllm:request_time_per_output_token_seconds_bucket{engine="0",le="+Inf",model_name="32BI"} 3546.0
+vllm:request_time_per_output_token_seconds_count{engine="0",model_name="32BI"} 3546.0
+vllm:request_time_per_output_token_seconds_sum{engine="0",model_name="32BI"} 548.802687844602
+# HELP vllm:request_time_per_output_token_seconds_created Histogram of time_per_output_token_seconds per request.
+# TYPE vllm:request_time_per_output_token_seconds_created gauge
+vllm:request_time_per_output_token_seconds_created{engine="0",model_name="32BI"} 1.7960605408160226e+09
+# HELP vllm:e2e_request_latency_seconds Histogram of e2e request latency in seconds.
+# TYPE vllm:e2e_request_latency_seconds histogram
+vllm:e2e_request_latency_seconds_bucket{engine="0",le="0.3",model_name="32BI"} 1613.0
+vllm:e2e_request_latency_seconds_bucket{engine="0",le="0.5",model_name="32BI"} 2235.0
+vllm:e2e_request_latency_seconds_bucket{engine="0",le="0.8",model_name="32BI"} 2607.0
+vllm:e2e_request_latency_seconds_bucket{engine="0",le="1.0",model_name="32BI"} 2736.0
+vllm:e2e_request_latency_seconds_bucket{engine="0",le="1.5",model_name="32BI"} 2994.0
+vllm:e2e_request_latency_seconds_bucket{engine="0",le="2.0",model_name="32BI"} 3129.0
+vllm:e2e_request_latency_seconds_bucket{engine="0",le="2.5",model_name="32BI"} 3175.0
+vllm:e2e_request_latency_seconds_bucket{engine="0",le="5.0",model_name="32BI"} 3303.0
+vllm:e2e_request_latency_seconds_bucket{engine="0",le="10.0",model_name="32BI"} 3498.0
+vllm:e2e_request_latency_seconds_bucket{engine="0",le="15.0",model_name="32BI"} 3544.0
+vllm:e2e_request_latency_seconds_bucket{engine="0",le="20.0",model_name="32BI"} 3545.0
+vllm:e2e_request_latency_seconds_bucket{engine="0",le="30.0",model_name="32BI"} 3546.0
+vllm:e2e_request_latency_seconds_bucket{engine="0",le="40.0",model_name="32BI"} 3546.0
+vllm:e2e_request_latency_seconds_bucket{engine="0",le="50.0",model_name="32BI"} 3546.0
+vllm:e2e_request_latency_seconds_bucket{engine="0",le="60.0",model_name="32BI"} 3546.0
+vllm:e2e_request_latency_seconds_bucket{engine="0",le="120.0",model_name="32BI"} 3546.0
+vllm:e2e_request_latency_seconds_bucket{engine="0",le="240.0",model_name="32BI"} 3546.0
+vllm:e2e_request_latency_seconds_bucket{engine="0",le="480.0",model_name="32BI"} 3546.0
+vllm:e2e_request_latency_seconds_bucket{engine="0",le="960.0",model_name="32BI"} 3546.0
+vllm:e2e_request_latency_seconds_bucket{engine="0",le="1920.0",model_name="32BI"} 3546.0
+vllm:e2e_request_latency_seconds_bucket{engine="0",le="7680.0",model_name="32BI"} 3546.0
+vllm:e2e_request_latency_seconds_bucket{engine="0",le="+Inf",model_name="32BI"} 3546.0
+vllm:e2e_request_latency_seconds_count{engine="0",model_name="32BI"} 3546.0
+vllm:e2e_request_latency_seconds_sum{engine="0",model_name="32BI"} 3938.9080221652985
+# HELP vllm:e2e_request_latency_seconds_created Histogram of e2e request latency in seconds.
+# TYPE vllm:e2e_request_latency_seconds_created gauge
+vllm:e2e_request_latency_seconds_created{engine="0",model_name="32BI"} 1.7960605408160648e+09
+# HELP vllm:request_queue_time_seconds Histogram of time spent in WAITING phase for request.
+# TYPE vllm:request_queue_time_seconds histogram
+vllm:request_queue_time_seconds_bucket{engine="0",le="0.3",model_name="32BI"} 3374.0
+vllm:request_queue_time_seconds_bucket{engine="0",le="0.5",model_name="32BI"} 3375.0
+vllm:request_queue_time_seconds_bucket{engine="0",le="0.8",model_name="32BI"} 3376.0
+vllm:request_queue_time_seconds_bucket{engine="0",le="1.0",model_name="32BI"} 3379.0
+vllm:request_queue_time_seconds_bucket{engine="0",le="1.5",model_name="32BI"} 3406.0
+vllm:request_queue_time_seconds_bucket{engine="0",le="2.0",model_name="32BI"} 3466.0
+vllm:request_queue_time_seconds_bucket{engine="0",le="2.5",model_name="32BI"} 3487.0
+vllm:request_queue_time_seconds_bucket{engine="0",le="5.0",model_name="32BI"} 3525.0
+vllm:request_queue_time_seconds_bucket{engine="0",le="10.0",model_name="32BI"} 3545.0
+vllm:request_queue_time_seconds_bucket{engine="0",le="15.0",model_name="32BI"} 3546.0
+vllm:request_queue_time_seconds_bucket{engine="0",le="20.0",model_name="32BI"} 3546.0
+vllm:request_queue_time_seconds_bucket{engine="0",le="30.0",model_name="32BI"} 3546.0
+vllm:request_queue_time_seconds_bucket{engine="0",le="40.0",model_name="32BI"} 3546.0
+vllm:request_queue_time_seconds_bucket{engine="0",le="50.0",model_name="32BI"} 3546.0
+vllm:request_queue_time_seconds_bucket{engine="0",le="60.0",model_name="32BI"} 3546.0
+vllm:request_queue_time_seconds_bucket{engine="0",le="120.0",model_name="32BI"} 3546.0
+vllm:request_queue_time_seconds_bucket{engine="0",le="240.0",model_name="32BI"} 3546.0
+vllm:request_queue_time_seconds_bucket{engine="0",le="480.0",model_name="32BI"} 3546.0
+vllm:request_queue_time_seconds_bucket{engine="0",le="960.0",model_name="32BI"} 3546.0
+vllm:request_queue_time_seconds_bucket{engine="0",le="1920.0",model_name="32BI"} 3546.0
+vllm:request_queue_time_seconds_bucket{engine="0",le="7680.0",model_name="32BI"} 3546.0
+vllm:request_queue_time_seconds_bucket{engine="0",le="+Inf",model_name="32BI"} 3546.0
+vllm:request_queue_time_seconds_count{engine="0",model_name="32BI"} 3546.0
+vllm:request_queue_time_seconds_sum{engine="0",model_name="32BI"} 452.46711346972734
+# HELP vllm:request_queue_time_seconds_created Histogram of time spent in WAITING phase for request.
+# TYPE vllm:request_queue_time_seconds_created gauge
+vllm:request_queue_time_seconds_created{engine="0",model_name="32BI"} 1.796060540816107e+09
+# HELP vllm:request_inference_time_seconds Histogram of time spent in RUNNING phase for request.
+# TYPE vllm:request_inference_time_seconds histogram
+vllm:request_inference_time_seconds_bucket{engine="0",le="0.3",model_name="32BI"} 2067.0
+vllm:request_inference_time_seconds_bucket{engine="0",le="0.5",model_name="32BI"} 2557.0
+vllm:request_inference_time_seconds_bucket{engine="0",le="0.8",model_name="32BI"} 2799.0
+vllm:request_inference_time_seconds_bucket{engine="0",le="1.0",model_name="32BI"} 2920.0
+vllm:request_inference_time_seconds_bucket{engine="0",le="1.5",model_name="32BI"} 3122.0
+vllm:request_inference_time_seconds_bucket{engine="0",le="2.0",model_name="32BI"} 3199.0
+vllm:request_inference_time_seconds_bucket{engine="0",le="2.5",model_name="32BI"} 3228.0
+vllm:request_inference_time_seconds_bucket{engine="0",le="5.0",model_name="32BI"} 3434.0
+vllm:request_inference_time_seconds_bucket{engine="0",le="10.0",model_name="32BI"} 3543.0
+vllm:request_inference_time_seconds_bucket{engine="0",le="15.0",model_name="32BI"} 3546.0
+vllm:request_inference_time_seconds_bucket{engine="0",le="20.0",model_name="32BI"} 3546.0
+vllm:request_inference_time_seconds_bucket{engine="0",le="30.0",model_name="32BI"} 3546.0
+vllm:request_inference_time_seconds_bucket{engine="0",le="40.0",model_name="32BI"} 3546.0
+vllm:request_inference_time_seconds_bucket{engine="0",le="50.0",model_name="32BI"} 3546.0
+vllm:request_inference_time_seconds_bucket{engine="0",le="60.0",model_name="32BI"} 3546.0
+vllm:request_inference_time_seconds_bucket{engine="0",le="120.0",model_name="32BI"} 3546.0
+vllm:request_inference_time_seconds_bucket{engine="0",le="240.0",model_name="32BI"} 3546.0
+vllm:request_inference_time_seconds_bucket{engine="0",le="480.0",model_name="32BI"} 3546.0
+vllm:request_inference_time_seconds_bucket{engine="0",le="960.0",model_name="32BI"} 3546.0
+vllm:request_inference_time_seconds_bucket{engine="0",le="1920.0",model_name="32BI"} 3546.0
+vllm:request_inference_time_seconds_bucket{engine="0",le="7680.0",model_name="32BI"} 3546.0
+vllm:request_inference_time_seconds_bucket{engine="0",le="+Inf",model_name="32BI"} 3546.0
+vllm:request_inference_time_seconds_count{engine="0",model_name="32BI"} 3546.0
+vllm:request_inference_time_seconds_sum{engine="0",model_name="32BI"} 2737.482208217494
+# HELP vllm:request_inference_time_seconds_created Histogram of time spent in RUNNING phase for request.
+# TYPE vllm:request_inference_time_seconds_created gauge
+vllm:request_inference_time_seconds_created{engine="0",model_name="32BI"} 1.7960605408161507e+09
+# HELP vllm:request_prefill_time_seconds Histogram of time spent in PREFILL phase for request.
+# TYPE vllm:request_prefill_time_seconds histogram
+vllm:request_prefill_time_seconds_bucket{engine="0",le="0.3",model_name="32BI"} 2341.0
+vllm:request_prefill_time_seconds_bucket{engine="0",le="0.5",model_name="32BI"} 2683.0
+vllm:request_prefill_time_seconds_bucket{engine="0",le="0.8",model_name="32BI"} 2904.0
+vllm:request_prefill_time_seconds_bucket{engine="0",le="1.0",model_name="32BI"} 3037.0
+vllm:request_prefill_time_seconds_bucket{engine="0",le="1.5",model_name="32BI"} 3177.0
+vllm:request_prefill_time_seconds_bucket{engine="0",le="2.0",model_name="32BI"} 3235.0
+vllm:request_prefill_time_seconds_bucket{engine="0",le="2.5",model_name="32BI"} 3272.0
+vllm:request_prefill_time_seconds_bucket{engine="0",le="5.0",model_name="32BI"} 3509.0
+vllm:request_prefill_time_seconds_bucket{engine="0",le="10.0",model_name="32BI"} 3546.0
+vllm:request_prefill_time_seconds_bucket{engine="0",le="15.0",model_name="32BI"} 3546.0
+vllm:request_prefill_time_seconds_bucket{engine="0",le="20.0",model_name="32BI"} 3546.0
+vllm:request_prefill_time_seconds_bucket{engine="0",le="30.0",model_name="32BI"} 3546.0
+vllm:request_prefill_time_seconds_bucket{engine="0",le="40.0",model_name="32BI"} 3546.0
+vllm:request_prefill_time_seconds_bucket{engine="0",le="50.0",model_name="32BI"} 3546.0
+vllm:request_prefill_time_seconds_bucket{engine="0",le="60.0",model_name="32BI"} 3546.0
+vllm:request_prefill_time_seconds_bucket{engine="0",le="120.0",model_name="32BI"} 3546.0
+vllm:request_prefill_time_seconds_bucket{engine="0",le="240.0",model_name="32BI"} 3546.0
+vllm:request_prefill_time_seconds_bucket{engine="0",le="480.0",model_name="32BI"} 3546.0
+vllm:request_prefill_time_seconds_bucket{engine="0",le="960.0",model_name="32BI"} 3546.0
+vllm:request_prefill_time_seconds_bucket{engine="0",le="1920.0",model_name="32BI"} 3546.0
+vllm:request_prefill_time_seconds_bucket{engine="0",le="7680.0",model_name="32BI"} 3546.0
+vllm:request_prefill_time_seconds_bucket{engine="0",le="+Inf",model_name="32BI"} 3546.0
+vllm:request_prefill_time_seconds_count{engine="0",model_name="32BI"} 3546.0
+vllm:request_prefill_time_seconds_sum{engine="0",model_name="32BI"} 2136.9201862532645
+# HELP vllm:request_prefill_time_seconds_created Histogram of time spent in PREFILL phase for request.
+# TYPE vllm:request_prefill_time_seconds_created gauge
+vllm:request_prefill_time_seconds_created{engine="0",model_name="32BI"} 1.7960605408161936e+09
+# HELP vllm:request_decode_time_seconds Histogram of time spent in DECODE phase for request.
+# TYPE vllm:request_decode_time_seconds histogram
+vllm:request_decode_time_seconds_bucket{engine="0",le="0.3",model_name="32BI"} 3157.0
+vllm:request_decode_time_seconds_bucket{engine="0",le="0.5",model_name="32BI"} 3278.0
+vllm:request_decode_time_seconds_bucket{engine="0",le="0.8",model_name="32BI"} 3332.0
+vllm:request_decode_time_seconds_bucket{engine="0",le="1.0",model_name="32BI"} 3395.0
+vllm:request_decode_time_seconds_bucket{engine="0",le="1.5",model_name="32BI"} 3498.0
+vllm:request_decode_time_seconds_bucket{engine="0",le="2.0",model_name="32BI"} 3520.0
+vllm:request_decode_time_seconds_bucket{engine="0",le="2.5",model_name="32BI"} 3523.0
+vllm:request_decode_time_seconds_bucket{engine="0",le="5.0",model_name="32BI"} 3543.0
+vllm:request_decode_time_seconds_bucket{engine="0",le="10.0",model_name="32BI"} 3545.0
+vllm:request_decode_time_seconds_bucket{engine="0",le="15.0",model_name="32BI"} 3546.0
+vllm:request_decode_time_seconds_bucket{engine="0",le="20.0",model_name="32BI"} 3546.0
+vllm:request_decode_time_seconds_bucket{engine="0",le="30.0",model_name="32BI"} 3546.0
+vllm:request_decode_time_seconds_bucket{engine="0",le="40.0",model_name="32BI"} 3546.0
+vllm:request_decode_time_seconds_bucket{engine="0",le="50.0",model_name="32BI"} 3546.0
+vllm:request_decode_time_seconds_bucket{engine="0",le="60.0",model_name="32BI"} 3546.0
+vllm:request_decode_time_seconds_bucket{engine="0",le="120.0",model_name="32BI"} 3546.0
+vllm:request_decode_time_seconds_bucket{engine="0",le="240.0",model_name="32BI"} 3546.0
+vllm:request_decode_time_seconds_bucket{engine="0",le="480.0",model_name="32BI"} 3546.0
+vllm:request_decode_time_seconds_bucket{engine="0",le="960.0",model_name="32BI"} 3546.0
+vllm:request_decode_time_seconds_bucket{engine="0",le="1920.0",model_name="32BI"} 3546.0
+vllm:request_decode_time_seconds_bucket{engine="0",le="7680.0",model_name="32BI"} 3546.0
+vllm:request_decode_time_seconds_bucket{engine="0",le="+Inf",model_name="32BI"} 3546.0
+vllm:request_decode_time_seconds_count{engine="0",model_name="32BI"} 3546.0
+vllm:request_decode_time_seconds_sum{engine="0",model_name="32BI"} 600.5620219642296
+# HELP vllm:request_decode_time_seconds_created Histogram of time spent in DECODE phase for request.
+# TYPE vllm:request_decode_time_seconds_created gauge
+vllm:request_decode_time_seconds_created{engine="0",model_name="32BI"} 1.796060540816235e+09
+# HELP vllm:request_num_preemptions Histogram of the number of times a request was preempted.
+# TYPE vllm:request_num_preemptions histogram
+vllm:request_num_preemptions_bucket{engine="0",le="1.0",model_name="32BI"} 3546.0
+vllm:request_num_preemptions_bucket{engine="0",le="2.0",model_name="32BI"} 3546.0
+vllm:request_num_preemptions_bucket{engine="0",le="3.0",model_name="32BI"} 3546.0
+vllm:request_num_preemptions_bucket{engine="0",le="4.0",model_name="32BI"} 3546.0
+vllm:request_num_preemptions_bucket{engine="0",le="5.0",model_name="32BI"} 3546.0
+vllm:request_num_preemptions_bucket{engine="0",le="10.0",model_name="32BI"} 3546.0
+vllm:request_num_preemptions_bucket{engine="0",le="20.0",model_name="32BI"} 3546.0
+vllm:request_num_preemptions_bucket{engine="0",le="+Inf",model_name="32BI"} 3546.0
+vllm:request_num_preemptions_count{engine="0",model_name="32BI"} 3546.0
+vllm:request_num_preemptions_sum{engine="0",model_name="32BI"} 3.0
+# HELP vllm:request_num_preemptions_created Histogram of the number of times a request was preempted.
+# TYPE vllm:request_num_preemptions_created gauge
+vllm:request_num_preemptions_created{engine="0",model_name="32BI"} 1.796060540816277e+09
+# HELP vllm:request_prefill_kv_computed_tokens Histogram of new KV tokens computed during prefill (excluding cached tokens).
+# TYPE vllm:request_prefill_kv_computed_tokens histogram
+vllm:request_prefill_kv_computed_tokens_bucket{engine="0",le="1.0",model_name="32BI"} 0.0
+vllm:request_prefill_kv_computed_tokens_bucket{engine="0",le="2.0",model_name="32BI"} 0.0
+vllm:request_prefill_kv_computed_tokens_bucket{engine="0",le="5.0",model_name="32BI"} 1.0
+vllm:request_prefill_kv_computed_tokens_bucket{engine="0",le="10.0",model_name="32BI"} 1.0
+vllm:request_prefill_kv_computed_tokens_bucket{engine="0",le="20.0",model_name="32BI"} 1.0
+vllm:request_prefill_kv_computed_tokens_bucket{engine="0",le="50.0",model_name="32BI"} 1.0
+vllm:request_prefill_kv_computed_tokens_bucket{engine="0",le="100.0",model_name="32BI"} 1.0
+vllm:request_prefill_kv_computed_tokens_bucket{engine="0",le="200.0",model_name="32BI"} 1.0
+vllm:request_prefill_kv_computed_tokens_bucket{engine="0",le="500.0",model_name="32BI"} 2719.0
+vllm:request_prefill_kv_computed_tokens_bucket{engine="0",le="1000.0",model_name="32BI"} 2815.0
+vllm:request_prefill_kv_computed_tokens_bucket{engine="0",le="2000.0",model_name="32BI"} 3295.0
+vllm:request_prefill_kv_computed_tokens_bucket{engine="0",le="5000.0",model_name="32BI"} 3484.0
+vllm:request_prefill_kv_computed_tokens_bucket{engine="0",le="10000.0",model_name="32BI"} 3531.0
+vllm:request_prefill_kv_computed_tokens_bucket{engine="0",le="20000.0",model_name="32BI"} 3539.0
+vllm:request_prefill_kv_computed_tokens_bucket{engine="0",le="+Inf",model_name="32BI"} 3546.0
+vllm:request_prefill_kv_computed_tokens_count{engine="0",model_name="32BI"} 3546.0
+vllm:request_prefill_kv_computed_tokens_sum{engine="0",model_name="32BI"} 2.800941e+06
+# HELP vllm:request_prefill_kv_computed_tokens_created Histogram of new KV tokens computed during prefill (excluding cached tokens).
+# TYPE vllm:request_prefill_kv_computed_tokens_created gauge
+vllm:request_prefill_kv_computed_tokens_created{engine="0",model_name="32BI"} 1.7960605408163033e+09
+# HELP vllm:cache_config_info Information of the LLMEngine CacheConfig
+# TYPE vllm:cache_config_info gauge
+vllm:cache_config_info{_block_size_resolved="True",block_size="16",cache_dtype="auto",effective_attention_block_size="16",enable_mamba_shared_prefix_checkpoint="False",enable_prefix_caching="True",engine="0",gpu_memory_utilization="0.9",is_attention_free="False",kv_cache_dtype_skip_layers="[]",kv_cache_layout="None",kv_cache_max_concurrency="1.9208984375",kv_cache_memory_bytes="None",kv_cache_size_tokens="62944",kv_offloading_backend="native",kv_offloading_size="27.0",kv_sharing_fast_prefill="False",mamba_block_size="None",mamba_cache_dtype="auto",mamba_cache_mode="none",mamba_page_size_padded="None",mamba_ssm_cache_dtype="auto",num_cpu_blocks="None",num_gpu_blocks="3934",num_gpu_blocks_override="None",prefix_cache_retention_interval="0",prefix_caching_hash_algo="sha256",prefix_match_unit="None",replayssm_buffer_len="16",skip_page_size_padded="None",sliding_window="None",swa_bounded_replay="True",use_kda_recoverssm="False",use_replayssm="False",user_specified_block_size="False",user_specified_mamba_block_size="False"} 1.0
+# HELP http_requests_total Total number of requests by method, status and handler.
+# TYPE http_requests_total counter
+http_requests_total{handler="/v1/chat/completions",method="POST",status="2xx"} 3546.0
+# HELP http_requests_created Total number of requests by method, status and handler.
+# TYPE http_requests_created gauge
+http_requests_created{handler="/v1/chat/completions",method="POST",status="2xx"} 1.7960605557096963e+09
+# HELP http_request_size_bytes Content length of incoming requests by handler. Only value of header is respected. Otherwise ignored. No percentile calculated. 
+# TYPE http_request_size_bytes summary
+http_request_size_bytes_count{handler="/v1/chat/completions"} 3546.0
+http_request_size_bytes_sum{handler="/v1/chat/completions"} 1.448176393e+09
+# HELP http_request_size_bytes_created Content length of incoming requests by handler. Only value of header is respected. Otherwise ignored. No percentile calculated. 
+# TYPE http_request_size_bytes_created gauge
+http_request_size_bytes_created{handler="/v1/chat/completions"} 1.7960605557097147e+09
+# HELP http_response_size_bytes Content length of outgoing responses by handler. Only value of header is respected. Otherwise ignored. No percentile calculated. 
+# TYPE http_response_size_bytes summary
+http_response_size_bytes_count{handler="/v1/chat/completions"} 3546.0
+http_response_size_bytes_sum{handler="/v1/chat/completions"} 0.0
+# HELP http_response_size_bytes_created Content length of outgoing responses by handler. Only value of header is respected. Otherwise ignored. No percentile calculated. 
+# TYPE http_response_size_bytes_created gauge
+http_response_size_bytes_created{handler="/v1/chat/completions"} 1.7960605557097373e+09
+# HELP http_request_duration_highr_seconds Latency with many buckets but no API specific labels. Made for more accurate percentile calculations. 
+# TYPE http_request_duration_highr_seconds histogram
+http_request_duration_highr_seconds_bucket{le="0.01"} 0.0
+http_request_duration_highr_seconds_bucket{le="0.025"} 0.0
+http_request_duration_highr_seconds_bucket{le="0.05"} 0.0
+http_request_duration_highr_seconds_bucket{le="0.075"} 0.0
+http_request_duration_highr_seconds_bucket{le="0.1"} 0.0
+http_request_duration_highr_seconds_bucket{le="0.25"} 1342.0
+http_request_duration_highr_seconds_bucket{le="0.5"} 2224.0
+http_request_duration_highr_seconds_bucket{le="0.75"} 2565.0
+http_request_duration_highr_seconds_bucket{le="1.0"} 2731.0
+http_request_duration_highr_seconds_bucket{le="1.5"} 2990.0
+http_request_duration_highr_seconds_bucket{le="2.0"} 3126.0
+http_request_duration_highr_seconds_bucket{le="2.5"} 3175.0
+http_request_duration_highr_seconds_bucket{le="3.0"} 3205.0
+http_request_duration_highr_seconds_bucket{le="3.5"} 3231.0
+http_request_duration_highr_seconds_bucket{le="4.0"} 3263.0
+http_request_duration_highr_seconds_bucket{le="4.5"} 3287.0
+http_request_duration_highr_seconds_bucket{le="5.0"} 3299.0
+http_request_duration_highr_seconds_bucket{le="7.5"} 3420.0
+http_request_duration_highr_seconds_bucket{le="10.0"} 3498.0
+http_request_duration_highr_seconds_bucket{le="30.0"} 3546.0
+http_request_duration_highr_seconds_bucket{le="60.0"} 3546.0
+http_request_duration_highr_seconds_bucket{le="+Inf"} 3546.0
+http_request_duration_highr_seconds_count 3546.0
+http_request_duration_highr_seconds_sum 3970.968762030825
+# HELP http_request_duration_highr_seconds_created Latency with many buckets but no API specific labels. Made for more accurate percentile calculations. 
+# TYPE http_request_duration_highr_seconds_created gauge
+http_request_duration_highr_seconds_created 1.7960605408965278e+09
+# HELP http_request_duration_seconds Latency with only few buckets by handler. Made to be only used if aggregation by handler is important. 
+# TYPE http_request_duration_seconds histogram
+http_request_duration_seconds_bucket{handler="/v1/chat/completions",le="0.1",method="POST"} 0.0
+http_request_duration_seconds_bucket{handler="/v1/chat/completions",le="0.5",method="POST"} 2224.0
+http_request_duration_seconds_bucket{handler="/v1/chat/completions",le="1.0",method="POST"} 2731.0
+http_request_duration_seconds_bucket{handler="/v1/chat/completions",le="+Inf",method="POST"} 3546.0
+http_request_duration_seconds_count{handler="/v1/chat/completions",method="POST"} 3546.0
+http_request_duration_seconds_sum{handler="/v1/chat/completions",method="POST"} 3970.968762030825
+# HELP http_request_duration_seconds_created Latency with only few buckets by handler. Made to be only used if aggregation by handler is important. 
+# TYPE http_request_duration_seconds_created gauge
+http_request_duration_seconds_created{handler="/v1/chat/completions",method="POST"} 1.796060555709757e+09
