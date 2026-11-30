@@ -17,6 +17,10 @@ server)
   unset FM_HELDOUT LIVE2_DECISION_BUF LIVE2_BELIEF_MEMO || true
   # The pilot glue defaults to the queue's own work dir (~/data/live2/pilot) and output dir; keep every
   # write of this run inside the live study's own directory (D351 per-queue override).
+  # D351 two-queue scoping: the harness's pre-start exclusivity guard counts every other process of this
+  # user unless FM_QUEUE names our queue, in which case queue B's registered tree is exempt. Queue A
+  # (GPU 2, core set A) was released to the live study. This READS B.pids; it writes nothing to the queues dir.
+  export FM_QUEUE=A F_PORT=8031
   export FM_PILOT_OUT=results/orchestration/realnet_pilot FM_PILOT_WORK=$HOME/realnet_d356_live/pilot_work
   mkdir -p "$FM_PILOT_OUT" "$FM_PILOT_WORK" logs results/orchestration/live2/pilot
   TRACE=$HOME/data/live2/frozen_grid/work/traces/seed4_n16_1200s_A_r40-40-20_lh_req_ss2_L3_epg_perframe_rq30
