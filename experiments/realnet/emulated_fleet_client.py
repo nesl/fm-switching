@@ -38,7 +38,9 @@ class FleetRunner:
 
     def __init__(self, slice_root: Path, devices: Sequence[str], host: str, port: int,
                  frames_root: Optional[Path] = None, synthetic_frames: bool = False,
-                 speed: float = 1.0, require_real_frames: bool = False) -> None:
+                 speed: float = 1.0, require_real_frames: bool = False,
+                 added_up_s: float = 0.0, added_down_s: float = 0.0) -> None:
+        self.added_up_s, self.added_down_s = float(added_up_s), float(added_down_s)
         self.slice_root = Path(slice_root)
         self.devices = list(devices)
         self.host, self.port = host, int(port)
@@ -54,7 +56,8 @@ class FleetRunner:
         try:
             ag = DeviceAgent(self.slice_root / d, self.host, self.port,
                              self.frames_root, self.synthetic, self.speed,
-                             require_real_frames=self.require_real)
+                             require_real_frames=self.require_real,
+                             added_up_s=self.added_up_s, added_down_s=self.added_down_s)
             self.agents[d] = ag
             self.results[d] = ag.run()
         except Exception as e:
@@ -98,6 +101,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--frames-root", default=None)
     ap.add_argument("--synthetic-frames", action="store_true")
     ap.add_argument("--require-real-frames", action="store_true")
+    ap.add_argument("--added-delay-up-ms", type=float, default=0.0)
+    ap.add_argument("--added-delay-down-ms", type=float, default=0.0)
     ap.add_argument("--speed", type=float, default=1.0)
     ap.add_argument("--out", default=None)
     a = ap.parse_args(argv)
@@ -111,7 +116,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     host, _, port = a.server.rpartition(":")
     fr = FleetRunner(root, devs, host, int(port),
                      Path(a.frames_root) if a.frames_root else None,
-                     a.synthetic_frames, a.speed, a.require_real_frames)
+                     a.synthetic_frames, a.speed, a.require_real_frames,
+                     a.added_delay_up_ms / 1000.0, a.added_delay_down_ms / 1000.0)
     summ = fr.run(Path(a.out) if a.out else None)
     print(json.dumps(summ, indent=2, sort_keys=True))
     return 0 if summ["n_failed"] == 0 else 1

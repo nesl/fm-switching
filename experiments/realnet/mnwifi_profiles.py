@@ -90,6 +90,16 @@ PROFILES: Dict[str, Dict[str, Any]] = {
         provenance="Liu & Choi Fig 10(d): UL CSMA/CA, 8 clients, internal contention, 22.4 ms "
                    "one-way. Jitter ASSUMED from the paper's sigma scale, not a fitted value.",
     ),
+    "wifi6-8clients-delay": dict(
+        # Stage 2 (user ruling 2026-11-30): the wifi6-8clients LATENCY only, applied as a software delay
+        # in the client (device_agent --added-delay-up-ms), no rate cap, no loss, no jitter applied.
+        # This is also the link the coordinator is told, and the one the emulated twins use
+        # (run_live2_real --uniform-link-rtt-ms 44.8, 1e6 Mbit/s = no cap).
+        rtt_ms=44.8, uplink_mbps=1.0e6, downlink_mbps=1.0e6, loss_pct=0.0,
+        jitter_ms=0.0, one_way=True, one_way_ms=22.4,
+        provenance="Liu & Choi Fig 10(d): UL CSMA/CA, 8 clients, internal contention, 22.4 ms "
+                   "one-way. Latency only; the profile's assumed 6 ms jitter is reported, not applied.",
+    ),
     "wifi6-contended": dict(
         rtt_ms=71.2, uplink_mbps=50.0, downlink_mbps=50.0, loss_pct=0.0,
         jitter_ms=8.0, one_way=True, one_way_ms=35.58,

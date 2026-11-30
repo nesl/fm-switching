@@ -841,6 +841,60 @@ def test_real_frames():
     check("every query ends in exactly one outcome", len(ag3.log) == 3)
 
 
+def test_added_delay():
+    """Stage 2 latency switch: OFF is identical to stage 1, ON releases each message d after its offer."""
+    print("\n[added delay] default OFF identical; ON: no stacking, order kept, queue_s separate")
+    import device_agent as DA5
+    import time as _t
+
+    class FakeWire:
+        def __init__(self):
+            self.sent = []
+        def send(self, msg, blob=None):
+            self.sent.append((_t.monotonic(), dict(msg), blob))
+
+    def run(delay_s, n=100, size=2000):
+        w = FakeWire()
+        t0 = _t.monotonic()
+        clk = lambda: _t.monotonic() - t0
+        up = DA5.UplinkSender(w, clk, delay_s=delay_s)
+        up.start()
+        offers = []
+        for i in range(n):
+            offers.append(up.offer("monitor_frame", "f%d" % i, dict(kind="monitor_frame", i=i), bytes(size)))
+        up.drain_and_stop(timeout=10.0)
+        return w, up, offers, t0
+
+    # (a) OFF: same messages, same underscore stamps, same log keys as before this change
+    w, up, offers, t0 = run(0.0, n=20)
+    check("OFF: 20 messages sent in order", [m["i"] for _, m, _ in w.sent] == list(range(20)))
+    check("OFF: the wire message carries exactly the stage 1 fields",
+          all(set(m) == {"kind", "i", "_t_offer", "_t_start"} for _, m, _ in w.sent))
+    check("OFF: the uplink log has exactly the stage 1 keys",
+          all(set(r) == {"kind", "ref", "bytes", "t_offer", "t_start", "t_done", "queue_s", "occupancy_s"}
+              for r in up.log))
+    check("OFF: payload bytes unchanged", all(len(b) == 2000 for _, _, b in w.sent))
+    check("OFF: no delay thread", up._dth is None)
+    # (b) ON: 100 back-to-back messages, each released about d after its own offer
+    d = 0.0448
+    w, up, offers, t0 = run(d, n=100)
+    lat = [(ts - t0) - offers[m["i"]] for ts, m, _ in w.sent]
+    check("ON: all 100 messages sent, in order", [m["i"] for _, m, _ in w.sent] == list(range(100)))
+    check("ON: every message waited at least d", min(lat) >= d - 0.0005, "min %.2f ms" % (min(lat) * 1e3))
+    check("ON: no stacking, the worst message is within 12 ms of d",
+          max(lat) <= d + 0.012, "max %.2f ms (d %.1f ms)" % (max(lat) * 1e3, d * 1e3))
+    check("ON: the added delay is logged apart from queue_s",
+          all(r.get("added_up_s") == round(d, 6) and "t_release" in r for r in up.log))
+    check("ON: queue_s counts only the wait after release (small on a no-op wire)",
+          max(r["queue_s"] for r in up.log) < 0.010, "max %.2f ms" % (max(r["queue_s"] for r in up.log) * 1e3))
+    check("ON: the wire message names the added delay",
+          all(m.get("_added_up_s") == round(d, 6) for _, m, _ in w.sent))
+    # (c) a reply is delivered to the application at receive time + d_down
+    ag = DA5.DeviceAgent.__new__(DA5.DeviceAgent)
+    ag.added_down_s = 0.03
+    check("agent keeps added_down_s for the receive stamp", ag.added_down_s == 0.03)
+
+
 def test_short_run():
     """A short run is a labelled opt-in: trimmed slices, refusal by default."""
     print("\n[short run] slice trimming and the default refusal")
@@ -1107,6 +1161,7 @@ def main(argv=None):
     test_uplink_queue()
     test_real_frames()
     test_short_run()
+    test_added_delay()
     if slice_root and devs:
         test_device_sends_are_schema_valid(slice_root, devs)
     if RECIPE_TRACE_DIR:

@@ -22,6 +22,7 @@ unchanged. This agent reads ids out of its slice and never builds one.
 from __future__ import annotations
 
 import argparse
+import collections
 import json
 import os
 import random
@@ -141,9 +142,17 @@ class UplinkSender:
     t_offer / t_start / t_done / queue_s, the same fields as `links.UplinkTransfer`.
     """
 
-    def __init__(self, wire: "W.Wire", clock, max_queue: int = 0) -> None:
+    def __init__(self, wire: "W.Wire", clock, max_queue: int = 0, delay_s: float = 0.0) -> None:
         self.wire = wire
         self.clock = clock                       # callable -> run-relative seconds
+        # Added one-way LATENCY (stage 2 Wi-Fi condition), default OFF. A message is released to the
+        # FIFO uplink at t_offer + delay_s, each independently: one timer thread, no per-message sleep
+        # in the sender, no rate cap, no loss, no jitter, order kept. The delay is logged on its own
+        # (t_release, added_up_s) and queue_s measures only the wait AFTER release.
+        self.delay_s = float(delay_s)
+        self._dq: "collections.deque" = collections.deque()
+        self._dcv = threading.Condition()
+        self._dth: Optional[threading.Thread] = None
         self.q: "_queue.Queue" = _queue.Queue(maxsize=max_queue)  # 0 = unbounded
         self.log: List[Dict[str, Any]] = []
         self.err: Optional[str] = None
@@ -156,12 +165,44 @@ class UplinkSender:
         self._th = threading.Thread(target=self._drain, name="uplink")
         self._th.daemon = True
         self._th.start()
+        if self.delay_s > 0.0:
+            self._dth = threading.Thread(target=self._release_loop, name="uplink-delay")
+            self._dth.daemon = True
+            self._dth.start()
+
+    def _release_loop(self) -> None:
+        """Move each delayed message to the FIFO uplink at its own release time."""
+        while not self._stop.is_set():
+            with self._dcv:
+                while not self._dq and not self._stop.is_set():
+                    self._dcv.wait(0.05)
+                if self._stop.is_set():
+                    return
+                t_release = self._dq[0][5]
+                wait = t_release - self.clock()
+                if wait > 0.004:
+                    # coarse wait, stopping 3 ms short: Condition.wait overshoots by a few ms on
+                    # some hosts, which would add to the delay that was asked for
+                    self._dcv.wait(min(wait - 0.003, 0.05))
+                    continue
+                if wait > 0.0:
+                    pass            # finish with the short sleep below, outside the lock
+                else:
+                    item = self._dq.popleft()
+                    self.q.put(item)
+                    continue
+            time.sleep(0.0002)
 
     def offer(self, kind: str, ref: str, msg: Dict[str, Any],
               blob: Optional[bytes] = None) -> float:
         """Hand a transfer to the uplink. Returns t_offer. NEVER BLOCKS on the link."""
         t_offer = self.clock()
-        self.q.put((kind, ref, msg, blob, t_offer))
+        if self.delay_s > 0.0:
+            with self._dcv:
+                self._dq.append((kind, ref, msg, blob, t_offer, t_offer + self.delay_s))
+                self._dcv.notify()
+        else:
+            self.q.put((kind, ref, msg, blob, t_offer, t_offer))
         return t_offer
 
     def _drain(self) -> None:
@@ -172,24 +213,30 @@ class UplinkSender:
                 continue
             if item is None:
                 break
-            kind, ref, msg, blob, t_offer = item
+            kind, ref, msg, blob, t_offer, t_release = item
             try:
-                # FIFO: a transfer starts when the uplink is free, not when it was offered.
-                t_start = max(t_offer, self.free_at, self.clock())
+                # FIFO: a transfer starts when the uplink is free, not when it was offered (and not
+                # before its release when a delay is on).
+                t_start = max(t_release, self.free_at, self.clock())
                 nbytes = len(blob) if blob else 0
                 # Underscore keys are the DEVICE's own uplink stamps (run-relative device clock).
                 # The server's event builder reads named fields only, so they never reach live2.
                 msg = dict(msg, _t_offer=round(t_offer, 6), _t_start=round(t_start, 6))
+                if self.delay_s > 0.0:
+                    msg["_added_up_s"] = round(self.delay_s, 6)
                 self.wire.send(msg, blob=blob)
                 t_done = self.clock()
                 self.free_at = t_done
                 self.n_sent += 1
-                self.log.append(dict(kind=kind, ref=ref, bytes=nbytes,
-                                     t_offer=round(t_offer, 6),
-                                     t_start=round(t_start, 6),
-                                     t_done=round(t_done, 6),
-                                     queue_s=round(max(0.0, t_start - t_offer), 6),
-                                     occupancy_s=round(max(0.0, t_done - t_start), 6)))
+                row = dict(kind=kind, ref=ref, bytes=nbytes,
+                           t_offer=round(t_offer, 6),
+                           t_start=round(t_start, 6),
+                           t_done=round(t_done, 6),
+                           queue_s=round(max(0.0, t_start - t_release), 6),
+                           occupancy_s=round(max(0.0, t_done - t_start), 6))
+                if self.delay_s > 0.0:
+                    row.update(t_release=round(t_release, 6), added_up_s=round(self.delay_s, 6))
+                self.log.append(row)
             except Exception as e:
                 self.err = "%s: %s" % (type(e).__name__, e)
                 self._stop.set()
@@ -200,9 +247,14 @@ class UplinkSender:
     def drain_and_stop(self, timeout: float = 30.0) -> None:
         """Wait for every offered transfer to leave, then stop the thread."""
         end = time.monotonic() + timeout
-        while not self.q.empty() and self.err is None and time.monotonic() < end:
+        while ((self._dq or not self.q.empty() or self.q.unfinished_tasks)
+               and self.err is None and time.monotonic() < end):
             time.sleep(0.02)
         self._stop.set()
+        with self._dcv:
+            self._dcv.notify_all()
+        if self._dth is not None:
+            self._dth.join(timeout=2.0)
         if self._th is not None:
             self._th.join(timeout=5.0)
 
@@ -228,8 +280,11 @@ class DeviceAgent:
     def __init__(self, slice_dir: Path, host: str, port: int,
                  frames_root: Optional[Path] = None, synthetic_frames: bool = False,
                  speed: float = 1.0, drain_s: float = 30.0,
-                 require_real_frames: bool = False) -> None:
+                 require_real_frames: bool = False,
+                 added_up_s: float = 0.0, added_down_s: float = 0.0) -> None:
         self.dir = Path(slice_dir)
+        self.added_up_s = float(added_up_s)       # stage 2 latency condition, default OFF (see UplinkSender)
+        self.added_down_s = float(added_down_s)
         self.meta = json.loads((self.dir / "slice_meta.json").read_text())
         self.device_id = str(self.meta["device_id"])
         self.type = self.meta.get("type")
@@ -280,7 +335,8 @@ class DeviceAgent:
                 k = msg.get("kind")
                 if k == "cloud_answer":
                     opp = str(msg.get("opportunity_id"))
-                    msg["_t_recv"] = self.now()
+                    # added_down_s: the reply "arrives" when the application gets it (default 0).
+                    msg["_t_recv"] = self.now() + self.added_down_s
                     self.answers[opp] = msg
                 elif k == "pull_request":
                     self.n_pull += 1
@@ -321,7 +377,7 @@ class DeviceAgent:
         self._rx = threading.Thread(target=self._recv_loop, name="rx")
         self._rx.daemon = True
         self._rx.start()
-        self.uplink = UplinkSender(self.wire, self.now)
+        self.uplink = UplinkSender(self.wire, self.now, delay_s=self.added_up_s)
         self.uplink.start()
 
         deadlines: List[Dict[str, Any]] = []
@@ -557,6 +613,8 @@ class DeviceAgent:
                     n_fallback_errors=len(errs),
                     wire=wire_stats, frames=self.frames.stats(),
                     frame_check=self._frame_check(),
+                    added_delay=(dict(up_s=self.added_up_s, down_s=self.added_down_s)
+                                 if (self.added_up_s or self.added_down_s) else None),
                     # D75 / links.py: the queueing delay the single uplink imposed, recorded
                     # SEPARATELY and never folded into the transfer time.
                     uplink=(self.uplink.stats() if self.uplink else None),
@@ -624,6 +682,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                     help="generate bytes of the recorded length instead of reading JPEGs")
     ap.add_argument("--require-real-frames", action="store_true",
                     help="a frame missing under --frames-root is an error, never synthetic bytes")
+    ap.add_argument("--added-delay-up-ms", type=float, default=0.0,
+                    help="stage 2 latency condition: release each outbound data message this many ms "
+                         "after its offer (default 0 = OFF)")
+    ap.add_argument("--added-delay-down-ms", type=float, default=0.0,
+                    help="stage 2 latency condition: a reply reaches the application this many ms "
+                         "after it was received (default 0 = OFF)")
     ap.add_argument("--speed", type=float, default=1.0, help="schedule speed-up for tests")
     ap.add_argument("--out", default=None, help="write the per-opportunity log here")
     ap.add_argument("--selftest", action="store_true", help="validate the slice, no network")
@@ -638,7 +702,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ag = DeviceAgent(Path(a.slice), host, int(port),
                      Path(a.frames_root) if a.frames_root else None,
                      a.synthetic_frames, a.speed,
-                     require_real_frames=a.require_real_frames)
+                     require_real_frames=a.require_real_frames,
+                     added_up_s=a.added_delay_up_ms / 1000.0,
+                     added_down_s=a.added_delay_down_ms / 1000.0)
     summ = ag.run()
     if a.out:
         ag.write_log(Path(a.out))

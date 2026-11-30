@@ -151,6 +151,13 @@ def build_parser() -> argparse.ArgumentParser:
                          "independent of any outage; every other device keeps the D75 default 13.6. "
                          "At n16 _c3-11-2 the 11 robots equal the k=11 outage victim set. It is an "
                          "emulator setting and does NOT enter the trace directory name. None = off")
+    # UNIFORM LINK FOR EVERY DEVICE (StudyREAL-NET stage 2 emulated twins). DEFAULT None = unchanged.
+    ap.add_argument("--uniform-link-rtt-ms", type=float, default=None,
+                    help="RTT in ms for EVERY device (all types) for the WHOLE run, with NO uplink or "
+                         "downlink rate cap (1e6 Mbit/s, i.e. serialisation of 0.5 microseconds for a "
+                         "60 kB frame); the closest the emulated link model comes to delay-only. "
+                         "Emulator setting only, not part of the trace name. Refused together with "
+                         "--robot-uplink-mbps. None = off")
     ap.add_argument("--uplink-question-priority", action="store_true",
                     help="question text (class 0) is served ahead of history and monitor frames "
                          "(class 1) on every device uplink queue, non-preemptive (default OFF)")
@@ -862,6 +869,9 @@ def _write_detail(rdir: Path, detail) -> None:
             f.write(json.dumps(dict(due_t=due, kind=what, lateness_ms=ms)) + "\n")
 
 
+NO_CAP_MBPS = 1.0e6      # "no rate cap" for --uniform-link-rtt-ms: 60 kB serialises in 0.5 microseconds
+
+
 def _emulator(EM, tdir: Path, br, a):
     kw = {}
     if a.tick_s is not None:
@@ -882,6 +892,17 @@ def _emulator(EM, tdir: Path, br, a):
         if not robots:
             raise SystemExit("--robot-uplink-mbps given but the trace holds no robo* device; refused")
         kw["link_by_device"] = {d: LK.LinkSpec(uplink_mbps=rate) for d in robots}
+    if getattr(a, "uniform_link_rtt_ms", None) is not None:
+        import links as LK
+        if a.robot_uplink_mbps is not None:
+            raise SystemExit("--uniform-link-rtt-ms and --robot-uplink-mbps both set; refused")
+        rtt = float(a.uniform_link_rtt_ms)
+        if not rtt > 0.0:
+            raise SystemExit("--uniform-link-rtt-ms must be > 0; refused")
+        devs = sorted({str(r.get("device_id")) for r in map(json.loads, open(Path(tdir) / "trace.jsonl"))
+                       if r.get("device_id") is not None})
+        kw["link_by_device"] = {d: LK.LinkSpec(uplink_mbps=NO_CAP_MBPS, rtt_ms=rtt,
+                                               downlink_mbps=NO_CAP_MBPS) for d in devs}
     return EM.FleetEmulator(tdir, br, a.mode, realtime=True, drain_s=a.drain_s, **kw)
 
 
