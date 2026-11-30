@@ -743,7 +743,7 @@ def test_real_cell(slice_root=None, devs=None):
         if got != want:
             bad.append(rel)
     check("coordinator, bridge, links, arms_*, arms.py match the pinned main blobs",
-          not bad and len(pin) >= 35, "differ: %s" % bad[:5])
+          not bad and len(pin) >= 36, "differ: %s" % bad[:5])
     # positive control: the check is not vacuous (a one-byte change must be seen)
     one = next(iter(sorted(pin)))
     data = (repo / one).read_bytes() + b"\n"

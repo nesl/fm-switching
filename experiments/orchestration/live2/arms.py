@@ -848,6 +848,13 @@ for _k in V6ABLATE_ARMS:
         raise RuntimeError("arms_v6ablate would shadow the registered arm %r" % (_k,))
 ARMS.update(V6ABLATE_ARMS)
 
+# Leave-one-out arms over `-cand-tl` (`-loo-noadm`, `-loo-noplantl`): registered HERE, additively.
+from arms_v6loo import LOO_ARMS                                         # noqa: E402
+for _k in LOO_ARMS:
+    if _k in ARMS:                                                      # pragma: no cover
+        raise RuntimeError("arms_v6loo would shadow the registered arm %r" % (_k,))
+ARMS.update(LOO_ARMS)
+
 # D355 group 3: `eco-llm-slo` (ECO-LLM with the device quality, device latency and cloud latency
 # inputs corrected). Registered HERE, additively, off by default: a NEW name, `eco-llm` unchanged.
 from arms_d355_g3 import G3_ARMS                                        # noqa: E402
