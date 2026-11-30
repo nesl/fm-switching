@@ -223,6 +223,10 @@ class UplinkSender:
                 # The server's event builder reads named fields only, so they never reach live2.
                 msg = dict(msg, _t_offer=round(t_offer, 6), _t_start=round(t_start, 6))
                 if self.delay_s > 0.0:
+                    # the server derives uplink_queue_s as _t_start - _t_offer: with a delay on, the
+                    # stamp it sees must be the RELEASE time so that figure stays real queueing only
+                    msg["_t_offer"] = round(t_release, 6)
+                    msg["_t_offer_orig"] = round(t_offer, 6)
                     msg["_added_up_s"] = round(self.delay_s, 6)
                 self.wire.send(msg, blob=blob)
                 t_done = self.clock()

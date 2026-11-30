@@ -889,6 +889,9 @@ def test_added_delay():
           max(r["queue_s"] for r in up.log) < 0.010, "max %.2f ms" % (max(r["queue_s"] for r in up.log) * 1e3))
     check("ON: the wire message names the added delay",
           all(m.get("_added_up_s") == round(d, 6) for _, m, _ in w.sent))
+    check("ON: the wire _t_offer is the RELEASE time, so the server's uplink_queue_s excludes the delay",
+          all(abs((m["_t_start"] - m["_t_offer"]) - r["queue_s"]) < 1e-5
+              for (_, m, _), r in zip(w.sent, up.log)) and all(m["_t_offer_orig"] < m["_t_offer"] for _, m, _ in w.sent))
     # (c) a reply is delivered to the application at receive time + d_down
     ag = DA5.DeviceAgent.__new__(DA5.DeviceAgent)
     ag.added_down_s = 0.03
