@@ -57,6 +57,7 @@ D356_TAG = "_L3_epg_rq30"
 D356_SUFFIX = "_d356"
 D356_SEED = 4
 D356_N = 16
+D356_N_ALLOWED = (16, 32)      # user ruling 2026-11-30: the latency sweep runs at n32 too
 MIN_DECISION_BUF = 1 << 16
 
 
@@ -86,8 +87,8 @@ def check_d356(a, env: Optional[Dict[str, str]] = None) -> Dict[str, Any]:
         bad.append("FM_HELDOUT must be unset, is %r" % env.get("FM_HELDOUT"))
     if int(a.seed) != D356_SEED:
         bad.append("seed must be %d, is %s" % (D356_SEED, a.seed))
-    if int(a.n_devices) != D356_N:
-        bad.append("n_devices must be %d, is %s" % (D356_N, a.n_devices))
+    if int(a.n_devices) not in D356_N_ALLOWED:
+        bad.append("n_devices must be one of %s, is %s" % (D356_N_ALLOWED, a.n_devices))
     name = Path(a.out).name
     if D356_TAG not in name:
         bad.append("run dir name %r must contain %r" % (name, D356_TAG))

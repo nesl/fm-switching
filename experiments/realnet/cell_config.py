@@ -61,6 +61,7 @@ D356_ENV = {"FM_SS_FORMAT": "B", "FAIR_TABLE": "v2", "LIVE2_SS_TEXT_LOG": "1"}
 D356_FIX_ENV = {"LIVE2_BELIEF_MEMO": (None, "1"), "LIVE2_DECISION_BUF": (None,)}
 D356_SEED = 4
 D356_N_DEVICES = 16
+D356_N_ALLOWED = (16, 32)      # user ruling 2026-11-30: the stage 2 latency sweep runs at n32 too
 D356_TAG = "_L3_epg_rq30_d356"
 
 
@@ -99,10 +100,11 @@ def check_d356(cfg: Dict[str, Any], meta: Dict[str, Any]) -> None:
     if meta.get("seed") not in (None, D356_SEED):
         bad.append("the trace was generated with seed %r, not %d" % (meta.get("seed"), D356_SEED))
     ids = [d.get("device_id") for d in cfg.get("devices", [])]
-    if len(set(ids)) != D356_N_DEVICES or len(ids) != D356_N_DEVICES:
-        bad.append("needs %d distinct devices, got %d" % (D356_N_DEVICES, len(set(ids))))
-    if meta.get("n_devices") != D356_N_DEVICES:
-        bad.append("the trace holds %r devices, not %d" % (meta.get("n_devices"), D356_N_DEVICES))
+    if len(set(ids)) != len(ids) or len(ids) not in D356_N_ALLOWED:
+        bad.append("needs %s distinct devices, got %d" % (" or ".join(map(str, D356_N_ALLOWED)), len(set(ids))))
+    if meta.get("n_devices") not in D356_N_ALLOWED or meta.get("n_devices") != len(ids):
+        bad.append("the trace holds %r devices, the cell lists %d (allowed %s)"
+                   % (meta.get("n_devices"), len(ids), D356_N_ALLOWED))
     if cfg.get("recipe") != "L3_epg_rq30":
         bad.append("recipe must be 'L3_epg_rq30', got %r" % cfg.get("recipe"))
     if cfg.get("tag") != D356_TAG:

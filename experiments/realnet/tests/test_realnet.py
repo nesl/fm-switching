@@ -1037,6 +1037,24 @@ def test_real_cell(slice_root=None, devs=None):
                       out="/x/covex-v6-fair-final-cand-tl_n16_s4_L3_epg_rq30_qp_d356"))
     check("D356 (process start) accepts a mooncake-v3 run dir",
           not refuses(dict(ok_env), out="/x/mooncake-v3_n16_s4_L3_epg_rq30_d356"))
+    check("D356 (process start) accepts n 32 for the latency sweep (user ruling)",
+          not refuses(dict(ok_env), n_devices=32, out="/x/mooncake-v3_n32_s4_L3_epg_rq30_d356"))
+    import cell_config as CC4
+    import copy as _copy
+    base = json.load(open(Path(__file__).resolve().parent.parent / "cells" / "cell_sweep_lat20_mooncake.json"))
+
+    def cc_ok(n_cfg, n_meta):
+        cfg = _copy.deepcopy(base)
+        cfg["devices"] = [dict(device_id="d%03d" % i, host="flash", role="emulated", profile="sweep-20ms") for i in range(n_cfg)]
+        try:
+            CC4.check_d356(cfg, dict(seed=4, n_devices=n_meta))
+            return True
+        except CC4.ConfigError:
+            return False
+    check("cell config accepts 16 devices on a 16-device trace", cc_ok(16, 16))
+    check("cell config accepts 32 devices on a 32-device trace", cc_ok(32, 32))
+    check("cell config refuses 32 devices on a 16-device trace", not cc_ok(32, 16))
+    check("cell config refuses 20 devices", not cc_ok(20, 20))
     check("D356 accepts LIVE2_DECISION_BUF at the default 1<<20",
           not refuses(dict(ok_env, LIVE2_DECISION_BUF=str(1 << 20))))
 
