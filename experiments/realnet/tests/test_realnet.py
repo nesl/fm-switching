@@ -841,6 +841,45 @@ def test_real_frames():
     check("every query ends in exactly one outcome", len(ag3.log) == 3)
 
 
+def test_short_run():
+    """A short run is a labelled opt-in: trimmed slices, refusal by default."""
+    print("\n[short run] slice trimming and the default refusal")
+    import trim_slices as TS
+    import net_fleet_server as NS2
+
+    src = Path(tempfile.mkdtemp(prefix="realnet_trim_src_")) / "dash000"
+    src.mkdir(parents=True)
+    recs = [dict(kind="device_register", device_id="dash000", type="dashcam", t=0.0, start_t=0.0),
+            dict(kind="monitor_opportunity", opportunity_id="a", device_id="dash000", t=10.0,
+                 frame_ref="v.mp4|t0001.00", frame_refs=["v.mp4|t0001.00"]),
+            dict(kind="monitor_opportunity", opportunity_id="b", device_id="dash000", t=299.9,
+                 frame_ref="v.mp4|t0002.00", frame_refs=["v.mp4|t0001.00", "v.mp4|t0002.00"]),
+            dict(kind="monitor_opportunity", opportunity_id="c", device_id="dash000", t=300.1,
+                 frame_ref="v.mp4|t0003.00", frame_refs=["v.mp4|t0003.00"])]
+    (src / "trace.jsonl").write_text("".join(json.dumps(r) + "\n" for r in recs))
+    (src / "device_answers.jsonl").write_text('{"x":1}\n')
+    (src / "slice_meta.json").write_text(json.dumps(dict(device_id="dash000", n_records=4,
+                                                         n_frames=3, payload_bytes=9, kinds={})))
+    dst = Path(tempfile.mkdtemp(prefix="realnet_trim_dst_")) / "dash000"
+    m = TS.trim_slice(src, dst, 300.0)
+    kept = [json.loads(l) for l in open(dst / "trace.jsonl")]
+    check("records after the window are dropped, device_register kept",
+          [r["kind"] for r in kept].count("monitor_opportunity") == 2 and kept[0]["kind"] == "device_register")
+    check("frames.txt lists the frames the kept records reference, once each",
+          (dst / "frames.txt").read_text().split() == ["v.mp4|t0001.00", "v.mp4|t0002.00"])
+    check("slice_meta counts follow the trim and the source is untouched",
+          m["n_records"] == 3 and m["trimmed_from_records"] == 4
+          and len(open(src / "trace.jsonl").read().splitlines()) == 4)
+    srv = NS2.NetFleetServer(None, 1, 300.0, 0, 0.01, 1.0, 5.0)
+    try:
+        srv.check_run_s(1200.0, False)
+        check("a short run is refused by default", False, "no error")
+    except ValueError:
+        check("a short run is refused by default", True)
+    srv.check_run_s(1200.0, True)
+    check("--allow-short-run accepts it and marks the cell SHORT", srv.short_run is True)
+
+
 def test_host_timing_control():
     print("\n[control] the host's own scheduler tail, no sockets, no coordinator")
     t0 = time.monotonic()
@@ -1067,6 +1106,7 @@ def main(argv=None):
     test_bridge_link_numbers()
     test_uplink_queue()
     test_real_frames()
+    test_short_run()
     if slice_root and devs:
         test_device_sends_are_schema_valid(slice_root, devs)
     if RECIPE_TRACE_DIR:

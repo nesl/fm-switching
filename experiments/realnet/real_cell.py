@@ -227,6 +227,15 @@ class NetEmulator:
         self.srv = srv
         self.records = [json.loads(ln) for ln in open(self.dir / "trace.jsonl") if ln.strip()]
         self.meta = json.loads((self.dir / "trace_meta.json").read_text())
+        # A run shorter than the trace is REFUSED unless --allow-short-run is given (default OFF).
+        # When accepted, the cell is the first run_s seconds of the trace: records after run_s are
+        # dropped from the opportunity list and from the digest comparison, and run_meta says so.
+        srv.check_run_s(float(self.meta["run_s"]), bool(getattr(a, "_allow_short", False)))
+        self.short_s = None
+        if srv.short_run:
+            self.short_s = float(a.run_s)
+            self.records = [r for r in self.records
+                            if r["kind"] == "device_register" or float(r.get("t", 0.0)) <= self.short_s]
         self.lateness = NetLateness(srv.now)
         srv.lateness = self.lateness
         self.drain_s = float(a.drain_s)
@@ -296,7 +305,9 @@ class NetEmulator:
         # fairness digest over what the devices actually put on the wire (the emulator's `presented`)
         sent = [r for r in self.records if r["kind"] == "device_register"] + list(col.presented.values())
         sent_digest = TR.fairness_digest(sent, self.mode)
-        trace_digest = self.meta[f"fairness_digest_{self.mode}"]
+        trace_digest_full = self.meta[f"fairness_digest_{self.mode}"]
+        trace_digest = (TR.fairness_digest(self.records, self.mode) if self.short_s is not None
+                        else trace_digest_full)
         lat = self.lateness.emu_stats()
         invalid = bool(lat.get("n") and lat["p99_ms"] > EM.MAX_P99_LATENESS_MS)
         pdev = summ.get("per_device") or {}
@@ -321,6 +332,9 @@ class NetEmulator:
             validity_note=("HARNESS VALIDITY, not a result threshold: p99 scheduling lateness above "
                            "50 ms means the server could not keep run-clock time on this host."),
             fairness_digest=sent_digest, trace_fairness_digest=trace_digest,
+            trace_fairness_digest_full=trace_digest_full,
+            digest_scope=("first %g s of the trace (SHORT RUN, accepted)" % self.short_s
+                          if self.short_s is not None else "whole trace"),
             fairness_digest_definition=self.meta.get("fairness_digest_definition"),
             digests_equal=(sent_digest == trace_digest),
             n_history_preload=sum(1 for r in self.records if r["kind"] == "history_preload"),
@@ -381,6 +395,9 @@ def net_parser() -> argparse.ArgumentParser:
     g.add_argument("--cell", default=None,
                    help="a realnet cell JSON; its resolved per-device shaping becomes the link the "
                         "coordinator is told (D75 default 13.6 Mbit/s, 44 ms when absent)")
+    g.add_argument("--allow-short-run", action="store_true",
+                   help="accept --run-s below the trace's run_s: the cell is the first run_s seconds "
+                        "(default OFF; a short run is refused otherwise)")
     g.add_argument("--check-only", action="store_true",
                    help="validate the D356 settings and exit")
     return ap
@@ -395,6 +412,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ap.prog = "net_fleet_server.py --coordinator real"
     a = ap.parse_args(rest)
     enforced = check_d356(a)
+    a._allow_short = bool(na.allow_short_run)
     if na.check_only:
         print(json.dumps(enforced, indent=1))
         return 0
