@@ -87,9 +87,13 @@ class FrameStore:
     records which mode it used; a measured cell must use real frames.
     """
 
-    def __init__(self, root: Optional[Path], synthetic: bool = False) -> None:
+    def __init__(self, root: Optional[Path], synthetic: bool = False,
+                 strict: bool = False) -> None:
         self.root = Path(root) if root else None
         self.synthetic = bool(synthetic)
+        # strict (default OFF, `--require-real-frames`): a frame that is not on this host is an
+        # ERROR and never a silent synthetic stand-in. A measured cell must run strict.
+        self.strict = bool(strict)
         self.n_real = 0
         self.n_synthetic = 0
         self._miss: List[str] = []
@@ -102,6 +106,10 @@ class FrameStore:
                 return p.read_bytes()
             if len(self._miss) < 5:
                 self._miss.append(frame_ref)
+        if self.strict and not self.synthetic:
+            raise FileNotFoundError(
+                "frame %r is not under %s and --require-real-frames is set: refusing to send "
+                "synthetic bytes in a measured cell" % (frame_ref, self.root))
         self.n_synthetic += 1
         # Deterministic in the ref, so two runs send identical bytes.
         rnd = random.Random(frame_ref)
@@ -219,7 +227,8 @@ class DeviceAgent:
 
     def __init__(self, slice_dir: Path, host: str, port: int,
                  frames_root: Optional[Path] = None, synthetic_frames: bool = False,
-                 speed: float = 1.0, drain_s: float = 30.0) -> None:
+                 speed: float = 1.0, drain_s: float = 30.0,
+                 require_real_frames: bool = False) -> None:
         self.dir = Path(slice_dir)
         self.meta = json.loads((self.dir / "slice_meta.json").read_text())
         self.device_id = str(self.meta["device_id"])
@@ -231,7 +240,13 @@ class DeviceAgent:
                 if ln:
                     self.records.append(json.loads(ln))
         self.profile = Profile(self.dir / "device_answers.jsonl")
-        self.frames = FrameStore(frames_root, synthetic_frames)
+        self.frames = FrameStore(frames_root, synthetic_frames, require_real_frames)
+        # (play_id, frame_ref) pairs already put on the wire: an EP-G request carries only the
+        # frames that no earlier request of the same play carried.
+        self._sent_refs: set = set()
+        self.n_byte_mismatch = 0     # real bytes sent differ from the trace's charged frame_bytes
+        self.bytes_charged = 0
+        self.bytes_real = 0
         self.host, self.port = host, int(port)
         self.speed = float(speed)            # >1 runs the schedule faster, for tests
         self.drain_s = float(drain_s)
@@ -382,10 +397,40 @@ class DeviceAgent:
             raise ValueError("passthrough does not handle %r" % k)
         self.wire.send(ev)
 
+    def _monitor_blob(self, rec: Dict[str, Any], opp: str, nb: int) -> bytes:
+        """The bytes of the frames this request owes.
+
+        EP-G (D153): `frame_bytes` is the bytes of every frame captured since the last charged
+        request, and `frame_refs` lists the whole episode so far. The first request of an episode
+        therefore owes several frames and later ones one. Sending only `frame_ref` would leave the
+        earlier frames of every episode unsent and the wire short of the charged bytes. Each
+        (play, ref) pair is sent exactly once.
+        """
+        refs = rec.get("frame_refs") or []
+        if refs and not self.frames.synthetic:
+            play = str(rec.get("play_id") or rec.get("episode_id") or "")
+            new = [r for r in refs if (play, str(r)) not in self._sent_refs]
+            if not new:
+                new = [str(rec.get("frame_ref") or opp)]
+            blob = b"".join(self.frames.get(str(r), 0) for r in new)
+            for r in new:
+                self._sent_refs.add((play, str(r)))
+        else:
+            ref = str(rec.get("frame_ref") or opp)
+            blob = self.frames.get(ref, nb)
+            play = str(rec.get("play_id") or rec.get("episode_id") or "")
+            for r in (refs or [ref]):
+                self._sent_refs.add((play if refs else str(rec.get("play_id") or ""), str(r)))
+        self.bytes_charged += nb
+        self.bytes_real += len(blob)
+        if len(blob) != nb:
+            self.n_byte_mismatch += 1
+        return blob
+
     def _send_monitor(self, rec: Dict[str, Any], deadlines: List[Dict[str, Any]]) -> None:
         opp = str(rec["opportunity_id"])
         nb = int(rec.get("frame_bytes") or 0)
-        blob = self.frames.get(str(rec.get("frame_ref") or opp), nb)
+        blob = self._monitor_blob(rec, opp, nb)
         prof = self.profile.by_opp.get(opp) or {}
         ev = dict(device_id=self.device_id, opportunity_id=opp,
                   instant_id=rec.get("instant_id") or opp,
@@ -412,6 +457,12 @@ class DeviceAgent:
         blob = b""
         if nb:
             blob = self.frames.get(str(refs[0]) if refs else str(rec.get("batch_id")), nb)
+            for r in refs:
+                self._sent_refs.add((str(rec.get("session_id") or ""), str(r)))
+            self.bytes_charged += nb
+            self.bytes_real += len(blob)
+            if len(blob) != nb:
+                self.n_byte_mismatch += 1
         ev = EC.make("history_append", device_id=self.device_id,
                      session_id=rec["session_id"], batch_id=rec["batch_id"],
                      t_arrive=float(rec["t"]), frame_refs=refs,
@@ -446,7 +497,10 @@ class DeviceAgent:
                 continue
             opp = d["opportunity_id"]
             ans = self.answers.get(opp)
-            used_cloud = ans is not None and float(ans.get("t_done", 1e18)) <= d["t_deadline"]
+            # The cloud answer counts if it ARRIVED at the device by the deadline. The device's own
+            # receive stamp (its run clock) is the test; the server's `t_done` is on another clock
+            # and leaves out the downlink, so it is logged but not used for the decision.
+            used_cloud = ans is not None and float(ans.get("_t_recv", 1e18)) <= d["t_deadline"]
             row = dict(opportunity_id=opp, kind=d["kind"], device_id=self.device_id,
                        t_capture=d["t_capture"], t_send=d["t_send"],
                        t_deadline=d["t_deadline"], bytes=d["bytes"],
@@ -466,6 +520,31 @@ class DeviceAgent:
             self.log.append(row)
         deadlines[:] = keep
 
+    def _frame_check(self) -> Dict[str, Any]:
+        """Frames the slice says this device uploads, against frames it put on the wire.
+
+        history_preload frames are on the cloud side before t=0 (D101) and are never uploaded, so
+        they are excluded from `expected`.
+        """
+        exp = set()
+        for r in self.records:
+            k = r.get("kind")
+            if k == "monitor_opportunity":
+                play = str(r.get("play_id") or r.get("episode_id") or "")
+                for f in (r.get("frame_refs") or [r.get("frame_ref")]):
+                    if f:
+                        exp.add((play if r.get("frame_refs") else str(r.get("play_id") or ""), str(f)))
+            elif k == "history_batch":
+                for f in (r.get("frame_refs") or []):
+                    exp.add((str(r.get("session_id") or ""), str(f)))
+        sent = set(self._sent_refs)
+        pre = sum(len(r.get("frame_refs") or []) for r in self.records
+                  if r.get("kind") == "history_preload")
+        return dict(expected_upload_refs=len(exp), sent_refs=len(sent),
+                    missing_from_wire=len(exp - sent), extra_on_wire=len(sent - exp),
+                    preload_refs_excluded=pre, bytes_charged=self.bytes_charged,
+                    bytes_real=self.bytes_real, n_byte_mismatch=self.n_byte_mismatch)
+
     def _summary(self, wire_stats: Dict[str, Any]) -> Dict[str, Any]:
         n = len(self.log)
         cloud = sum(1 for r in self.log if r["source"] == "cloud")
@@ -477,6 +556,7 @@ class DeviceAgent:
                     n_pull_requests=self.n_pull,
                     n_fallback_errors=len(errs),
                     wire=wire_stats, frames=self.frames.stats(),
+                    frame_check=self._frame_check(),
                     # D75 / links.py: the queueing delay the single uplink imposed, recorded
                     # SEPARATELY and never folded into the transfer time.
                     uplink=(self.uplink.stats() if self.uplink else None),
@@ -542,6 +622,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--frames-root", default=None, help="local JPEG store")
     ap.add_argument("--synthetic-frames", action="store_true",
                     help="generate bytes of the recorded length instead of reading JPEGs")
+    ap.add_argument("--require-real-frames", action="store_true",
+                    help="a frame missing under --frames-root is an error, never synthetic bytes")
     ap.add_argument("--speed", type=float, default=1.0, help="schedule speed-up for tests")
     ap.add_argument("--out", default=None, help="write the per-opportunity log here")
     ap.add_argument("--selftest", action="store_true", help="validate the slice, no network")
@@ -555,7 +637,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     host, _, port = a.server.rpartition(":")
     ag = DeviceAgent(Path(a.slice), host, int(port),
                      Path(a.frames_root) if a.frames_root else None,
-                     a.synthetic_frames, a.speed)
+                     a.synthetic_frames, a.speed,
+                     require_real_frames=a.require_real_frames)
     summ = ag.run()
     if a.out:
         ag.write_log(Path(a.out))

@@ -737,6 +737,110 @@ def test_bridge_link_numbers():
           srv3._link_for("x") == (200.0, 3.6))
 
 
+def test_real_frames():
+    """Real JPEG bytes: strict mode, EP-G pending frames, and the device-side deadline test."""
+    print("\n[frames] strict real frames, EP-G pending-frame bytes, deadline on the device clock")
+    import device_agent as DA4
+
+    root = Path(tempfile.mkdtemp(prefix="realnet_frames_"))
+    sizes = {"01.mp4|t0003.00": 700, "01.mp4|t0003.50": 800, "01.mp4|t0004.00": 900,
+             "01.mp4|t0004.50": 1000, "01.mp4|t0005.00": 1100,
+             "sess|f00002.00": 500, "refspatial/location/0|img": 600}
+    for ref, n in sizes.items():
+        f = root / ref.replace("|", "__")
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_bytes(bytes([len(ref) % 251]) * n)
+
+    fs = DA4.FrameStore(root, False, True)
+    check("a present frame reads its real bytes", len(fs.get("01.mp4|t0003.00", 1)) == 700)
+    check("a nested ref with a bar reads (assistive layout)",
+          len(fs.get("refspatial/location/0|img", 1)) == 600)
+    try:
+        fs.get("01.mp4|t9999.00", 100)
+        check("strict mode refuses a missing frame", False, "returned bytes")
+    except FileNotFoundError:
+        check("strict mode refuses a missing frame", True)
+    soft = DA4.FrameStore(root, False, False)
+    check("non-strict mode (default) still falls back to synthetic",
+          len(soft.get("01.mp4|t9999.00", 123)) == 123 and soft.n_synthetic == 1)
+
+    sent = []
+
+    class Up:
+        def offer(self, kind, ref, msg, blob=None):
+            sent.append((kind, ref, len(blob or b"")))
+            return 0.0
+
+    def agent(records):
+        ag = DA4.DeviceAgent.__new__(DA4.DeviceAgent)
+        ag.device_id = "d"
+        ag.records = records
+        ag.profile = type("P", (), {"by_opp": {}})()
+        ag.frames = DA4.FrameStore(root, False, True)
+        ag._sent_refs = set()
+        ag.n_byte_mismatch = ag.bytes_charged = ag.bytes_real = 0
+        ag.uplink = Up()
+        ag.t0 = 0.0
+        ag.speed = 1.0
+        return ag
+
+    refs = ["01.mp4|t0003.00", "01.mp4|t0003.50", "01.mp4|t0004.00",
+            "01.mp4|t0004.50", "01.mp4|t0005.00"]
+
+    def mon(i, play, upto, nbytes):
+        return dict(kind="monitor_opportunity", opportunity_id="o%d" % i, instant_id="o%d" % i,
+                    play_id=play, t=float(i), deadline_s=1.0, frame_ref=refs[upto - 1],
+                    frame_refs=refs[:upto], episode_frames=upto, episode_index=upto - 1,
+                    episode_id=play + "|e000", frame_bytes=nbytes)
+
+    recs = [mon(1, "p0", 3, 2400), mon(2, "p0", 4, 1000), mon(3, "p0", 5, 1100),
+            mon(4, "p1", 3, 2400)]            # a second play of the SAME clip sends them again
+    ag = agent(recs)
+    dl = []
+    for r in recs:
+        ag._send_monitor(r, dl)
+    check("first EP-G request sends all three owed frames (2,400 B)", sent[0][2] == 2400, str(sent))
+    check("later requests send only the new frame", [x[2] for x in sent[1:3]] == [1000, 1100])
+    check("a repeated clip in a new play sends its frames again", sent[3][2] == 2400)
+    fc = ag._frame_check()
+    check("every owed frame is on the wire exactly once per play",
+          fc["missing_from_wire"] == 0 and fc["extra_on_wire"] == 0, str(fc))
+    check("sent bytes equal charged bytes for the dashcam",
+          fc["bytes_real"] == fc["bytes_charged"] and fc["n_byte_mismatch"] == 0, str(fc))
+
+    sent.clear()
+    h = [dict(kind="history_batch", session_id="s", batch_id="b0", t=1.0, frame_bytes=24570,
+              frame_refs=["sess|f00002.00"], cum_tokens=10)]
+    ag2 = agent(h)
+    ag2._send_history(h[0])
+    fc2 = ag2._frame_check()
+    check("a history frame sends its real file, and a size gap from the charge is counted",
+          sent[0][2] == 500 and fc2["n_byte_mismatch"] == 1 and fc2["bytes_charged"] == 24570,
+          str(fc2))
+
+    # The deadline is tested on the device's own receive stamp, not the server's t_done.
+    ag3 = agent([])
+    ag3.profile = type("P", (), {"answer": lambda self, o: {"device_score": -1.0}})()
+    ag3.log = []
+    ag3.answers = {"late": dict(t_done=0.5, _t_recv=1.5),     # done in time, arrived late
+                   "ok": dict(t_done=0.5, _t_recv=0.9)}
+    dls = [dict(opportunity_id="late", kind="monitor", t_capture=0.0, t_send=0.0,
+                t_deadline=1.0, bytes=1),
+           dict(opportunity_id="ok", kind="monitor", t_capture=0.0, t_send=0.0,
+                t_deadline=1.0, bytes=1),
+           dict(opportunity_id="none", kind="monitor", t_capture=0.0, t_send=0.0,
+                t_deadline=1.0, bytes=1)]
+    ag3._resolve_due(dls, force=True)
+    src = {r["opportunity_id"]: r["source"] for r in ag3.log}
+    check("an answer completed in time but received late falls back to the device",
+          src["late"] == "device")
+    check("an answer received by the deadline is used", src["ok"] == "cloud")
+    check("no answer falls back and logs the device_score",
+          src["none"] == "device"
+          and [r for r in ag3.log if r["opportunity_id"] == "none"][0]["device_score"] == -1.0)
+    check("every query ends in exactly one outcome", len(ag3.log) == 3)
+
+
 def test_host_timing_control():
     print("\n[control] the host's own scheduler tail, no sockets, no coordinator")
     t0 = time.monotonic()
@@ -962,6 +1066,7 @@ def main(argv=None):
     test_recipe_parity()
     test_bridge_link_numbers()
     test_uplink_queue()
+    test_real_frames()
     if slice_root and devs:
         test_device_sends_are_schema_valid(slice_root, devs)
     if RECIPE_TRACE_DIR:
