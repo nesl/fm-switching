@@ -1,7 +1,41 @@
 # StudyREAL-NET testbed
 
-Real-device live experiment harness for the COVEX policy: 4 real Jetson Orins + 12 emulated
-devices on flash, both over a shaped network, against the **unchanged** live2 coordinator.
+Real-device live experiment harness for the COVEX policy: **3 real Jetsons + 13 virtual Jetsons
+on flash, on the raw lab LAN (D-L1 to D-L4)**, against the **unchanged** live2 coordinator.
+~~4 real Jetson Orins + 12 emulated devices on flash, both over a shaped network.~~
+**SUPERSEDED (D-L1, D-L3, D-L4)**; see the next section.
+
+## Current decisions (2026-11-30, D-L1 to D-L7). These override anything below that conflicts.
+
+| # | Decision | What it supersedes |
+|---|---|---|
+| D-L1 | **Three real Jetsons**, the three that are not the user's development Orin (hostnames fixed after the user confirms which one is the development Orin) | "4 real Orins" |
+| D-L2 | **One query type per real Jetson**: one RECALL device, one ALERT device, one ASSISTANCE device. Each gets the trace slice, frames and `device_answers.jsonl` entries of one device of its type | "4 real Orins as dashcams" (the `cells/*.json` assignment) |
+| D-L3 | **13 virtual Jetsons**: the other 13 devices of the n16 fleet run on flash through `emulated_fleet_client.py`, with the same Orin-profiled device responses | "12 emulated devices" |
+| D-L4 | **Network: raw lab LAN for now.** No `tc`, no Mininet. Shaping comes later through CADET's Mininet-WiFi layer (NetWaggle), not `tc`; the paper cites CADET | the `tc` shaping plan and `mnwifi_profiles.tc_commands` for cells |
+| D-L5 | **Arms:** COVEX = `covex-v6-fair-final-cand-tl` with `_qp`; comparator = `mooncake-v3` | `covex-v6-fair-final` in the old cell files |
+| D-L6 | **Uplink:** the live device client is FIFO; question-first (`_qp` behaviour) is not implemented. Accepted and labelled for raw-LAN runs; per-transfer `queue_s` is logged and reported. Question-first in the client is required BEFORE any shaped run | n/a (new) |
+| D-L7 | **Later stages** grow the virtual fleet (n20, n24, n32) on flash. Not now | n/a (new) |
+
+Terms: "real Jetson" is a board running `device_agent.py`; "virtual Jetson" is a client on flash
+running the same agent code against the same Orin-profiled answers.
+Status of the files here: `cells/cell_c_5g.json`, `cell_d_wifi6.json` and `cell_e_unshaped.json`
+describe the superseded 4 + 12 design and are not to be run; they are replaced in stage 1.
+Nothing below was deleted; superseded items are marked **SUPERSEDED (D-L#)**.
+
+### The FIFO uplink, as it affects the COVEX arm (D-L6)
+The committed in-process cells of `cand-tl` with `_qp` serve a question ahead of the frame backlog
+on each device's uplink. The live client and the virtual Jetsons are FIFO (the twin cell uses the
+same agent code), so every live and twin cell is labelled **FIFO uplink**. On the raw LAN a frame
+serialises in about 0.5 ms, so queueing is expected near zero, and the claim is checked from the
+logged `queue_s` (p50, p99, max per device), not assumed.
+
+### What the stages are
+1. **Stage 1, smoke (plumbing only, 300 s, cand-tl `_qp`):** 3 real + 13 virtual, raw LAN. Not a measurement; never scored as a result.
+2. **Stage 2, live versus emulated twins (cand-tl `_qp`, mooncake-v3):** per arm, a twin (16 virtual Jetsons through the front end) and a real cell (3 real + 13 virtual), both raw LAN, 1,200 s.
+3. **Stage 3, later and not designed here:** shaped runs through CADET NetWaggle (needs question-first in the client first) and larger virtual fleets (n20, n24, n32). Each needs its own addendum with pass rules written before its data.
+The pre-registration is `research/prereg_studyrealnet_2026-11-30.md` (amendment A1 on this branch).
+
 
 ## Why this lives at `experiments/realnet/`
 
@@ -41,10 +75,10 @@ the caller's clock, so a new loop owner that honours the Protocol inherits both.
 | `slice_trace.py` | anywhere, offline | split a frozen trace into per-device slices |
 | `wire.py` | shared | NDJSON + length-prefixed raw blobs, one persistent connection |
 | `events_check.py` | shared | build events through the REPO's own `events.py`; report drift |
-| `device_agent.py` | the 4 Orins | workload manager: replay a slice, fall back on deadline miss |
+| `device_agent.py` | the 3 real Jetsons (was: the 4 Orins, **SUPERSEDED D-L1**) and, as the same code, the virtual Jetsons | workload manager: replay a slice, fall back on deadline miss; FIFO uplink |
 | `net_fleet_server.py` | H100 | network front end; owns the run clock, drives the Protocol |
-| `emulated_fleet_client.py` | flash | the 12 emulated devices as real network clients |
-| `mnwifi_profiles.py` | flash + Orins | shaping profiles, feasibility, and the `tc` / Mininet-WiFi commands |
+| `emulated_fleet_client.py` | flash | the 13 virtual Jetsons (was: 12 emulated devices, **SUPERSEDED D-L3**) as real network clients |
+| `mnwifi_profiles.py` | flash + Orins | shaping profiles, feasibility, and the `tc` / Mininet-WiFi commands. **Not used for raw-LAN runs (D-L4); the `tc` path is SUPERSEDED, shaping later goes through CADET NetWaggle** |
 
 ## Verification gates
 
@@ -125,6 +159,14 @@ code applies the environment or the link profile to a run.
 
 ## Shaping: emitted, applied only on confirmation
 
+> **SUPERSEDED (D-L4) as the shaping plan.** No `tc` and no Mininet in stage 1 or 2: cells run on the
+> raw lab LAN. Shaping returns later through CADET's NetWaggle (Mininet-WiFi) layer. Open before any
+> shaped run: the Orin kernels lack `netem`, `tbf` and `mac80211_hwsim` (checked 2026-11-29), and CADET
+> refuses to attach a qdisc to a remote node, so how NetWaggle reaches the real Jetsons (for example by
+> shaping on the server or flash side, or CADET's in-process `delay` mode, which has no uplink queue) is
+> to be settled in the stage 3 addendum, together with question-first in the client (D-L6). The text
+> below is kept as history.
+
 `mnwifi_profiles.py` produces the exact commands and applies nothing by default:
 
     python3 mnwifi_profiles.py --profile 5g-committed --emit-tc orin-1:eth0
@@ -192,7 +234,7 @@ around 1 ms one-way, and only on orin-1 and orin-2.
 
 ## Citations
 
-- Emulation methodology: **CADET**, Sharma, Wang & Srivastava, arXiv:2606.04072 (2026)
+- Emulation methodology: **CADET**, Sharma, Wang & Srivastava, ICRA 2026, doi 10.1109/ICRA57385.2026.11696961 (as given in the CADET repository README; DOI not independently checked); arXiv:2606.04072. **The paper cites CADET** (user decision 2026-11-29). In stages 1 and 2 no CADET layer is running (raw LAN)
 - Mininet-WiFi: **Fontes et al.**, CNSM 2015 (CADET's reference [20])
 - Wi-Fi 6 latency: **Liu & Choi**, Proc. ACM Meas. Anal. Comput. Syst. 7(1) Art. 25 (2023) —
   real commodity hardware; values are **one-way**, measured by sniffer, and are doubled here
@@ -204,9 +246,11 @@ not describe this as replaying a measured Wi-Fi 6 distribution.
 
 ## Status
 
-**PRE-REGISTRATION PENDING (D92).** No cell may run until StudyREAL-NET has its row in
-`research/EXPERIMENTS.md`. Steps that produce no cell — slicing, unit tests, loopback against
-`StubCoordinator` — are safe before that.
+The StudyREAL-NET row is in `research/EXPERIMENTS.md` on main and the pre-registration is
+`research/prereg_studyrealnet_2026-11-30.md` (on main; amendment A1 for D-L1 to D-L7 is on this
+branch and is to be folded into main by flash). The row text still describes 4 real Orins, `tc` and
+a main cell; it needs the same amendment. **No stage-1 cell has run.** Steps that produce no cell
+(slicing, unit tests, loopback against `StubCoordinator`) need no go-ahead.
 
 Hardware note: the Orins carry Realtek RTL8822CE radios, which are **802.11ac (Wi-Fi 5)** and
 have no HE capability. The Wi-Fi 6 condition is therefore emulated on the wired path from

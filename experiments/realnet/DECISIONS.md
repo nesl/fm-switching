@@ -6,7 +6,59 @@ external number names its source and whether it is a measurement or an assumptio
 
 ---
 
+## 0. Decisions of 2026-11-30 (D-L1 to D-L7), which override what conflicts below
+
+| # | Decision | What it supersedes |
+|---|---|---|
+| D-L1 | **Three real Jetsons**, the three that are not the user's development Orin (hostnames fixed after the user confirms which one is the development Orin) | "4 real Orins" |
+| D-L2 | **One query type per real Jetson**: one RECALL device, one ALERT device, one ASSISTANCE device. Each gets the trace slice, frames and `device_answers.jsonl` entries of one device of its type | "4 real Orins as dashcams" (the `cells/*.json` assignment) |
+| D-L3 | **13 virtual Jetsons**: the other 13 devices of the n16 fleet run on flash through `emulated_fleet_client.py`, with the same Orin-profiled device responses | "12 emulated devices" |
+| D-L4 | **Network: raw lab LAN for now.** No `tc`, no Mininet. Shaping comes later through CADET's Mininet-WiFi layer (NetWaggle), not `tc`; the paper cites CADET | the `tc` shaping plan and `mnwifi_profiles.tc_commands` for cells |
+| D-L5 | **Arms:** COVEX = `covex-v6-fair-final-cand-tl` with `_qp`; comparator = `mooncake-v3` | `covex-v6-fair-final` in the old cell files |
+| D-L6 | **Uplink:** the live device client is FIFO; question-first (`_qp` behaviour) is not implemented. Accepted and labelled for raw-LAN runs; per-transfer `queue_s` is logged and reported. Question-first in the client is required BEFORE any shaped run | n/a (new) |
+| D-L7 | **Later stages** grow the virtual fleet (n20, n24, n32) on flash. Not now | n/a (new) |
+
+Terms: "real Jetson" is a board running `device_agent.py`; "virtual Jetson" is a client on flash
+running the same agent code against the same Orin-profiled answers.
+Status of the files here: `cells/cell_c_5g.json`, `cell_d_wifi6.json` and `cell_e_unshaped.json`
+describe the superseded 4 + 12 design and are not to be run; they are replaced in stage 1.
+Nothing below was deleted; superseded items are marked **SUPERSEDED (D-L#)**.
+
+### The FIFO uplink, as it affects the COVEX arm (D-L6)
+The committed in-process cells of `cand-tl` with `_qp` serve a question ahead of the frame backlog
+on each device's uplink. The live client and the virtual Jetsons are FIFO (the twin cell uses the
+same agent code), so every live and twin cell is labelled **FIFO uplink**. On the raw LAN a frame
+serialises in about 0.5 ms, so queueing is expected near zero, and the claim is checked from the
+logged `queue_s` (p50, p99, max per device), not assumed.
+
+### What the stages are
+1. **Stage 1, smoke (plumbing only, 300 s, cand-tl `_qp`):** 3 real + 13 virtual, raw LAN. Not a measurement; never scored as a result.
+2. **Stage 2, live versus emulated twins (cand-tl `_qp`, mooncake-v3):** per arm, a twin (16 virtual Jetsons through the front end) and a real cell (3 real + 13 virtual), both raw LAN, 1,200 s.
+3. **Stage 3, later and not designed here:** shaped runs through CADET NetWaggle (needs question-first in the client first) and larger virtual fleets (n20, n24, n32). Each needs its own addendum with pass rules written before its data.
+The pre-registration is `research/prereg_studyrealnet_2026-11-30.md` (amendment A1 on this branch).
+
+### Supersession map (nothing below was deleted)
+| Section | Status |
+|---|---|
+| 1 Architecture (4 real + 12 emulated, shaped) | **SUPERSEDED (D-L1, D-L3, D-L4)**: 3 real + 13 virtual, raw LAN. The diagram is unchanged and still shows the old counts |
+| 2 Network numbers | Still valid as measurements (floors, profiles). The profiles are not applied in stages 1 and 2 |
+| 3 Network emulation: Mininet-WiFi via CADET | **Partly superseded (D-L4)**: shaping is later, through CADET NetWaggle, and never `tc`. Citing CADET stands |
+| 4 Why the emulated fleet runs on flash | Stands; 12 becomes 13 (D-L3) |
+| 5 Dataset decisions | Stands (frozen recipe trace, slicer is a filter). Slices now go to 3 real and 13 virtual devices |
+| 6 Decisions still open | Items 3 and 4 (Mininet install, sudo for `tc`) are **SUPERSEDED (D-L4)**; item 1 is closed (row and pre-registration are on main) |
+| 7 What a cell may claim | Stands, with "under two named wireless conditions" replaced by "on the raw lab LAN, FIFO uplink" for stages 1 and 2 |
+| 8 EmulatorBridge dry run | Stands; the real-coordinator mode superseded the stub-only note |
+
+### Why this entry exists
+The user's decisions replace the original design. The reasons recorded elsewhere in this log for
+the superseded choices (for example measured floors, the `tc` half-delay fault, Orin kernels without
+`netem`) remain true; they are the reason shaping is deferred rather than done with `tc`.
+
+---
+
 ## 1. The architecture
+
+> **SUPERSEDED (D-L1, D-L3, D-L4):** counts and the shaped network below are the original design; see section 0.
 
 A rendered version of this diagram is in `architecture.svg` beside this file.
 
@@ -239,6 +291,8 @@ is the right way round.
 
 ## 3. Network emulation: Mininet-WiFi, via CADET
 
+> **PARTLY SUPERSEDED (D-L4):** stages 1 and 2 use the raw lab LAN. Shaping, when it returns, goes through CADET's NetWaggle layer, not `tc`. The CADET citation (ICRA 2026; arXiv:2606.04072) stands.
+
 `tc netem` was the first choice and was replaced on the user's instruction with Mininet-WiFi,
 following the user's own prior work.
 
@@ -266,6 +320,8 @@ interfaces.
 ---
 
 ## 4. Why the emulated fleet runs on flash
+
+> Now 13 virtual Jetsons rather than 12 (D-L3); the reasoning below is unchanged.
 
 The emulated devices originally ran in-process on the H100, as `FleetEmulator` does today.
 They were moved to flash (A6000) on the user's instruction.
@@ -362,6 +418,8 @@ and is why a slice directory is metadata-sized rather than 140 MB.
 ---
 
 ## 6. Decisions still open
+
+> **Status 2026-11-30:** item 1 closed (row and pre-registration on main); items 3 and 4 **SUPERSEDED (D-L4)**; new open items: question-first in the live client before any shaped run (D-L6); how NetWaggle reaches real Jetsons whose kernels lack `netem`, `tbf` and `mac80211_hwsim`.
 
 | # | Open item | Blocks |
 |---|---|---|
