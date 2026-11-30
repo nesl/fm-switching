@@ -1,0 +1,77 @@
+--- a/experiments/orchestration/live2/arms_final_ladder.py	2026-11-29 20:39:49.000000000 -0800
++++ b/experiments/orchestration/live2/arms_final_ladder.py	2026-11-29 20:48:53.204921871 -0800
+@@ -500,6 +500,7 @@
+                catchup_pace: bool = False,
+                catchup_busyx: bool = False,
+                catchup_value: bool = False,
++               la_standalone: bool = False,
+                _cls: Any = None, _cls_kw: Any = None,
+                **kw: Any) -> Any:
+     """Build rung 3. Four switches, each set on the instance and each read back.
+@@ -603,8 +604,10 @@
+             raise LadderSwitchError("pb_touch_guard requires predictive_belief, engine_resync and pb_host_engine_model")
+         _set_pb_switch(arm, PBL.TOUCH_GUARD_SWITCH, PBL.touch_guard_enables)
+     if la_arrival:
+-        if not (predictive_belief and book_belief):
++        if not (predictive_belief and book_belief) and not la_standalone:
+             raise LadderSwitchError("la_arrival requires predictive_belief and book_belief")
++        if la_standalone:
++            object.__setattr__(arm, "live2_la_standalone", True)
+         _set_la(arm)
+     if not isinstance(catchup_prefill, bool):
+         raise LadderSwitchError("catchup_prefill must be a bool, got %r" % (catchup_prefill,))
+--- a/experiments/orchestration/live2/coordinator.py	2026-11-29 20:39:49.000000000 -0800
++++ b/experiments/orchestration/live2/coordinator.py	2026-11-29 20:48:53.204921871 -0800
+@@ -396,7 +396,7 @@
+         self._d249_queue_visibility = (QV.arm_enables(arm) or _Q5.arm_enables(arm)
+                                        or _LA.arm_enables(arm))
+         self._la_on = _LA.arm_enables(arm)
+-        if self._la_on and not (PBL.arm_enables(arm) and BB.arm_enables(arm)):
++        if self._la_on and not (PBL.arm_enables(arm) and BB.arm_enables(arm)) and vars(arm).get("live2_la_standalone") is not True:
+             raise RuntimeError("%s needs %s and %s on the same arm" % (_LA.LA_SWITCH, PBL.SWITCH, BB.SWITCH))
+         # ---- D261 (user ruling 2026-11-25 item 2): A REJECTION IS NOT PROOF OF COLD.
+         # ARM-SCOPED, DEFAULT OFF, read from the INSTANCE exactly as D249's switch is. It is
+--- a/experiments/orchestration/live2/arms.py	2026-11-29 20:39:49.000000000 -0800
++++ b/experiments/orchestration/live2/arms.py	2026-11-29 20:48:53.208921994 -0800
+@@ -881,3 +881,6 @@
+     # a cycle or a missing optional module must not take down every arm in the registry; the
+     # harness proof below is what reports it
+     pass
++
++from arms_v6loo import LOO_ARMS                                         # noqa: E402
++ARMS.update(LOO_ARMS)
+--- /dev/null	2026-11-08 06:20:27.491562477 -0800
++++ b/experiments/orchestration/live2/arms_v6loo.py	2026-11-29 20:48:53.207921964 -0800
+@@ -0,0 +1,32 @@
++"""Leave-one-out arms over covex-v6-fair-final-cand-tl (scratch proposal; every arm = cand-tl with ONE switch group off)."""
++from __future__ import annotations
++from typing import Any, Dict
++
++CAND = dict(predictive_belief=True, book_belief=True, la_arrival=True, engine_resync=True,
++            pb_wire_tokens=True, pb_host_engine_model=True, pb_touch_guard=True)
++PLAN_OFF = dict(plan_state=False, offload_controls=True, touch_requests=True,
++                state_priced_costs=True, belief_apply=True)
++P_GROUP = ("predictive_belief", "engine_resync", "pb_wire_tokens", "pb_host_engine_model",
++           "pb_touch_guard", "book_belief")
++
++
++def _mk(name: str, over: Dict[str, Any], **kw: Any) -> Any:
++    import arms_final_ladder as FL
++    d = dict(CAND); d.update(over); d.update(kw)
++    return FL.make_rung3(name, **d)
++
++
++def make_loo_noplan(name="covex-v6-fair-final-loo-noplan", **kw): return _mk(name, PLAN_OFF, **kw)
++def make_loo_noadm(name="covex-v6-fair-final-loo-noadm", **kw): return _mk(name, dict(la_arrival=False), **kw)
++def make_loo_nobook(name="covex-v6-fair-final-loo-nobook", **kw): return _mk(name, dict(book_belief=False, la_standalone=True), **kw)
++def make_loo_nobelief(name="covex-v6-fair-final-loo-nobelief", **kw):
++    return _mk(name, {k: False for k in P_GROUP} | dict(la_standalone=True), **kw)
++
++
++def _lazy(m, n):
++    def f(**kw): return m(n, **kw)
++    return f
++
++LOO_ARMS = {n: _lazy(m, n) for n, m in (
++    ("covex-v6-fair-final-loo-noplan", make_loo_noplan), ("covex-v6-fair-final-loo-noadm", make_loo_noadm),
++    ("covex-v6-fair-final-loo-nobook", make_loo_nobook), ("covex-v6-fair-final-loo-nobelief", make_loo_nobelief))}

@@ -28,5 +28,19 @@ def _standard_only():
     return keep
 
 
-F.load_cells = _standard_only
+def _seed5_ready(rows):
+    """Seed 5 enters P1 and P4 only when EVERY faithful arm has a seed-5 system cell; otherwise every arm is
+    compared on seed 4 alone, so no arm's gain mixes seed sets."""
+    have = {r["arm"] for r in rows if r.get("seed") == "5" and r.get("row_kind") == "system"}
+    return all(a in have for a in F.FAITHFUL)
+
+
+def _seed_consistent():
+    rows = _standard_only()
+    if _seed5_ready(rows):
+        return rows
+    return [r for r in rows if r.get("seed") == "4"]
+
+
+F.load_cells = _seed_consistent
 F.main()
