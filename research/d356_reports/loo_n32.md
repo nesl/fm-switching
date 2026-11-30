@@ -21,7 +21,7 @@ H1: removing load-aware admission (B) or work booking (0b) at n32 moves COVEX su
 - So removing P also removes resync, wire-token, host-engine, 0b and tl (7 flags), and B survives only on its own tier-belief fallback (la_rule_cold 753 + la_rule_warm 272 in the dry run); removing 0b alone changes B's INPUT (its queue term reads `in_flight_work.uncached_tokens`, which 0b books), so B stays on but prices a smaller queue. Neither is a single-component removal; a harness-core change (`la_standalone`) would be needed and was NOT approved.
 
 ## Existing ablation arms are not leave-one-out
-The D354 ladder is cumulative: noplan = rung 3 + P/0b/B/tl/qp absent... (it has none of P, 0b, B, tl, qp), rung 3 `covex-v6-fair-final` lacks planner-off, P, 0b, B, tl, qp; p0b = rung 3 + P + 0b (lacks B, tl, qp). Leave-one-out removes one component from the full policy.
+The D354 ladder is cumulative: `noplan` is rung 3 with the planner off and has none of P, 0b, B, tl, qp; rung 3 `covex-v6-fair-final` has none of P, 0b, B, tl, qp and no planner removal; `p0b` is rung 3 + P + 0b (no B, tl, qp). Leave-one-out removes one component from the full policy.
 
 ## Matrix (per seed 4, 5, 7; n32 `_L3_epg_rq30`, 1,200 s, format B, FAIR v2, text log on, fix ON, `_d356` tag)
 (e), (d), (a), A/A = 4 cells per seed; the full cand-tl n32 cell is the B3 cell of the seed. To be filled: arm x seed table (gain over the n32 device floor, dashcam, first-token p90 at minute 12, admit / defer / reject counts) and the mean difference vs full COVEX with a 95% CI over seeds (Student t, df 2 for three seeds; the A/A spread defines the per-seed noise band).
