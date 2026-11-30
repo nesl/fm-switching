@@ -22,7 +22,7 @@ server)
   QPFLAG=""; [ "${QP:-0}" = 1 ] && QPFLAG="--uplink-question-priority"
   mkdir -p "$HOME/realnet_d356_live/run"; echo $$ > "$HOME/realnet_d356_live/run/server.pid"
   exec taskset -c 0-7,9-15,64-71,73-79 $HOME/.venvs/fm-switching-vllm/bin/python experiments/realnet/real_cell.py \
-    --expect-devices "$N" --port 47900 --cell "$CELL_JSON" \
+    --expect-devices "$N" --port 47900 --barrier-timeout-s "${BARRIER_S:-300}" --cell "$CELL_JSON" \
     --arm "$ARM" --n-devices "$N" --run-s "$RUN_S" --host-tier-gib 27 \
     --seed 4 --ratio 40:40:20 --robot-question-set lh_req --kv-capacity-enforced --ss-question-set ss2 \
     --robot-deadline-s 3 --dashcam-format epg --robot-upload per-frame --robot-reask-mean-s 30 $QPFLAG --mode A \
