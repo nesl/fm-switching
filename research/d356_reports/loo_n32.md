@@ -70,3 +70,73 @@ First-token latency and recall admission (`research/d356_reports/loo_n32_seed5_m
 
 ## TWO SEEDS SIDE BY SIDE (gain over device, pooled): full cand-tl (A/A): seed 4 +91 (+93), seed 5 +93 (+93); -qp +95, +88; -admission +101, +66; -planner and tl +110, +85.
 Differences vs full COVEX (mean of the two full cells per seed): -qp seed 4 +3, seed 5 -5; -admission seed 4 +9, seed 5 -27; -planner and tl seed 4 +18, seed 5 -8. THE SIGN OF EVERY REMOVAL'S EFFECT DIFFERS BETWEEN SEEDS 4 AND 5: no removal has a consistent direction across the two seeds, and the seed-4 improvement of removing the planner and tl (and admission) did not replicate at seed 5. Seed 7 (queued last) is the third seed; the per-seed mean difference with a 95% Student-t interval over three seeds (df 2, t = 4.303) is computed when it lands; with two seeds the interval is not informative (df 1, t = 12.7) and is not reported.
+
+
+## First-token p90 by minute and the A/A spread per seed (user ruling 2026-11-30; full tables and CSV: `research/d356_reports/loo_n32_p90_by_minute.md`, `loo_n32_p90_by_minute.csv`)
+## Task 2: first-token p90 (ms) by minute, leave-one-out cells (n32)
+
+Definitions. TTFT = (t_first_token - t_submit) x 1000 from request.jsonl.gz, all request kinds; minute = floor(t_submit/60); p90 by linear interpolation over answered requests (m5.py / m.py). Every cell has n_answered >= 20 in all 20 minutes, so minutes 0-19 are shown. A/A diff = |full p90 - A/A p90| at that minute. Bold = removal p90 more than 3x max(full, A/A) p90 at that minute.
+
+
+### Seed 4: first-token p90 (ms) by minute (minutes 0-19; all cells n_answered>=20 in every minute shown)
+| min | full | A/A | -qp | -adm | -plan+tl | A/A diff |
+|---|---|---|---|---|---|---|
+| 0 | 825 | 724 | 809 | 743 | 787 | 101 |
+| 1 | 711 | 781 | 767 | 658 | 711 | 70 |
+| 2 | 770 | 800 | 868 | 854 | 752 | 30 |
+| 3 | 1102 | 1082 | 1126 | 910 | 1103 | 21 |
+| 4 | 798 | 890 | 886 | 1128 | 1009 | 92 |
+| 5 | 906 | 803 | 789 | **3425** | 931 | 104 |
+| 6 | 789 | 811 | 830 | 1163 | 710 | 22 |
+| 7 | 2117 | 786 | 759 | 4988 | 754 | 1330 |
+| 8 | 764 | 718 | 837 | 793 | 701 | 46 |
+| 9 | 896 | 824 | 798 | 735 | 796 | 72 |
+| 10 | 796 | 796 | 793 | 750 | 819 | 1 |
+| 11 | 822 | 842 | 851 | 824 | 855 | 20 |
+| 12 | 1028 | 960 | 1005 | 804 | 1030 | 68 |
+| 13 | 2991 | 3524 | 3756 | 3242 | 2017 | 533 |
+| 14 | 2020 | 1470 | 2401 | 1077 | 819 | 550 |
+| 15 | 945 | 1183 | 2098 | 1608 | 1094 | 238 |
+| 16 | 1151 | 815 | 2226 | **4607** | 1726 | 336 |
+| 17 | 1719 | 1026 | 998 | 2650 | 1017 | 692 |
+| 18 | 1110 | 828 | 1133 | 1319 | 912 | 282 |
+| 19 | 742 | 974 | 917 | 1095 | 1408 | 232 |
+
+Seed 4 A/A per-minute |full-A/A| p90 over minutes 0-19: max 1330 ms, median 97 ms. Pooled-score A/A: 532 vs 534 (diff 2).
+Flagged (bold, removal p90 > 3x max(full, A/A) same minute): [('-adm', 5, 3425.4), ('-adm', 16, 4606.8)]
+Stricter-in-spread check (|removal-full| > 3 x A/A max spread 3990 ms): []
+
+### Seed 5: first-token p90 (ms) by minute (minutes 0-19; all cells n_answered>=20 in every minute shown)
+| min | full | A/A | -qp | -adm | -plan+tl | A/A diff |
+|---|---|---|---|---|---|---|
+| 0 | 800 | 796 | 816 | 778 | 794 | 4 |
+| 1 | 807 | 824 | 797 | 823 | 834 | 17 |
+| 2 | 808 | 849 | 765 | 833 | 696 | 41 |
+| 3 | 739 | 786 | 963 | **3584** | 748 | 48 |
+| 4 | 793 | 772 | 1066 | 928 | 749 | 21 |
+| 5 | 747 | 737 | 800 | 838 | 699 | 10 |
+| 6 | 812 | 796 | 829 | 762 | 761 | 16 |
+| 7 | 766 | 824 | 860 | 808 | 851 | 58 |
+| 8 | 873 | 845 | 872 | 848 | 837 | 28 |
+| 9 | 795 | 799 | 893 | 802 | 842 | 4 |
+| 10 | 860 | 832 | 863 | 854 | 835 | 28 |
+| 11 | 1011 | 898 | 1001 | 1012 | 890 | 113 |
+| 12 | 962 | 951 | 1437 | 1714 | 916 | 11 |
+| 13 | 917 | 1579 | 3770 | **8144** | 845 | 662 |
+| 14 | 1000 | 1318 | 1456 | 2207 | 989 | 318 |
+| 15 | 2081 | 1757 | 1864 | 2082 | 1126 | 324 |
+| 16 | 940 | 951 | 986 | 807 | 752 | 11 |
+| 17 | 1001 | 1310 | 970 | 747 | 943 | 309 |
+| 18 | 925 | 1040 | 916 | 798 | 822 | 114 |
+| 19 | 823 | 815 | 805 | 784 | 783 | 8 |
+
+Seed 5 A/A per-minute |full-A/A| p90 over minutes 0-19: max 662 ms, median 28 ms. Pooled-score A/A: 517 vs 517 (diff 0).
+Flagged (bold, removal p90 > 3x max(full, A/A) same minute): [('-adm', 3, 3583.8), ('-adm', 13, 8144.5)]
+Stricter-in-spread check (|removal-full| > 3 x A/A max spread 1987 ms): [('-adm', 3, 3583.8), ('-qp', 13, 3769.9), ('-adm', 13, 8144.5)]
+
+Pooled-score A/A (loo_n32.md): seed 4 532 vs 534 (diff 2); seed 5 517 vs 517 (diff 0).
+
+Caveats.
+- The per-minute A/A p90 spread is far larger than the pooled-score spread: seed 4 max 1,330 ms (median 97), seed 5 max 662 ms (median 28). Single A/A pair per seed, so the band is a weak estimate; a minute with a few hundred requests gives a noisy p90.
+- Under the stricter test (|removal - full| > 3 x A/A max spread) nothing is flagged at seed 4, and at seed 5 only -admission m3 (3,584) and m13 (8,144) and -qp m13 (3,770) are flagged. The seed-4 -admission flags (m5 3,425; m16 4,607) clear 3x the same-minute p90 but not 3x the seed-4 max A/A spread.
+- Minutes are submit-time buckets; unanswered requests (null first token) are excluded from p90 and counts are in task2_p90_by_minute.csv.
