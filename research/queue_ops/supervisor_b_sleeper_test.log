@@ -1,0 +1,43 @@
+== T1 healthy (hashes ok, df 200): expect no STOP, heartbeat line
+[2026-11-29 17:56:12] HEARTBEAT B alive, 0 cells finished (seen), running , df 200 GB, hashes OK, consec_bad 0, foreign_attempts 0, sup_stop no
+== T2 df 55 < 60: expect STOP + ALERT
+STOP
+[2026-11-29 17:56:12] ALERT B df $HOME 55 GB < 60: STOP queue B (before the driver's 50 GB skip)
+== T3 hash mismatch: expect STOP + ALERT
+STOP
+[2026-11-29 17:56:12] ALERT B TREE HASH MISMATCH orch 44754c0b61a9cc542246f7a4f02493c413aca649 live2 4997ca7a42e3ad9b729fbad3acd44fbabd07b6b
+== T4 two consecutive invalid _rerun cells
+cat: /tmp/claude-1009/supb_test/state/consec: No such file or directory
+after a1_rerun: consec= STOP=no
+after a2_rerun: consec=1 STOP=no
+[2026-11-29 17:56:12] ALERT B TREE HASH MISMATCH orch 44754c0b61a9cc542246f7a4f02493c413aca649 live2 4997ca7a42e3ad9b729fbad3acd44fbabd07b6bd base 499
+[2026-11-29 17:56:13] ALERT B flagged/invalid cell a2_rerun: INVALID after its rerun (bad cell; consecutive distinct bad cells 1) (local diag /tmp/cla
+== T4b a valid cell resets the counter
+consec=0
+== T5 foreign-process HOLD: first seen, then retry after RETRY_S, HOLD+STOP renamed aside
+1st poll: HOLD=present attempts=0
+HOLD.foreign_175613
+STOP.foreign_175613
+attempts=1
+== T5b 12 attempts exhausted -> ALERT, HOLD stays
+HOLD
+[2026-11-29 17:56:13] ALERT B foreign process on GPU 3 for 2 h (12 attempts): HOLD stays. 
+== T6 HOLD with other content (disk-type failure): ALERT, HOLD stays
+HOLD
+[2026-11-29 17:56:13] ALERT B HOLD with other content (left in place): infrastructure failure 2026-11-29 on army s5
+== T7 supervisor-set STOP is kept fresh
+STOP age s: 0
+== T4 (redo, seen already seeded): two consecutive invalid _rerun cells
+after b1_rerun: consec=1 STOP=yes sup_stop=disk 55
+after b2_rerun: consec=2 STOP=yes sup_stop=two consecutive bad cells
+[2026-11-29 17:56:24] ALERT B TWO CONSECUTIVE DISTINCT CELLS INVALID AFTER RERUN: STOP (last b2_rerun)
+== T4c a first-run invalid (not _rerun) does not count
+consec=0 STOP=no
+== no write outside the test dirs: ALERTS (real) last line is still:
+[2026-11-29 17:52:44] HEARTBEAT alive, 621 cells finished, running covex-v6-fair-final-can
+/home/pragya/data/live2/queues/B/:
+CELLS
+
+/home/pragya/data/live2/watchdog_b/:
+lock
+watchdog.log
