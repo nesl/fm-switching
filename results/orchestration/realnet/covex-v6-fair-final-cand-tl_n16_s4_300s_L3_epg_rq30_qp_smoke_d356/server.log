@@ -1,0 +1,112 @@
+barrier: waiting for 16 devices on port 47900
+barrier: 16 devices registered; starting the coordinator
+[13:53:51] starting vLLM server: /home/pragya/.venvs/fm-switching-vllm/bin/vllm serve /home/pragya/.cache/huggingface/hub/models--Qwen--Qwen3-VL-32B-Instruct/snapshots/0cfaf48183f594c314753d30a4c4974bc75f3ccb --served-model-name 32BI --port 8031 --max-model-len 32768 --gpu-memory-utilization 0.9 --tensor-parallel-size 1 --no-enable-prefix-caching --limit-mm-per-prompt {"image": 16} --dtype bfloat16 --seed 0 --limit-mm-per-prompt {"image": 640, "video": 1} --mm-processor-kwargs {"size": {"shortest_edge": 4096, "longest_edge": 16777216}, "fps": 1.0, "do_sample_frames": false} --trust-request-mm-kwargs --host 127.0.0.1 --enable-prefix-caching --enable-prompt-tokens-details --mm-processor-cache-gb 128 --kv-offloading-backend native --kv-offloading-size 27 --enable-log-requests --enable-logging-iteration-details
+[13:54:56] server up: {"key": "32BI", "repo": "Qwen/Qwen3-VL-32B-Instruct", "revision": "0cfaf48183f594c314753d30a4c4974bc75f3ccb", "startup_s": 63.8, "log": "logs/study_x_server_32BI_1130_135351.log", "max_model_len": 32768, "gpu_memory_utilization": 0.9, "tensor_parallel_size": 1, "prefix_caching": false, "kv_cache_tokens": 62944, "max_concurrency_at_max_len": 1.92, "available_kv_gib": "15.37", "model_weights_gib": "62.66", "attention_backend_lines": ["(EngineCore pid=3854437) INFO 2026-11-30 13:54:08.118 [cuda.py:585] Using backend AttentionBackendEnum.FLASH_ATTN for vit attention", "(EngineCore pid=3854437) INFO 2026-11-30 13:54:08.118 [mm_encoder_attention.py:372] Using AttentionBackendEnum.FLASH_ATTN for MMEncoderAttention.", "(EngineCore pid=3854437) INFO 2026-11-30 13:54:08.597 [cuda.py:526] Using FLASH_ATTN attention backend out of potential backends: ['FLASH_ATTN', 'FLASHINFER', 'TRITON_ATTN', 'FLEX_ATTENTION'].", "(EngineCore pid=3854437) INFO 2026-11-30 13:54:08.598 [flash_attn.py:1167] Using FlashAttention version 3", "(EngineCore pid=3854437) INFO 2026-11-30 13:54:18.223 [topk_topp_sampler.py:96] FlashInfer top-p/top-k sampling disabled via VLLM_USE_FLASHINFER_SAMPLER=0."], "cuda_graphs": true, "sampler": "vLLM PyTorch-native top-k/top-p (VLLM_USE_FLASHINFER_SAMPLER=0)", "extra_server_args": ["--limit-mm-per-prompt", "{\"image\": 640, \"video\": 1}", "--mm-processor-kwargs", "{\"size\": {\"shortest_edge\": 4096, \"longest_edge\": 16777216}, \"fps\": 1.0, \"do_sample_frames\": false}"
+D223 (2) context limit: 32768 tokens, source=the started server's argv (header.json server.command)
+[14:00:02] server 32BI stopped
+{
+ "arm": "covex-v6-fair-final-cand-tl",
+ "n_devices": 16,
+ "mode": "A",
+ "run_s": 300.0,
+ "seed": 4,
+ "robot_upload": "per-frame",
+ "split": true,
+ "err": null,
+ "wall_s": 302.057,
+ "run_dir": "results/orchestration/realnet/covex-v6-fair-final-cand-tl_n16_s4_300s_L3_epg_rq30_qp_smoke_d356",
+ "trace_dir": "/home/pragya/data/live2/frozen_grid/work/traces/seed4_n16_1200s_A_r40-40-20_lh_req_ss2_L3_epg_perframe_rq30",
+ "lateness": {
+  "max_ms": 6.6258,
+  "mean_ms": 0.133,
+  "n": 30137,
+  "p50_ms": 0.1281,
+  "p90_ms": 0.1356,
+  "p99_ms": 0.5916
+ },
+ "run_valid": true,
+ "digests_equal": true,
+ "n_requests": 2604,
+ "n_errors": 0,
+ "server_kind": "vllm",
+ "is_measurement": false,
+ "request_log_reconciled": {
+  "checked": true,
+  "reconstructed_added": 0,
+  "abandoned_replaced": 0,
+  "reconstructed_ids_first": []
+ },
+ "request_log": {
+  "n_requests": 2604,
+  "request_rows": 2604,
+  "request_rows_abandoned": 0,
+  "rows_match_submitted": true,
+  "outcome_request_ids": 2568,
+  "outcome_request_ids_unresolved": 0,
+  "unresolved_first": [],
+  "row_sources": {
+   "completed": 2604
+  },
+  "delivered_resolving_to_abandoned": 0,
+  "delivered_abandoned_first": [],
+  "request_log_complete": true
+ },
+ "result_status": "received",
+ "source_agreement": {
+  "runner_loaded_n": 179,
+  "child_loaded_at_start_n": 147,
+  "overlap_n": 145,
+  "runner_only_n": 34,
+  "child_only_at_start_n": 2,
+  "runner_digest": "ec5b9457d7167273",
+  "child_start_digest": "b5308ff49a6dbdec",
+  "runner_child_mismatch": [],
+  "start_files_n": 544,
+  "start_hash_wall_s": 0.0317,
+  "verdict": "OK",
+  "torn_lazy_import": [],
+  "moved_after_import": [],
+  "child_only_late_n": 9,
+  "tree_files_changed_during_cell": [],
+  "tree_files_changed_during_cell_n": 0,
+  "end_files_n": 544,
+  "end_hash_wall_s": 0.033,
+  "note": "sha256 of files ON DISK (did the tree move under the cell, not what bytecode executed). Case 1 runner_child_mismatch -> TornTree before running; case 2 moved_after_import -> WARNING, cell kept (an imported module is cached, the change did not execute); case 3 torn_lazy_import -> INVALID. Bounds: a file changed and changed back within a cell is invisible; runner-only files are outside case 1 and are covered by the runner's pre-flight refusal instead (disjoint halves, keep both); repo files only."
+ },
+ "score": {
+  "ok": false,
+  "error": "ScoringRefused: the run's fairness digest does not equal the trace's digest for this mode, so this run did not see the same event stream as the others; D69 fairness is broken and this is a STOP condition (D96 (2)):\n  run   27ff18a0cb74ad014ed853090548c648d6e4e1953ef15e073cb336879a2f6b5f\n  trace 96c1a0b486381709e2fc63e9b0f33f9e1ba1d887d6cedf21d89d407621177849\n  mode  A"
+ },
+ "metrics_health": {
+  "state": "never_scraped",
+  "engine_metrics_trusted": false,
+  "n_scrapes": 0,
+  "n_failures": 0,
+  "last_success_t": null,
+  "metric_names_found": [],
+  "metric_names_missing": [],
+  "kv_key_seen": null,
+  "metrics_degraded": null,
+  "scrape_enabled": false,
+  "untrusted_quantities": [
+   "cloud.gpu_kv_fraction",
+   "arm_stats.pd_kv_bound_by_engine_metric",
+   "arm_stats.pd_free_kv_min",
+   "arm_stats.pd_free_kv_max",
+   "arm_stats.pd_free_kv_sum",
+   "backend.engine_metrics"
+  ],
+  "why": "state 'never_scraped': the engine-metric quantities listed in untrusted_quantities are NOT observations of the engine in this cell and must not be reported as though a zero among them were a policy outcome"
+ },
+ "switches": {
+  "live2_predictive_belief": true,
+  "live2_pb_engine_resync": true,
+  "live2_book_belief_uncached": true,
+  "live2_la_arrival_admission": true,
+  "live2_value_aware_admission": false,
+  "live2_catchup_prefill": false,
+  "live2_pb_wire_tokens": true,
+  "live2_pb_host_engine_model": true,
+  "live2_pb_touch_guard": true
+ }
+}
