@@ -150,6 +150,8 @@ Reading (descriptive; no cell status changed): the four seed-5 outage cells all 
 
 ## 5. What this audit does and does not show
 
+**UPDATE 13:20 (user ruling): the cross-queue interference hypothesis tested in section 4 is REJECTED.** Two `mooncake-v3` seed-5 outage runs on queue B alone (queue A stopped, host idle) were invalid with the same lateness (p99 78.73 and 77.30 ms against 84.34 and 78.99 ms with queue A running). The placement of the seed-5 reconnects after the other queue's first tick (section 4) is therefore a coincidence of the 10 to 11 minute offset, not the cause. Cause as ruled: harness event-loop lateness on the reconnect burst, arm-dependent, mechanism unverified. See `outage_lateness_impact.md`.
+
 - Shows: for non-outage cells the other queue's start window has no visible effect on p99 (identical to two decimals) and does not concentrate the late events; for outage cells the seed-5 reconnects all fall in the other queue's first minute while the seed-4 ones do not.
 - Does not show: that the other queue causes the seed-5 outage lateness (the arms differ in sensitivity at the same offset); the two `_solo` reruns on queue B alone are the designed test.
 - Limits: first-tick time is inferred (+-4 s); `host_load` is a host-wide sample, not attributed per queue beyond the `other_top` field; cells not yet on origin are missing.
