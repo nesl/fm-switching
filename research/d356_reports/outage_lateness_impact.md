@@ -1,5 +1,7 @@
 # Seed-5 outage block: does the tick lateness change any outcome? (impact check, cells 50 and 52)
 
+**Summary.** All four runs (cell 50 original and rerun, cell 52 original and rerun) stay **NOT SCOREABLE** and `run_valid` stays false. Bound: at most +2 to +4 dashcam alerts of 7,862 per run could have been on time (cell 50: +4 and +4, cell 52: +3 and +2); no robot or SS outcome is within the lateness of its deadline (closest 116 ms robot and 147 ms SS against a maximum lateness of at most 88 ms); decision-order effects are NOT bounded by this check.
+
 User ruling 2026-11-30 10:25 (Part 2) and amendment 10:5x: the 50 ms tick-lateness bar stays; no re-score under a relaxed bar; no cell.json edited (`run_valid` stays false for all four runs); no harness change. This is a separate record. Data: the run directories on origin (cell 50 original and rerun on origin/overnight-results-b @cbc1b493; cell 52 original and rerun @9f63c10a), files `lateness_detail.jsonl.gz`, `outcomes.jsonl`, `link_events.json`, `host_load.jsonl.gz`. Scripts in the flash scratchpad (`scratchpad/outage/impact.py`, `summ.py`, `hl.py`). Per-query rows: `research/d356_reports/outage_lateness_impact_queries.csv` (2858 rows).
 
 ## 1. Is the H100's diagnosis right? (item 1 of the ruling)
