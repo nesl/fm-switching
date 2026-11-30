@@ -18,7 +18,7 @@ server)
   export FM_QUEUE=LIVE F_PORT=8031      # never A or B (user ruling); both queue trees are exempt, LIVE.pids registers us
   export FM_PILOT_OUT=results/orchestration/realnet_pilot FM_PILOT_WORK=$HOME/realnet_d356_live/pilot_work
   mkdir -p "$FM_PILOT_OUT" "$FM_PILOT_WORK" logs results/orchestration/live2/pilot
-  TRACE=${TRACE:-$HOME/data/live2/frozen_grid/work/traces/seed4_n16_1200s_A_r40-40-20_lh_req_ss2_L3_epg_perframe_rq30}
+  TRACE=${TRACE:-$HOME/data/live2/frozen_grid/work/traces/seed4_n${N}_1200s_A_r40-40-20_lh_req_ss2_L3_epg_perframe_rq30}
   QPFLAG=""; [ "${QP:-0}" = 1 ] && QPFLAG="--uplink-question-priority"
   mkdir -p "$HOME/realnet_d356_live/run"; echo $$ > "$HOME/realnet_d356_live/run/server.pid"
   exec taskset -c 0-7,9-15,64-71,73-79 $HOME/.venvs/fm-switching-vllm/bin/python experiments/realnet/real_cell.py \
@@ -60,14 +60,14 @@ twin)
 real)
   DEV=${2:?device id}; SRV=${SERVER:?}; TAG=${TAG:?}
   cd "$HOME/realnet_d356/code"; OUT="$HOME/realnet_d356/out_${TAG}_$DEV"; mkdir -p "$OUT"; echo $$ > "$OUT/client.pid"
-  exec python3 -B device_agent.py --slice "$HOME/realnet_d356/slices/$DEV" --server "$SRV" \
+  exec python3 -B device_agent.py --slice "$HOME/realnet_d356/${SLICES:-slices}/$DEV" --server "$SRV" \
     --frames-root "$HOME/realnet_d356/frames_$DEV" --require-real-frames --out "$OUT" \
     --added-delay-up-ms "${ADDED_UP_MS:-0}"
   ;;
 virtual)
   SRV=${SERVER:?}; TAG=${TAG:?}; DEVICES=${DEVICES:?}
   cd "$HOME/realnet_d356/code"; OUT="$HOME/realnet_d356/out_${TAG}_virtual"; mkdir -p "$OUT"; echo $$ > "$OUT/client.pid"
-  exec python3 -B emulated_fleet_client.py --slice-root "$HOME/realnet_d356/slices" --devices "$DEVICES" \
+  exec python3 -B emulated_fleet_client.py --slice-root "$HOME/realnet_d356/${SLICES:-slices}" --devices "$DEVICES" \
     --server "$SRV" --frames-root "$HOME/realnet_d356/frames_virtual" --require-real-frames --out "$OUT" \
     --added-delay-up-ms "${ADDED_UP_MS:-0}"
   ;;

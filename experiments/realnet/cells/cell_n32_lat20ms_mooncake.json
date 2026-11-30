@@ -1,0 +1,263 @@
+{
+  "allow_short_run": false,
+  "comparator": {
+    "arm": "mooncake-v3",
+    "cell": "mooncake-v3_n32_s4_1200s_L3_epg_rq30_lat20ms_twin_d356",
+    "fairness_digest": "89ad411cef7bbb337cb8ed7e4fb04c18f67e733e5b69a736a7a2058b4ad98f77",
+    "note": "Emulated twin of the same arm and level (run_live2_real --uniform-link-rtt-ms 20).",
+    "status": "planned",
+    "trace_dir": "/home/pragya/data/live2/frozen_grid/work/traces/seed4_n32_1200s_A_r40-40-20_lh_req_ss2_L3_epg_perframe_rq30"
+  },
+  "coordinator": "real",
+  "description": "PHASE S live cell n32, latency level 20 ms (constant client delay; Sui et al. MobiSys 2016 percentile levels, Liu & Choi SIGMETRICS 2023 for 44.8): mooncake-v3, 1,200 s, 3 real + 29 virtual Jetsons, software delay in every client (no rate cap, loss or jitter), raw lab LAN underneath. FIFO live client.",
+  "devices": [
+    {
+      "device_id": "dash000",
+      "host": "orin-2",
+      "iface": "eth0",
+      "profile": "sweep-20ms",
+      "role": "real"
+    },
+    {
+      "device_id": "robo000",
+      "host": "orin-1",
+      "iface": "eth0",
+      "profile": "sweep-20ms",
+      "role": "real"
+    },
+    {
+      "device_id": "asst000",
+      "host": "orin-4",
+      "iface": "eth0",
+      "profile": "sweep-20ms",
+      "role": "real"
+    },
+    {
+      "device_id": "asst001",
+      "host": "flash",
+      "iface": "enp4s0",
+      "profile": "sweep-20ms",
+      "role": "emulated"
+    },
+    {
+      "device_id": "asst002",
+      "host": "flash",
+      "iface": "enp4s0",
+      "profile": "sweep-20ms",
+      "role": "emulated"
+    },
+    {
+      "device_id": "asst003",
+      "host": "flash",
+      "iface": "enp4s0",
+      "profile": "sweep-20ms",
+      "role": "emulated"
+    },
+    {
+      "device_id": "asst004",
+      "host": "flash",
+      "iface": "enp4s0",
+      "profile": "sweep-20ms",
+      "role": "emulated"
+    },
+    {
+      "device_id": "asst005",
+      "host": "flash",
+      "iface": "enp4s0",
+      "profile": "sweep-20ms",
+      "role": "emulated"
+    },
+    {
+      "device_id": "dash001",
+      "host": "flash",
+      "iface": "enp4s0",
+      "profile": "sweep-20ms",
+      "role": "emulated"
+    },
+    {
+      "device_id": "dash002",
+      "host": "flash",
+      "iface": "enp4s0",
+      "profile": "sweep-20ms",
+      "role": "emulated"
+    },
+    {
+      "device_id": "dash003",
+      "host": "flash",
+      "iface": "enp4s0",
+      "profile": "sweep-20ms",
+      "role": "emulated"
+    },
+    {
+      "device_id": "dash004",
+      "host": "flash",
+      "iface": "enp4s0",
+      "profile": "sweep-20ms",
+      "role": "emulated"
+    },
+    {
+      "device_id": "dash005",
+      "host": "flash",
+      "iface": "enp4s0",
+      "profile": "sweep-20ms",
+      "role": "emulated"
+    },
+    {
+      "device_id": "dash006",
+      "host": "flash",
+      "iface": "enp4s0",
+      "profile": "sweep-20ms",
+      "role": "emulated"
+    },
+    {
+      "device_id": "dash007",
+      "host": "flash",
+      "iface": "enp4s0",
+      "profile": "sweep-20ms",
+      "role": "emulated"
+    },
+    {
+      "device_id": "dash008",
+      "host": "flash",
+      "iface": "enp4s0",
+      "profile": "sweep-20ms",
+      "role": "emulated"
+    },
+    {
+      "device_id": "dash009",
+      "host": "flash",
+      "iface": "enp4s0",
+      "profile": "sweep-20ms",
+      "role": "emulated"
+    },
+    {
+      "device_id": "dash010",
+      "host": "flash",
+      "iface": "enp4s0",
+      "profile": "sweep-20ms",
+      "role": "emulated"
+    },
+    {
+      "device_id": "dash011",
+      "host": "flash",
+      "iface": "enp4s0",
+      "profile": "sweep-20ms",
+      "role": "emulated"
+    },
+    {
+      "device_id": "dash012",
+      "host": "flash",
+      "iface": "enp4s0",
+      "profile": "sweep-20ms",
+      "role": "emulated"
+    },
+    {
+      "device_id": "robo001",
+      "host": "flash",
+      "iface": "enp4s0",
+      "profile": "sweep-20ms",
+      "role": "emulated"
+    },
+    {
+      "device_id": "robo002",
+      "host": "flash",
+      "iface": "enp4s0",
+      "profile": "sweep-20ms",
+      "role": "emulated"
+    },
+    {
+      "device_id": "robo003",
+      "host": "flash",
+      "iface": "enp4s0",
+      "profile": "sweep-20ms",
+      "role": "emulated"
+    },
+    {
+      "device_id": "robo004",
+      "host": "flash",
+      "iface": "enp4s0",
+      "profile": "sweep-20ms",
+      "role": "emulated"
+    },
+    {
+      "device_id": "robo005",
+      "host": "flash",
+      "iface": "enp4s0",
+      "profile": "sweep-20ms",
+      "role": "emulated"
+    },
+    {
+      "device_id": "robo006",
+      "host": "flash",
+      "iface": "enp4s0",
+      "profile": "sweep-20ms",
+      "role": "emulated"
+    },
+    {
+      "device_id": "robo007",
+      "host": "flash",
+      "iface": "enp4s0",
+      "profile": "sweep-20ms",
+      "role": "emulated"
+    },
+    {
+      "device_id": "robo008",
+      "host": "flash",
+      "iface": "enp4s0",
+      "profile": "sweep-20ms",
+      "role": "emulated"
+    },
+    {
+      "device_id": "robo009",
+      "host": "flash",
+      "iface": "enp4s0",
+      "profile": "sweep-20ms",
+      "role": "emulated"
+    },
+    {
+      "device_id": "robo010",
+      "host": "flash",
+      "iface": "enp4s0",
+      "profile": "sweep-20ms",
+      "role": "emulated"
+    },
+    {
+      "device_id": "robo011",
+      "host": "flash",
+      "iface": "enp4s0",
+      "profile": "sweep-20ms",
+      "role": "emulated"
+    },
+    {
+      "device_id": "robo012",
+      "host": "flash",
+      "iface": "enp4s0",
+      "profile": "sweep-20ms",
+      "role": "emulated"
+    }
+  ],
+  "drain_s": 5.0,
+  "env": {
+    "FAIR_TABLE": "v2",
+    "FM_SS_FORMAT": "B",
+    "LIVE2_SS_TEXT_LOG": "1"
+  },
+  "frames_root": null,
+  "mode": "A",
+  "name": "mooncake-v3_n32_s4_1200s_L3_epg_rq30_lat20ms_d356",
+  "orin4_server_address_note": "orin-4 reaches the H100 only over IPv6 link-local fe80::a236:bcff:fecc:9c1c%eth0 (user ruling 2026-11-30, no H100 network change).",
+  "out_dir": "results/orchestration/realnet/mooncake-v3_n32_s4_1200s_L3_epg_rq30_lat20ms_d356",
+  "profile": "sweep-20ms",
+  "recipe": "L3_epg_rq30",
+  "recipe_flags_note": "_L3 = --robot-deadline-s 3.0 (D147); _epg = --dashcam-format epg (D153) which implies --robot-upload per-frame (D156 (2)) and the _perframe trace token; _rq30 = --robot-reask-mean-s 30 (D159 (C)). All three are TRACE-GENERATION inputs baked into the trace directory name by run_live2_real.py::_trace, not run-time labels. _qp = --uplink-question-priority on the coordinator side.",
+  "run_s": 1200.0,
+  "seed": 4,
+  "server": {
+    "host": "172.17.45.79",
+    "port": 47900
+  },
+  "synthetic_frames": false,
+  "tag": "_L3_epg_rq30_d356",
+  "tick_s": 0.01,
+  "trace_dir": "/home/pragya/data/live2/frozen_grid/work/traces/seed4_n32_1200s_A_r40-40-20_lh_req_ss2_L3_epg_perframe_rq30"
+}
