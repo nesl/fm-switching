@@ -15,6 +15,10 @@ server)
   export F_GPU_UUID=$CUDA_VISIBLE_DEVICES CLEAN_GPU_UUID=$CUDA_VISIBLE_DEVICES
   export FM_SS_FORMAT=B FAIR_TABLE=v2 LIVE2_SS_TEXT_LOG=1
   unset FM_HELDOUT LIVE2_DECISION_BUF LIVE2_BELIEF_MEMO || true
+  # The pilot glue defaults to the queue's own work dir (~/data/live2/pilot) and output dir; keep every
+  # write of this run inside the live study's own directory (D351 per-queue override).
+  export FM_PILOT_OUT=results/orchestration/realnet_pilot FM_PILOT_WORK=$HOME/realnet_d356_live/pilot_work
+  mkdir -p "$FM_PILOT_OUT" "$FM_PILOT_WORK" logs results/orchestration/live2/pilot
   TRACE=$HOME/data/live2/frozen_grid/work/traces/seed4_n16_1200s_A_r40-40-20_lh_req_ss2_L3_epg_perframe_rq30
   mkdir -p "${LAUNCH_DIR:-$HOME/realnet_d356_live/run}" "$HOME/realnet_d356_live/work"
   echo $$ > "${LAUNCH_DIR:-$HOME/realnet_d356_live/run}/server.pid"
