@@ -206,6 +206,16 @@ def test_agent(slice_root: Path, devs):
 
 
 # ---------------------------------------------------------------- integration
+def free_port() -> int:
+    """A port the OS picked (bind to 0, read it back): never a fixed number, which can sit in
+    the ephemeral range and collide with another process's sockets."""
+    s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    s.bind(("127.0.0.1", 0))
+    p = s.getsockname()[1]
+    s.close()
+    return p
+
+
 def test_integration(slice_root: Path, port: int, devices, run_s: float, speed: float):
     print("\n[integration] loopback against live2's own StubCoordinator")
     import net_fleet_server as S
@@ -613,8 +623,28 @@ def test_recipe_parity():
     d356("refuses: no comparator", lambda c: c.update(comparator=None))
     d356("refuses: pre-D356 comparator name",
          lambda c: c["comparator"].update(cell=c["comparator"]["cell"][:-5]))
-    d356("refuses: _qp comparator (priority uplink not implemented)",
+    d356("refuses: _qp comparator on a non-ruled arm",
          lambda c: c["comparator"].update(cell="x_L3_epg_rq30_qp_d356"))
+    d356("refuses: _qp comparator on covex-v6-fair-final (not the cand-tl arm)",
+         lambda c: c["comparator"].update(
+             cell="covex-v6-fair-final_n16_s4_L3_epg_rq30_qp_d356"))
+    d356("refuses: _qp cell named cand-tl but comparator arm is another",
+         lambda c: c["comparator"].update(
+             cell="covex-v6-fair-final-cand-tl_n16_s4_L3_epg_rq30_qp_d356"))
+    d356("D356: cand-tl arm with _qp comparator tag is accepted",
+         lambda c: c["comparator"].update(
+             arm="covex-v6-fair-final-cand-tl",
+             cell="covex-v6-fair-final-cand-tl_n16_s4_L3_epg_rq30_qp_d356"), True)
+    d356("D356: mooncake-v3 comparator without _qp is accepted",
+         lambda c: c["comparator"].update(
+             arm="mooncake-v3", cell="mooncake-v3_n16_s4_L3_epg_rq30_d356"), True)
+    d356("refuses: mooncake-v3 comparator with _qp",
+         lambda c: c["comparator"].update(
+             arm="mooncake-v3", cell="mooncake-v3_n16_s4_L3_epg_rq30_qp_d356"))
+    d356("refuses: cand-tl comparator with _qp but no _d356 suffix",
+         lambda c: c["comparator"].update(
+             arm="covex-v6-fair-final-cand-tl",
+             cell="covex-v6-fair-final-cand-tl_n16_s4_L3_epg_rq30_qp"))
     d356("refuses: transport_test used to skip D356 on a measured config",
          lambda c: c.update(transport_test=True))
     check("environment check accepts the D356 environment",
@@ -689,19 +719,19 @@ def test_bridge_link_numbers():
     print("\n[bridge] gate: device_register carries real link numbers, never null")
     import net_fleet_server as S
 
-    srv = S.NetFleetServer(S.build_stub(), 1, 10.0, 47999, 0.010, 1.0, 5.0)
+    srv = S.NetFleetServer(S.build_stub(), 1, 10.0, free_port(), 0.010, 1.0, 5.0)
     up, rtt = srv._link_for("nobody")
     check("an unknown device falls back to the D75 committed pair",
           (up, rtt) == (13.6, 44.0), "got %s/%s" % (up, rtt))
     check("the fallback is never None", up is not None and rtt is not None)
 
-    srv2 = S.NetFleetServer(S.build_stub(), 1, 10.0, 47999, 0.010, 1.0, 5.0,
+    srv2 = S.NetFleetServer(S.build_stub(), 1, 10.0, free_port(), 0.010, 1.0, 5.0,
                             link_by_device={"dash000": dict(uplink_mbps=9.58, rtt_ms=22.4)})
     up2, rtt2 = srv2._link_for("dash000")
     check("a per-device shaped link overrides the default",
           (up2, rtt2) == (9.58, 22.4), "got %s/%s" % (up2, rtt2))
 
-    srv3 = S.NetFleetServer(S.build_stub(), 1, 10.0, 47999, 0.010, 1.0, 5.0,
+    srv3 = S.NetFleetServer(S.build_stub(), 1, 10.0, free_port(), 0.010, 1.0, 5.0,
                             default_link=dict(uplink_mbps=200.0, rtt_ms=3.6))
     check("an explicit default_link is used",
           srv3._link_for("x") == (200.0, 3.6))
@@ -779,8 +809,14 @@ def test_real_cell(slice_root=None, devs=None):
             ("n 20", dict(ok_env), dict(n_devices=20)),
             ("tag missing", dict(ok_env), dict(out="/x/covex_n16_s4_1200s_h27_3t_L3_epg_d356")),
             ("suffix missing", dict(ok_env), dict(out="/x/covex_n16_s4_1200s_h27_3t_L3_epg_rq30")),
-            ("_qp comparator tag", dict(ok_env), dict(out="/x/covex_n16_s4_L3_epg_rq30_qp"))]:
+            ("run dir _qp but no _d356 suffix", dict(ok_env),
+             dict(out="/x/covex_n16_s4_L3_epg_rq30_qp"))]:
         check("D356 refuses: %s" % name, refuses(env, **kw))
+    check("D356 (process start) accepts a _qp run dir that carries _L3_epg_rq30 and _d356",
+          not refuses(dict(ok_env),
+                      out="/x/covex-v6-fair-final-cand-tl_n16_s4_L3_epg_rq30_qp_d356"))
+    check("D356 (process start) accepts a mooncake-v3 run dir",
+          not refuses(dict(ok_env), out="/x/mooncake-v3_n16_s4_L3_epg_rq30_d356"))
     check("D356 accepts LIVE2_DECISION_BUF at the default 1<<20",
           not refuses(dict(ok_env, LIVE2_DECISION_BUF=str(1 << 20))))
 
@@ -791,7 +827,7 @@ def test_real_cell(slice_root=None, devs=None):
     class H:
         def on_reply(self, reply, t):
             seen.append(("reply", reply.get("device_id")))
-    srv = S.NetFleetServer(S.build_stub(), 1, 1.0, 47999)
+    srv = S.NetFleetServer(S.build_stub(), 1, 1.0, free_port())
     srv.hooks = H()
     srv._route(dict(kind="cloud_answer", device_id="nobody", opportunity_id="o"), 0.0)
     check("server on_reply hook fires for an unroutable reply", seen == [("reply", "nobody")]
@@ -820,7 +856,7 @@ def test_real_cell(slice_root=None, devs=None):
     wa.close(); wb.close()
 
     # server level: a burst sent in ONE sendall is stamped within a tick of its arrival
-    port2 = 47997
+    port2 = free_port()
     st = {}
 
     class HB:
@@ -849,7 +885,7 @@ def test_real_cell(slice_root=None, devs=None):
     if slice_root and devs:
         import device_agent as DA2
         orig = W.connect
-        port = 47998
+        port = free_port()
         res = {}
 
         def fake_server():
@@ -894,7 +930,7 @@ def test_real_cell(slice_root=None, devs=None):
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--trace-dir", default=None)
-    ap.add_argument("--port", type=int, default=47950)
+    ap.add_argument("--port", type=int, default=0, help="0 = let the OS pick a free port")
     ap.add_argument("--run-s", type=float, default=60.0)
     ap.add_argument("--speed", type=float, default=20.0)
     ap.add_argument("--skip-integration", action="store_true")
@@ -935,7 +971,7 @@ def main(argv=None):
         test_device_sends_are_schema_valid(rroot, sorted(rdevs, key=lambda d: d[:4] != "dash")[:2]
                                            + [d for d in rdevs if d.startswith("robo")][:1])
     if slice_root and not a.skip_integration:
-        test_integration(slice_root, a.port,
+        test_integration(slice_root, a.port or free_port(),
                          ["dash000", "robo000", "asst000"], a.run_s, a.speed)
     test_host_timing_control()
     test_real_cell(slice_root, devs)

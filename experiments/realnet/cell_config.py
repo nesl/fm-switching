@@ -74,6 +74,9 @@ def env_problems(env: Dict[str, Any]) -> List[str]:
     return bad
 
 
+D356_QP_ARM = "covex-v6-fair-final-cand-tl"
+
+
 def check_d356(cfg: Dict[str, Any], meta: Dict[str, Any]) -> None:
     """Refuse any cell that is not a D356 cell, unless it is declared a transport test.
 
@@ -111,8 +114,11 @@ def check_d356(cfg: Dict[str, Any], meta: Dict[str, Any]) -> None:
     if not name.endswith("_d356"):
         bad.append("comparator cell must carry the _d356 tag suffix, got %r" % name)
     if "_qp" in name:
-        bad.append("comparator runs uplink question priority (_qp), which this harness's "
-                   "device uplink does not implement (it is FIFO only)")
+        arm = comp.get("arm")
+        if arm != D356_QP_ARM or not name.startswith(D356_QP_ARM + "_"):
+            bad.append("comparator tag carries _qp (question priority), which is accepted only "
+                       "for the ruled arm %r (comparator arm %r, cell %r)"
+                       % (D356_QP_ARM, arm, name))
     if bad:
         raise ConfigError("D356 REFUSED:\n    - " + "\n    - ".join(bad))
 
