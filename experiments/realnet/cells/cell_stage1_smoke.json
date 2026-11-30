@@ -1,0 +1,151 @@
+{
+  "allow_short_run": true,
+  "comparator": {
+    "arm": "covex-v6-fair-final-cand-tl",
+    "cell": "covex-v6-fair-final-cand-tl_n16_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+    "fairness_digest": "96c1a0b486381709e2fc63e9b0f33f9e1ba1d887d6cedf21d89d407621177849",
+    "note": "The emulated twin of the same arm. Not run for stage 1; named so the recipe/digest gate has a declared comparator.",
+    "status": "planned (stage 2); stage 1 is a smoke test",
+    "trace_dir": "/home/pragya/data/live2/frozen_grid/work/traces/seed4_n16_1200s_A_r40-40-20_lh_req_ss2_L3_epg_perframe_rq30"
+  },
+  "coordinator": "real",
+  "description": "STAGE 1 SMOKE (plumbing only, never scored as a result). 3 real Jetsons (orin-1 robot, orin-2 dashcam, orin-4 assistive) + 13 virtual Jetsons on flash, raw lab LAN, no shaping, real coordinator cand-tl with _qp, first 300 s of the recipe trace. The live client is FIFO (D-L6); question-first is not implemented, so _qp is not exercised on the device uplink.",
+  "devices": [
+    {
+      "device_id": "dash000",
+      "host": "orin-2",
+      "iface": "eth0",
+      "profile": "unshaped",
+      "role": "real"
+    },
+    {
+      "device_id": "robo000",
+      "host": "orin-1",
+      "iface": "eth0",
+      "profile": "unshaped",
+      "role": "real"
+    },
+    {
+      "device_id": "asst000",
+      "host": "orin-4",
+      "iface": "eth0",
+      "profile": "unshaped",
+      "role": "real"
+    },
+    {
+      "device_id": "dash001",
+      "host": "flash",
+      "iface": "enp4s0",
+      "profile": "unshaped",
+      "role": "emulated"
+    },
+    {
+      "device_id": "dash002",
+      "host": "flash",
+      "iface": "enp4s0",
+      "profile": "unshaped",
+      "role": "emulated"
+    },
+    {
+      "device_id": "dash003",
+      "host": "flash",
+      "iface": "enp4s0",
+      "profile": "unshaped",
+      "role": "emulated"
+    },
+    {
+      "device_id": "dash004",
+      "host": "flash",
+      "iface": "enp4s0",
+      "profile": "unshaped",
+      "role": "emulated"
+    },
+    {
+      "device_id": "dash005",
+      "host": "flash",
+      "iface": "enp4s0",
+      "profile": "unshaped",
+      "role": "emulated"
+    },
+    {
+      "device_id": "robo001",
+      "host": "flash",
+      "iface": "enp4s0",
+      "profile": "unshaped",
+      "role": "emulated"
+    },
+    {
+      "device_id": "robo002",
+      "host": "flash",
+      "iface": "enp4s0",
+      "profile": "unshaped",
+      "role": "emulated"
+    },
+    {
+      "device_id": "robo003",
+      "host": "flash",
+      "iface": "enp4s0",
+      "profile": "unshaped",
+      "role": "emulated"
+    },
+    {
+      "device_id": "robo004",
+      "host": "flash",
+      "iface": "enp4s0",
+      "profile": "unshaped",
+      "role": "emulated"
+    },
+    {
+      "device_id": "robo005",
+      "host": "flash",
+      "iface": "enp4s0",
+      "profile": "unshaped",
+      "role": "emulated"
+    },
+    {
+      "device_id": "robo006",
+      "host": "flash",
+      "iface": "enp4s0",
+      "profile": "unshaped",
+      "role": "emulated"
+    },
+    {
+      "device_id": "asst001",
+      "host": "flash",
+      "iface": "enp4s0",
+      "profile": "unshaped",
+      "role": "emulated"
+    },
+    {
+      "device_id": "asst002",
+      "host": "flash",
+      "iface": "enp4s0",
+      "profile": "unshaped",
+      "role": "emulated"
+    }
+  ],
+  "drain_s": 5.0,
+  "env": {
+    "FAIR_TABLE": "v2",
+    "FM_SS_FORMAT": "B",
+    "LIVE2_SS_TEXT_LOG": "1"
+  },
+  "frames_root": null,
+  "mode": "A",
+  "name": "covex-v6-fair-final-cand-tl_n16_s4_300s_L3_epg_rq30_qp_smoke_d356",
+  "orin4_server_address_note": "orin-4 reaches the H100 only over IPv6 link-local fe80::a236:bcff:fecc:9c1c%eth0 (user ruling 2026-11-30, no H100 network change).",
+  "out_dir": "results/orchestration/realnet/covex-v6-fair-final-cand-tl_n16_s4_300s_L3_epg_rq30_qp_smoke_d356",
+  "profile": "unshaped",
+  "recipe": "L3_epg_rq30",
+  "recipe_flags_note": "_L3 = --robot-deadline-s 3.0 (D147); _epg = --dashcam-format epg (D153) which implies --robot-upload per-frame (D156 (2)) and the _perframe trace token; _rq30 = --robot-reask-mean-s 30 (D159 (C)). All three are TRACE-GENERATION inputs baked into the trace directory name by run_live2_real.py::_trace, not run-time labels. _qp = --uplink-question-priority on the coordinator side.",
+  "run_s": 300.0,
+  "seed": 4,
+  "server": {
+    "host": "172.17.45.79",
+    "port": 47900
+  },
+  "synthetic_frames": false,
+  "tag": "_L3_epg_rq30_d356",
+  "tick_s": 0.01,
+  "trace_dir": "/home/pragya/data/live2/frozen_grid/work/traces/seed4_n16_1200s_A_r40-40-20_lh_req_ss2_L3_epg_perframe_rq30"
+}
