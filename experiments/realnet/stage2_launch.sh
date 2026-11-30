@@ -52,7 +52,7 @@ twin)
     --seed 4 --ratio 40:40:20 --robot-question-set lh_req --kv-capacity-enforced --ss-question-set ss2 \
     --robot-deadline-s 3 --dashcam-format epg --robot-upload per-frame --robot-reask-mean-s 30 $QPFLAG --mode A \
     --calibration results/orchestration/live2/calibration/live2_calibration_dense_jpeg.json \
-    --decision-period-s 0.1 --mu-mode ewma --h-s 0.5 --uniform-link-rtt-ms 44.8 \
+    --decision-period-s 0.1 --mu-mode ewma --h-s 0.5 --uniform-link-rtt-ms "${RTT_MS:-44.8}" \
     --frame-manifest $HOME/data/live2/jpeg/combined_manifest.jsonl --frames-root $HOME/data/live2/frames_by_ref \
     --work $HOME/realnet_d356_live/work --server http://127.0.0.1:8031 --server-kind vllm --start-server \
     --trace-dir "$TRACE" --label "REALNET_STAGE2_TWIN ${NAME}" --out "results/orchestration/realnet/${NAME}"

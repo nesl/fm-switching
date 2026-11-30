@@ -898,6 +898,26 @@ def test_added_delay():
     check("agent keeps added_down_s for the receive stamp", ag.added_down_s == 0.03)
 
 
+def test_registered_link():
+    """What the coordinator is told at device_register: unchanged for stage 1, the level's target for a sweep cell."""
+    print("\n[registered link] stage 1 unchanged (13.6 Mbit/s, 44.0 ms); a sweep cell registers its level, no cap")
+    import net_fleet_server as NS3
+    import mnwifi_profiles as MP3
+
+    def told(profile):
+        pr = MP3.PROFILES[profile]
+        lbd = {}
+        if pr.get("uplink_mbps") is not None and pr.get("rtt_ms") is not None:      # exactly what real_cell.main builds
+            lbd = {"dash000": dict(uplink_mbps=float(pr["uplink_mbps"]), rtt_ms=float(pr["rtt_ms"]))}
+        srv = NS3.NetFleetServer(None, 1, 300.0, 0, 0.01, 1.0, 5.0, link_by_device=lbd)
+        return srv._link_for("dash000")
+
+    check("stage 1 (profile unshaped, no cell link): registers the committed D75 pair 13.6 Mbit/s and 44.0 ms",
+          told("unshaped") == (13.6, 44.0), str(told("unshaped")))
+    for prof, rtt in (("wifi6-8clients-delay", 44.8), ("sweep-250ms", 250.0), ("sweep-20ms", 20.0), ("sweep-3ms", 3.0)):
+        check("profile %s registers rtt %.1f ms and no rate cap" % (prof, rtt), told(prof) == (1.0e6, rtt), str(told(prof)))
+
+
 def test_short_run():
     """A short run is a labelled opt-in: trimmed slices, refusal by default."""
     print("\n[short run] slice trimming and the default refusal")
@@ -1163,6 +1183,7 @@ def main(argv=None):
     test_bridge_link_numbers()
     test_uplink_queue()
     test_real_frames()
+    test_registered_link()
     test_short_run()
     test_added_delay()
     if slice_root and devs:

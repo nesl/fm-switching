@@ -88,8 +88,8 @@ def calibrate(server, n, target_ms, tol, gap_s):
     ver = _measure(w, t0, n, d_up, 0.0, gap_s)
     rounds = [dict(d_up_ms=round(d_up, 3), p50_ms=ver["p50_ms"])]
     # The host's timer can add a little to every release. If the measured p50 is off by more than 2 %,
-    # take the excess off d_up (at most twice) and re-measure; every round is reported.
-    for _ in range(2):
+    # take the excess off d_up (at most four times) and re-measure; every round is reported.
+    for _ in range(4):
         if abs(ver["p50_ms"] - target_ms) <= 0.02 * target_ms:
             break
         d_up = max(0.0, d_up - (ver["p50_ms"] - target_ms))

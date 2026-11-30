@@ -100,6 +100,25 @@ PROFILES: Dict[str, Dict[str, Any]] = {
         provenance="Liu & Choi Fig 10(d): UL CSMA/CA, 8 clients, internal contention, 22.4 ms "
                    "one-way. Latency only; the profile's assumed 6 ms jitter is reported, not applied.",
     ),
+    "sweep-250ms": dict(
+        # Phase S latency sweep (user ruling 2026-11-30): CONSTANT delay at the level of one percentile of the
+        # campus Wi-Fi RTT distribution in Sui et al., MobiSys 2016 (median ~3 ms, p90 ~20 ms, p99 >250 ms).
+        # A stress sweep, not a replayed distribution. Applied as the client software delay; no rate cap,
+        # no loss, no jitter. This is also the link the coordinator is told and the twins use.
+        rtt_ms=250.0, uplink_mbps=1.0e6, downlink_mbps=1.0e6, loss_pct=0.0,
+        jitter_ms=0.0, one_way=True, one_way_ms=125.0,
+        provenance="Sui et al., MobiSys 2016, p99 level (>250 ms). Constant, not a distribution.",
+    ),
+    "sweep-20ms": dict(
+        rtt_ms=20.0, uplink_mbps=1.0e6, downlink_mbps=1.0e6, loss_pct=0.0,
+        jitter_ms=0.0, one_way=True, one_way_ms=10.0,
+        provenance="Sui et al., MobiSys 2016, p90 level (~20 ms). Constant, not a distribution.",
+    ),
+    "sweep-3ms": dict(
+        rtt_ms=3.0, uplink_mbps=1.0e6, downlink_mbps=1.0e6, loss_pct=0.0,
+        jitter_ms=0.0, one_way=True, one_way_ms=1.5,
+        provenance="Sui et al., MobiSys 2016, p50 level (~3 ms). Constant, not a distribution.",
+    ),
     "wifi6-contended": dict(
         rtt_ms=71.2, uplink_mbps=50.0, downlink_mbps=50.0, loss_pct=0.0,
         jitter_ms=8.0, one_way=True, one_way_ms=35.58,
