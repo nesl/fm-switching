@@ -22,7 +22,7 @@ COVEX (`covex-v6-fair-final-cand-tl`, `_qp`) and the 14 baselines, one cell each
 
 COVEX gain over the best baseline: +69 / +9 (mooncake-v3) = 7.7. The seed-7 n32 B3 cells are the same cells as in `s7_B3.md`; the seed-7 n32 COVEX gain +69 and mooncake-v3 +9 agree with that report.
 
-Note: the robot column here counts robot requests scored on time out of the robot units; 52/211 is the device-only robot floor (the device answers), so a baseline at 52 delivered no cloud robot answer on time.
+Note: the robot and SS split of the device-only floor (423 pooled) was not tabulated here; the baselines at robot 52 and SS 370 sum to 422, one below the floor, which suggests they deliver essentially only the device answers (inference from the sums, not a separate measurement).
 
 ## Reading (single seed; no CIs)
 - All 12 baselines other than mooncake-v3 and confidence-cascade sit at the device-only floor (pooled gain -1 to +0); mooncake-v3 +9 and confidence-cascade +5 are the only baselines above it; COVEX +69, dashcam 0.241 against 0.000 to 0.006 for every baseline.
