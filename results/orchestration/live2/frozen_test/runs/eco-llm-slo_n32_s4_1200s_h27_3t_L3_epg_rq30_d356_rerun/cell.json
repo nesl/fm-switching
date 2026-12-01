@@ -1,0 +1,64 @@
+{
+ "arm": "eco-llm-slo",
+ "n_devices": 32,
+ "mode": "A",
+ "run_s": 1200.0,
+ "seed": 4,
+ "robot_upload": "per-frame",
+ "split": true,
+ "err": "RuntimeError: coordinator process failed: RuntimeError: dictionary changed size during iteration\n--- child traceback ---\nTraceback (most recent call last):\n  File \"/home/pragya/Desktop/fm-switching-b/experiments/orchestration/live2/procsplit.py\", line 270, in coordinator_process\n    _serve(sock, cfg)\n  File \"/home/pragya/Desktop/fm-switching-b/experiments/orchestration/live2/procsplit.py\", line 504, in _serve\n    replies = br.tick(float(msg[\"t\"])) or ()\n  File \"/home/pragya/Desktop/fm-switching-b/experiments/orchestration/live2/bridge.py\", line 74, in tick\n    self._maybe_decide(float(t))\n  File \"/home/pragya/Desktop/fm-switching-b/experiments/orchestration/live2/bridge.py\", line 81, in _maybe_decide\n    self.co._epoch(t, self._pending_epoch)\n  File \"/home/pragya/Desktop/fm-switching-b/experiments/orchestration/live2/coordinator.py\", line 698, in _epoch\n    self.st.inflight_work = self._d249_inflight_rows(t)\n  File \"/home/pragya/Desktop/fm-switching-b/experiments/orchestration/live2/coordinator.py\", line 777, in _d249_inflight_rows\n    for rid, qtype, unc, background in self._w.items():\n  File \"/home/pragya/Desktop/fm-switching-b/experiments/orchestration/live2/share_admission.py\", line 148, in items\n    return tuple((rid, v[0], int(v[1]), bool(v[2])) for rid, v in list(self._per_request.items()))\nRuntimeError: dictionary changed size during iteration\n",
+ "wall_s": 1061.553,
+ "run_dir": "/home/pragya/data/live2/frozen_grid_b/runs/eco-llm-slo_n32_s4_1200s_h27_3t_L3_epg_rq30_d356_rerun",
+ "trace_dir": "/home/pragya/data/live2/frozen_grid_b/work/traces/seed4_n32_1200s_A_r40-40-20_lh_req_ss2_L3_epg_perframe_rq30",
+ "lateness": null,
+ "run_valid": null,
+ "digests_equal": null,
+ "n_requests": null,
+ "n_errors": null,
+ "server_kind": "vllm",
+ "is_measurement": false,
+ "request_log_reconciled": {
+  "checked": false,
+  "reason": "request.jsonl or outcomes.jsonl absent"
+ },
+ "request_log": {
+  "n_requests": null,
+  "request_rows": 9048,
+  "request_rows_abandoned": 0,
+  "rows_match_submitted": false,
+  "outcome_request_ids": 0,
+  "outcome_request_ids_unresolved": 0,
+  "unresolved_first": [],
+  "row_sources": {
+   "completed": 9048
+  },
+  "delivered_resolving_to_abandoned": 0,
+  "delivered_abandoned_first": [],
+  "request_log_complete": false
+ },
+ "flag": "REQUEST_LOG_INCOMPLETE",
+ "result_status": "child_never_sent_result",
+ "flag_result": "COORDINATOR_RESULT_MISSING: child_never_sent_result",
+ "source_agreement": null,
+ "score": {
+  "ok": false,
+  "error": "FileNotFoundError: [Errno 2] No such file or directory: '/home/pragya/data/live2/frozen_grid_b/runs/eco-llm-slo_n32_s4_1200s_h27_3t_L3_epg_rq30_d356_rerun/outcomes.jsonl'"
+ },
+ "metrics_health": {
+  "state": "unknown_no_backend_block",
+  "engine_metrics_trusted": false,
+  "n_scrapes": null,
+  "n_failures": null,
+  "last_success_t": null,
+  "metric_names_found": [],
+  "untrusted_quantities": [
+   "cloud.gpu_kv_fraction",
+   "arm_stats.pd_kv_bound_by_engine_metric",
+   "arm_stats.pd_free_kv_min",
+   "arm_stats.pd_free_kv_max",
+   "arm_stats.pd_free_kv_sum",
+   "backend.engine_metrics"
+  ],
+  "why": "the backend published no metrics_health block, so this cell cannot say whether its scrape ran; it predates E1 or lost its backend block"
+ }
+}
