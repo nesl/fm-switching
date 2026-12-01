@@ -1,0 +1,73 @@
+[03:38:49] starting vLLM server: /home/pragya/.venvs/fm-switching-vllm/bin/vllm serve /home/pragya/.cache/huggingface/hub/models--Qwen--Qwen3-VL-32B-Instruct/snapshots/0cfaf48183f594c314753d30a4c4974bc75f3ccb --served-model-name 32BI --port 8032 --max-model-len 32768 --gpu-memory-utilization 0.9 --tensor-parallel-size 1 --no-enable-prefix-caching --limit-mm-per-prompt {"image": 16} --dtype bfloat16 --seed 0 --limit-mm-per-prompt {"image": 640, "video": 1} --mm-processor-kwargs {"size": {"shortest_edge": 4096, "longest_edge": 16777216}, "fps": 1.0, "do_sample_frames": false} --trust-request-mm-kwargs --host 127.0.0.1 --enable-prefix-caching --enable-prompt-tokens-details --mm-processor-cache-gb 128 --kv-offloading-backend native --kv-offloading-size 27 --enable-log-requests --enable-logging-iteration-details
+[03:39:53] server up: {"key": "32BI", "repo": "Qwen/Qwen3-VL-32B-Instruct", "revision": "0cfaf48183f594c314753d30a4c4974bc75f3ccb", "startup_s": 63.7, "log": "logs/study_x_server_32BI_1201_033849.log", "max_model_len": 32768, "gpu_memory_utilization": 0.9, "tensor_parallel_size": 1, "prefix_caching": false, "kv_cache_tokens": 62944, "max_concurrency_at_max_len": 1.92, "available_kv_gib": "15.37", "model_weights_gib": "62.66", "attention_backend_lines": ["(EngineCore pid=2696449) INFO 2026-12-01 03:39:05.387 [cuda.py:585] Using backend AttentionBackendEnum.FLASH_ATTN for vit attention", "(EngineCore pid=2696449) INFO 2026-12-01 03:39:05.388 [mm_encoder_attention.py:372] Using AttentionBackendEnum.FLASH_ATTN for MMEncoderAttention.", "(EngineCore pid=2696449) INFO 2026-12-01 03:39:05.867 [cuda.py:526] Using FLASH_ATTN attention backend out of potential backends: ['FLASH_ATTN', 'FLASHINFER', 'TRITON_ATTN', 'FLEX_ATTENTION'].", "(EngineCore pid=2696449) INFO 2026-12-01 03:39:05.867 [flash_attn.py:1167] Using FlashAttention version 3", "(EngineCore pid=2696449) INFO 2026-12-01 03:39:15.497 [topk_topp_sampler.py:96] FlashInfer top-p/top-k sampling disabled via VLLM_USE_FLASHINFER_SAMPLER=0."], "cuda_graphs": true, "sampler": "vLLM PyTorch-native top-k/top-p (VLLM_USE_FLASHINFER_SAMPLER=0)", "extra_server_args": ["--limit-mm-per-prompt", "{\"image\": 640, \"video\": 1}", "--mm-processor-kwargs", "{\"size\": {\"shortest_edge\": 4096, \"longest_edge\": 16777216}, \"fps\": 1.0, \"do_sample_frames\": false}"
+D223 (2) context limit: 32768 tokens, source=the started server's argv (header.json server.command)
+Exception in thread live2-coord-rx:
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/threading.py", line 1016, in _bootstrap_inner
+[03:54:14] server 32BI stopped
+*** REQUEST_LOG_INCOMPLETE: {"n_requests": null, "request_rows": 5253, "request_rows_abandoned": 0, "rows_match_submitted": false, "outcome_request_ids": 0, "outcome_request_ids_unresolved": 0, "unresolved_first": [], "row_sources": {"completed": 5253}, "delivered_resolving_to_abandoned": 0, "delivered_abandoned_first": [], "request_log_complete": false}
+*** COORDINATOR_RESULT_MISSING: child_never_sent_result
+{
+ "arm": "eco-llm-slo",
+ "n_devices": 32,
+ "mode": "A",
+ "run_s": 1200.0,
+ "seed": 5,
+ "robot_upload": "per-frame",
+ "split": true,
+ "err": "RuntimeError: coordinator process failed: RuntimeError: dictionary changed size during iteration\n--- child traceback ---\nTraceback (most recent call last):\n  File \"/home/pragya/Desktop/fm-switching-b/experiments/orchestration/live2/procsplit.py\", line 270, in coordinator_process\n    _serve(sock, cfg)\n  File \"/home/pragya/Desktop/fm-switching-b/experiments/orchestration/live2/procsplit.py\", line 504, in _serve\n    replies = br.tick(float(msg[\"t\"])) or ()\n  File \"/home/pragya/Desktop/fm-switching-b/experiments/orchestration/live2/bridge.py\", line 74, in tick\n    self._maybe_decide(float(t))\n  File \"/home/pragya/Desktop/fm-switching-b/experiments/orchestration/live2/bridge.py\", line 81, in _maybe_decide\n    self.co._epoch(t, self._pending_epoch)\n  File \"/home/pragya/Desktop/fm-switching-b/experiments/orchestration/live2/coordinator.py\", line 698, in _epoch\n    self.st.inflight_work = self._d249_inflight_rows(t)\n  File \"/home/pragya/Desktop/fm-switching-b/experiments/orchestration/live2/coordinator.py\", line 777, in _d249_inflight_rows\n    for rid, qtype, unc, background in self._w.items():\n  File \"/home/pragya/Desktop/fm-switching-b/experiments/orchestration/live2/share_admission.py\", line 148, in items\n    return tuple((rid, v[0], int(v[1]), bool(v[2])) for rid, v in list(self._per_request.items()))\nRuntimeError: dictionary changed size during iteration\n",
+ "wall_s": 851.347,
+ "run_dir": "/home/pragya/data/live2/frozen_grid_b/runs/eco-llm-slo_n32_s5_1200s_h27_3t_L3_epg_rq30_d356",
+ "trace_dir": "/home/pragya/data/live2/frozen_grid_b/work/traces/seed5_n32_1200s_A_r40-40-20_lh_req_ss2_L3_epg_perframe_rq30",
+ "lateness": null,
+ "run_valid": null,
+ "digests_equal": null,
+ "n_requests": null,
+ "n_errors": null,
+ "server_kind": "vllm",
+ "is_measurement": false,
+ "request_log_reconciled": {
+  "checked": false,
+  "reason": "request.jsonl or outcomes.jsonl absent"
+ },
+ "request_log": {
+  "n_requests": null,
+  "request_rows": 5253,
+  "request_rows_abandoned": 0,
+  "rows_match_submitted": false,
+  "outcome_request_ids": 0,
+  "outcome_request_ids_unresolved": 0,
+  "unresolved_first": [],
+  "row_sources": {
+   "completed": 5253
+  },
+  "delivered_resolving_to_abandoned": 0,
+  "delivered_abandoned_first": [],
+  "request_log_complete": false
+ },
+ "flag": "REQUEST_LOG_INCOMPLETE",
+ "result_status": "child_never_sent_result",
+ "flag_result": "COORDINATOR_RESULT_MISSING: child_never_sent_result",
+ "source_agreement": null,
+ "score": {
+  "ok": false,
+  "error": "FileNotFoundError: [Errno 2] No such file or directory: '/home/pragya/data/live2/frozen_grid_b/runs/eco-llm-slo_n32_s5_1200s_h27_3t_L3_epg_rq30_d356/outcomes.jsonl'"
+ },
+ "metrics_health": {
+  "state": "unknown_no_backend_block",
+  "engine_metrics_trusted": false,
+  "n_scrapes": null,
+  "n_failures": null,
+  "last_success_t": null,
+  "metric_names_found": [],
+  "untrusted_quantities": [
+   "cloud.gpu_kv_fraction",
+   "arm_stats.pd_kv_bound_by_engine_metric",
+   "arm_stats.pd_free_kv_min",
+   "arm_stats.pd_free_kv_max",
+   "arm_stats.pd_free_kv_sum",
+   "backend.engine_metrics"
+  ],
+  "why": "the backend published no metrics_health block, so this cell cannot say whether its scrape ran; it predates E1 or lost its backend block"
+ }
+}

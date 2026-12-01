@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "/home/pragya/Desktop/fm-switching-b/experiments/orchestration/live2/procsplit.py", line 270, in coordinator_process
+    _serve(sock, cfg)
+  File "/home/pragya/Desktop/fm-switching-b/experiments/orchestration/live2/procsplit.py", line 504, in _serve
+    replies = br.tick(float(msg["t"])) or ()
+  File "/home/pragya/Desktop/fm-switching-b/experiments/orchestration/live2/bridge.py", line 74, in tick
+    self._maybe_decide(float(t))
+  File "/home/pragya/Desktop/fm-switching-b/experiments/orchestration/live2/bridge.py", line 81, in _maybe_decide
+    self.co._epoch(t, self._pending_epoch)
+  File "/home/pragya/Desktop/fm-switching-b/experiments/orchestration/live2/coordinator.py", line 698, in _epoch
+    self.st.inflight_work = self._d249_inflight_rows(t)
+  File "/home/pragya/Desktop/fm-switching-b/experiments/orchestration/live2/coordinator.py", line 777, in _d249_inflight_rows
+    for rid, qtype, unc, background in self._w.items():
+  File "/home/pragya/Desktop/fm-switching-b/experiments/orchestration/live2/share_admission.py", line 148, in items
+    return tuple((rid, v[0], int(v[1]), bool(v[2])) for rid, v in list(self._per_request.items()))
+RuntimeError: dictionary changed size during iteration
