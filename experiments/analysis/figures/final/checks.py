@@ -35,7 +35,7 @@ SPOT = [
     ("A1_half_memory", dict(series="covex", x="0.5x" if False else "1x"), 54, "s4_B4.md full-memory COVEX (B1)"),
     ("S6_5_outage", dict(panel="b", series="mooncake-v3"), 32, "s4_B5.md outage mooncake-v3"),
     ("S6_6_ablation", dict(series="Without predictive admission"), 101, "loo_n32.md seed 4 -admission"),
-    ("S6_6_ablation", dict(series="Without the planner and touch guard"), 110, "loo_n32.md seed 4 -planner and tl"),
+    ("S6_6_ablation", dict(series="Without the evidence planner"), 110, "loo_n32.md seed 4 -planner and tl"),
     ("E2_ablation_ladder", dict(panel="a", series="No planner", x="20 devices 14 recall, 4 alert, 2 assistance"), 44, "s4_B2.md n20 noplan"),
     ("S6_7_live", dict(panel="(b)", series="COVEX live", x=20.0), 56, "live_latency_sweep.csv pooled_gain COVEX live 20 ms"),
     ("M4_imposed_delay_by_rebuild_shape", dict(series="Delay imposed on other jobs", x="mono"), 13.6, "committed ENG1c via old M4 caption 13.6 s"),

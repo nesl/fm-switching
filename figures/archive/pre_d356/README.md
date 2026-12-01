@@ -6,3 +6,5 @@ What moves and why: all of figures/paper/E*, F*, M*, P*, preview/, contact_sheet
 
 ## Moved (done on the synced tree, filesystem mv only, nothing deleted)
 All of figures/paper/* except final/ moved to figures/archive/pre_d356/paper/. In reports/figdata/ only F*.csv, F*.csv.gz, F*.schema.json and selected/ moved to reports/figdata/archive/pre_d356/. reports/figdata/d356/ (the D356 cell table) and READINESS.md were NOT moved: the first is current data, the second is a status note. The earlier MOVE_ON_SYNCED_TREE.sh would have moved reports/figdata/d356 and was not run.
+
+figM1 to figM7b (figures/motivation/figM*): earlier drafts of the motivation set, superseded by M1 to M8 and P2; moved here on the owner's ruling (2026-12-01), filesystem mv only. Their scripts (plots/motivation/figM*.py) were not moved.

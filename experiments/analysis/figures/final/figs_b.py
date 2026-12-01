@@ -105,7 +105,7 @@ def e2_ladder(seeds, stem="E2_ablation_ladder"):
     a1.set_ylim(0, 80)
     F.style(a1, ygrid=True)
     F.panel_label(a1, "(a)", dx=-0.1)
-    items = [("cand-tl full (B3 cell)", "COVEX"), ("-admission", "No admission"), ("-planner and tl", "No planner, touch guard"), ("-qp (no question-first uplink)", "No query-first")]
+    items = [("cand-tl full (B3 cell)", "COVEX"), ("-admission", "No admission"), ("-planner and tl", "No evidence planner"), ("-qp (no question-first uplink)", "No query-first")]
     for k, (lab, nm) in enumerate(items):
         vals = []
         for s in seeds:
@@ -117,15 +117,15 @@ def e2_ladder(seeds, stem="E2_ablation_ladder"):
         a2.bar(k, m, color=COLOR["covex"] if k == 0 else "#7FA7E8", width=0.7, lw=0)
         a2.text(k, m + 1, f"{m:.0f}", ha="center", fontsize=F.FS_T - 2)
     a2.set_xticks(range(4))
-    a2.set_xticklabels(["COVEX", "No\nadm.", "No plan.\n+guard", "No\nuplink"], fontsize=F.FS_T - 2)
+    a2.set_xticklabels(["COVEX", "No\nadm.", "No evid.\nplanner", "No\nuplink"], fontsize=F.FS_T - 2)
     a2.set_title("32 devices", fontsize=F.FS_T)
     F.style(a2, ygrid=True)
     F.panel_label(a2, "(b)", dx=-0.3)
     cap = ("Ablation ladder. Panel (a) adds one COVEX component at a time to the rung 3 policy on a 16-device fleet, on a 20-device fleet and "
            "on a 16-device fleet with half the memory. The ladder is cumulative and the full COVEX bar also carries the query-first uplink "
            "that the lower rungs lack. Differences between rungs are small against the spread between repeat runs of the same configuration. "
-           "Panel (b) removes one component from full COVEX on a 32-device fleet, where removing the planner also removes the touch guard that only the planner can reach. Single seed.")
-    return F.save(fg, stem, cap, rows, seeds)
+           "Panel (b) removes one component from full COVEX on a 32-device fleet, where removing the evidence planner also removes the refresh guard and its latch fix. Single seed.")
+    return F.save(fg, stem, cap, rows, seeds, notes=["The refresh guard and its latch fix go with the evidence planner, because the guard is reached only through the planner."])
 
 
 def e3_timeline(seeds, stem="E3_mechanism_over_time"):

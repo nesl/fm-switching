@@ -270,7 +270,7 @@ def s66_ablation(seeds, stem="S6_6_ablation"):
     fg = F.fig(F.SINGLE, 2.45)
     ax = fg.add_axes([0.42, 0.27, 0.55, 0.7])
     items = [("cand-tl full (B3 cell)", "COVEX"), ("-admission", "Without predictive\nadmission"),
-             ("-planner and tl", "Without the planner\nand touch guard"), ("-qp (no question-first uplink)", "Without the\nquery-first uplink")]
+             ("-planner and tl", "Without the\nevidence planner"), ("-qp (no question-first uplink)", "Without the\nquery-first uplink")]
     aa = None
     for k, (lab, nm) in enumerate(items):
         vals = []
@@ -299,9 +299,9 @@ def s66_ablation(seeds, stem="S6_6_ablation"):
     cap = ("Leave-one-out ablation on a 32-device fleet. Each bar is the gain in correct responses over device-only after removing one "
            "component of COVEX, and the dashed line marks a repeat run of full COVEX, which differs from the first run by two "
            "responses. Removing the query-first uplink gives 95, within a few responses of the two runs of full COVEX. Removing predictive admission "
-           "or the planner together with the touch guard that only the planner can reach raises the gain on this seed, "
-           "so at this load neither component is needed to avoid collapse. Single seed.")
-    return F.save(fg, stem, cap, rows, seeds)
+           "or the evidence planner raises the gain on this seed, "
+           "so at this load neither component is needed to avoid collapse. The refresh guard and its latch fix go with the evidence planner. Single seed.")
+    return F.save(fg, stem, cap, rows, seeds, notes=["The refresh guard and its latch fix go with the evidence planner, because the guard is reached only through the planner."])
 
 
 def s67_live(seeds=None, stem="S6_7_live"):
@@ -350,8 +350,10 @@ def s67_live(seeds=None, stem="S6_7_live"):
     cap = ("Live testbed against the emulated network at three round-trip times on a 16-device fleet. Panel (a) shows the testbed. "
            "Filled markers are live runs and hollow markers are emulated runs of the same cell, joined by a line with a shaded band "
            "for each system. Panel (b) shows gain in correct responses over device-only and panel (c) shows alert attainment. "
-           "COVEX holds its gain and its alert attainment at every round-trip time and the emulator tracks the live run closely "
-           "for both systems. Single seed.")
+           "COVEX gains 55 to 60 responses at every round-trip time in both live and emulated runs against 22 to 30 for Mooncake. "
+           "COVEX alert attainment stays between 0.67 and 0.74 while that of Mooncake varies between 0.48 and 0.69 with no consistent difference between live and emulated runs. Single seed.")
+    if stem == "F17_real_deployment":
+        cap += " This figure shows the live sweep only and does not include the live latency breakdown."
     return F.save(fg, stem, cap, rows, [4])
 
 

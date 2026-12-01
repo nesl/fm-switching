@@ -16,7 +16,7 @@
 | A1_half_memory {'series': 'covex', 'x': '1x'} | 54 | 54 | s4_B4.md full-memory COVEX (B1) | PASS |
 | S6_5_outage {'panel': 'b', 'series': 'mooncake-v3'} | 32 | 32 | s4_B5.md outage mooncake-v3 | PASS |
 | S6_6_ablation {'series': 'Without predictive admission'} | 101 | 101 | loo_n32.md seed 4 -admission | PASS |
-| S6_6_ablation {'series': 'Without the planner and touch guard'} | 110 | 110 | loo_n32.md seed 4 -planner and tl | PASS |
+| S6_6_ablation {'series': 'Without the evidence planner'} | 110 | 110 | loo_n32.md seed 4 -planner and tl | PASS |
 | E2_ablation_ladder {'panel': 'a', 'series': 'No planner', 'x': '20 devices 14 recall, 4 alert, 2 assistance'} | 44 | 44 | s4_B2.md n20 noplan | PASS |
 | S6_7_live {'panel': '(b)', 'series': 'COVEX live', 'x': 20.0} | 56.0 | 56 | live_latency_sweep.csv pooled_gain COVEX live 20 ms | PASS |
 | M4_imposed_delay_by_rebuild_shape {'series': 'Delay imposed on other jobs', 'x': 'mono'} | 13.561675000000001 | 13.6 | committed ENG1c via old M4 caption 13.6 s | PASS |
@@ -78,7 +78,7 @@ Check 1: PASS
 - S6_6_ablation: 5 cells (PASS)
 - S6_7_live: 12 cells, report files read (cell names listed inside them, not opened) ['research/d356_reports/live_latency_sweep.csv'] (PASS)
 
-Check 2: PASS (origin/main 01c9eb47; no path under figures/archive, selected/legacy or pre_d356 was opened)
+Check 2: PASS (origin/main 5d3288a7; no path under figures/archive, selected/legacy or pre_d356 was opened)
 
 ## Check 3: forbidden wording in labels, legends, captions
 

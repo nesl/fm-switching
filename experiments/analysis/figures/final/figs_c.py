@@ -248,27 +248,27 @@ def n3_flow(seeds, stem="N3_decision_flow"):
 def n4_prediction(seeds, stem="N4_prediction_accuracy"):
     seed = seeds[0]
     rows = Rows(stem, [seed])
-    fg = F.fig(F.DOUBLE, 2.5)
+    fg = F.fig(F.DOUBLE, 3.0)
     panels = [("L1.5", "16 devices, 1.5 s deadline", 1.5), ("n16", "16 devices, 3 s deadline", 3.0), ("n32", "32 devices, 3 s deadline", 3.0)]
     notes = []
     for i, (cn, ttl, L) in enumerate(panels):
-        ax = fg.add_axes([0.065 + i * 0.325, 0.2, 0.27, 0.68])
+        ax = fg.add_axes([0.1 + i * 0.31, 0.17, 0.25, 0.7])
         c = K.cell(seed, cn, "covex")
         la = fdata.jl(c, "la_decisions.jsonl.gz")
         rq = {r["opp"]: r for r in dlog.requests(c) if r["opp"]}
         pts = [(x["est_loadaware_s"], rq[x["query_id"]]["ttft"]) for x in la
                if not x["is_single_shot"] and x["decision"] == "CLOUD" and x["query_id"] in rq and rq[x["query_id"]]["ttft"] is not None]
         e, a = np.array(pts).T
-        ax.scatter(e, a, s=5, color=COLOR["covex"], alpha=0.5, lw=0, label="COVEX admission estimate")
+        ax.scatter(a, e, s=5, color=COLOR["covex"], alpha=0.5, lw=0, label="COVEX admission estimate")
         for p, q in pts:
-            rows.add(ttl, "COVEX", float(p), float(q), cell=c, seed=seed, source="la_decisions.jsonl.gz est_loadaware_s against request.jsonl.gz t_first_token - t_submit, admitted recall queries")
+            rows.add(ttl, "COVEX", float(q), float(p), cell=c, seed=seed, source="x actual request.jsonl.gz t_first_token - t_submit, y la_decisions.jsonl.gz est_loadaware_s, admitted recall queries")
         mc = K.cell(seed, cn, "mooncake-v3")
         fdata.fetch(mc, ("coordinator_result.json",))
         st_ = json.load(open(fdata.cell_dir(mc) + "/coordinator_result.json"))["arm_stats"]
         mean_pred = st_["pred_ttft_recall_sum_s"] / st_["pred_ttft_recall_n"]
         act = dlog.median([r["ttft"] for r in dlog.requests(mc) if r["ttft"] is not None and r["dev"].startswith("robo")])
-        ax.scatter([mean_pred], [act], marker="D", s=26, color=COLOR["mooncake-v3"], zorder=4, label="Mooncake mean prediction vs median actual")
-        rows.add(ttl, "Mooncake aggregate", mean_pred, act, cell=mc, seed=seed,
+        ax.scatter([act], [mean_pred], marker="D", s=26, color=COLOR["mooncake-v3"], zorder=4, label="Mooncake mean prediction vs median actual")
+        rows.add(ttl, "Mooncake aggregate", act, mean_pred, cell=mc, seed=seed,
                  source="coordinator_result.json arm_stats pred_ttft_recall_sum_s / pred_ttft_recall_n against request.jsonl.gz median recall first-token time; per-query predictions are not logged")
         lim = 8
         ax.plot([0, lim], [0, lim], color="#777", lw=0.7)
@@ -277,15 +277,15 @@ def n4_prediction(seeds, stem="N4_prediction_accuracy"):
         ax.set_xlim(0, lim)
         ax.set_ylim(0, lim)
         ax.set_title(ttl, fontsize=F.FS_T)
-        ax.set_xlabel("Predicted first-token time (s)")
+        ax.set_xlabel("Actual first-token time (s)")
         if i == 0:
-            ax.set_ylabel("Actual first-token time (s)")
             ax.legend(fontsize=F.FS_T - 2, loc="upper left")
         F.style(ax, ygrid=True)
         notes.append(f"{ttl}: n={len(pts)}, correlation {np.corrcoef(e, a)[0, 1]:.2f}, Mooncake mean prediction {mean_pred:.2f} s vs median actual {act:.2f} s")
-    cap = ("Predicted against actual first-token time for recall queries that COVEX admitted, on 16 devices at 1.5 s and 3 s deadlines and on 32 devices, "
-           "with the deadline dashed on both axes and the diagonal marking a perfect prediction. COVEX estimates track the actual time and err on the low side. "
-           "Mooncake does not log predictions per query, so the diamond pairs its mean prediction over all recall evaluations with the median actual first-token time of the few recall requests it sent, which are different populations. Single seed.")
+    fg.text(0.015, 0.52, "COVEX predicted first-token time (load-aware estimate)", rotation=90, ha="center", va="center", fontsize=F.FS_T)
+    cap = ("COVEX predicted first-token time, which is its load-aware estimate, against actual first-token time for recall queries that COVEX admitted, on 16 devices at 1.5 s and 3 s deadlines and on 32 devices, "
+           "with the deadline dashed on both axes and the diagonal marking a perfect prediction. The COVEX estimates track the actual time and err on the low side. "
+           "Mooncake's per-query predictions are not logged, so only its mean prediction is shown, as a diamond paired with the median actual first-token time of the few recall requests it sent, which are different populations. Single seed.")
     return F.save(fg, stem, cap, rows, [seed], notes=notes)
 
 
@@ -341,7 +341,7 @@ def n5_wasted(seeds, stem="N5_wasted_accelerator"):
     F.style(a2, ygrid=True)
     F.panel_label(a2, "(b)", dx=-0.17)
     cap = ("Accelerator work spent on cloud responses that arrived too late to count. Panel (a) apportions the GPU-seconds charged to each run to late "
-           "cloud responses by their share of uncached prefill tokens, for 16 and 32 devices. Panel (b) shows the share of recall requests sent to the cloud "
+           "cloud responses by their share of uncached prefill tokens, so the GPU-seconds are estimated from budget spend, for 16 and 32 devices. Panel (b) shows the share of recall requests sent to the cloud "
            "although the device answer was already correct, for a fleet of recall devices only and for the mixed fleet. Single seed.")
     return F.save(fg, stem, cap, rows, seeds)
 

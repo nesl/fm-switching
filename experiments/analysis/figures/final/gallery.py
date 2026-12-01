@@ -16,7 +16,7 @@ A = ["Fig1_teaser", "S6_2_e2e", "S6_3_fleet", "S6_4_deadline", "S6_5_outage", "S
 B = ["E1_headline_by_workload", "E2_ablation_ladder", "E3_mechanism_over_time", "E4_capacity_knee", "E5_memory_sweep", "E6_deadline_sweep",
      "E7_per_device_attainment", "E8_decision_latency", "F1_headline", "F2_ontime_vs_correct", "F3_latency_cdf", "F4_per_device", "F5_ablation_ladder",
      "F6_timeline", "F7_planner_decisions", "F8_memory", "F9_fleet_load", "F10_robot_deadline", "F11_composition", "F12_network", "F13_gpu_efficiency",
-     "F14_decision_latency", "F15_ap_vs_time_to_event", "F16_history_and_warm", "F17_real_deployment", "P1_teaser", "P2_motivation", "P4_normal_operation", "F_collapse_timeline",
+     "F14_decision_latency", "F15_ap_vs_time_to_event", "F16_history_and_warm", "F17_real_deployment", "P1_teaser", "P4_normal_operation", "F_collapse_timeline",
      "M1_lhreq_accuracy_by_tier_rep", "M2_ttft_vs_history_cold_warm", "M3_accuracy_vs_latency", "M4_imposed_delay_by_rebuild_shape", "M7_shep_detection_and_cost", "M8_ss2_accuracy_gap_by_dataset"]
 C = ["N1_day_in_the_life", "N2_fleet_heatmap", "N3_decision_flow", "N4_prediction_accuracy", "N5_wasted_accelerator", "N7_tradeoff"]
 pages = []
