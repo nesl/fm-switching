@@ -288,17 +288,9 @@ class NetFleetServer:
             ev = EC.make("device_register", device_id=row["device_id"], type=row["type"],
                          uplink_mbps=up, rtt_ms=rtt, start_t=row.get("start_t"))
             self._to_coord(ev, 0.0)
-        # From here on every device socket is NON-BLOCKING (see Wire.pump / try_recv / queue_send / flush):
-        # the loop below must never wait on one device.
-        for c in list(self.conns):
-            try:
-                c.wire.sock.setblocking(False)
-            except OSError:
-                pass
         for d, c in sorted(self.by_device.items()):
             try:
-                c.wire.queue_send(dict(kind="run_start", device_id=d, t0_unix=self.t0_unix))
-                c.wire.flush()
+                c.wire.send(dict(kind="run_start", device_id=d, t0_unix=self.t0_unix))
             except OSError as e:
                 self.errors.append("run_start to %s failed: %s" % (d, e))
 
@@ -339,10 +331,8 @@ class NetFleetServer:
             timeout = max(0.0, due - time.monotonic())
             socks = [c for c in self.conns if not c.done]
             rl: List[Any] = []
-            wl: List[Any] = []
             if socks:
-                wsocks = [c for c in socks if c.wire.has_pending_out()]
-                rl, wl, _ = select.select(socks, wsocks, [], timeout)
+                rl, _, _ = select.select(socks, [], [], timeout)
             elif timeout > 0:
                 time.sleep(timeout)
             # Issue every tick now due, BEFORE handling reads, so a completion that landed
@@ -354,56 +344,25 @@ class NetFleetServer:
                 for reply in (self.coord.tick(issued) or ()):
                     self._route(reply, issued)
                 self.next_tick = round(self.next_tick + self.tick_s, 9)
-            for c in wl:
-                self._flush(c)
             for c in rl:
-                self._service(c)
-        for c in list(self.conns):
-            self._drain_out(c, 2.0)
+                self._read_one(c)
+                # DRAIN WHAT THE BUFFER ALREADY HOLDS. select() fires on the socket, not on Wire's
+                # user-space buffer: messages that arrived in the same recv() as the one just read
+                # would otherwise wait for the device's NEXT send (found by the first
+                # real-coordinator dry run: a recall_question stamped 2.000 s late, behind a
+                # history batch sent 2 ms earlier, with the device's own log showing it left on time).
+                while not c.done and c.wire.buffered_ready():
+                    self._read_one(c)
         return self._finish(out_dir)
 
-    def _flush(self, c: DeviceConn) -> None:
+    def _read_one(self, c: DeviceConn) -> None:
         try:
-            c.wire.flush()
-        except OSError as e:
-            if not c.done:
-                self.errors.append("write to %s: %s" % (c.device_id, e))
-            c.done = True
-
-    def _drain_out(self, c: DeviceConn, timeout_s: float) -> None:
-        """At the end of the run: let what is still queued for a device leave (bounded)."""
-        end = time.monotonic() + timeout_s
-        while c.wire.has_pending_out() and not c.done and time.monotonic() < end:
-            self._flush(c)
-            if c.wire.has_pending_out():
-                select.select([], [c], [], 0.05)
-
-    def _service(self, c: DeviceConn) -> None:
-        """Read what the kernel has for this device and handle every COMPLETE message now buffered.
-
-        NEVER BLOCKS. A message that is only partly delivered stays in the buffer until the rest
-        arrives; meanwhile the tick loop and every other device carry on. (The old `_read_one` called
-        the blocking `Wire.recv`, which waited inside the single loop for the rest of one device's
-        message: the 1 to 6.6 s tick stalls seen in the live cells.) Messages are handled in the
-        order they arrived, and t_arrive is stamped when a message is COMPLETE, as before."""
-        try:
-            alive = c.wire.pump()
-            while not c.done:
-                item = c.wire.try_recv()
-                if item is None:
-                    break
-                self._handle(c, item[0], item[1])
+            msg, blob = c.wire.recv()
         except (EOFError, OSError, W.WireError) as e:
             if not c.done:
                 self.errors.append("read from %s: %s" % (c.device_id, e))
             c.done = True
             return
-        if not alive:
-            if not c.done:
-                self.errors.append("read from %s: peer closed" % c.device_id)
-            c.done = True
-
-    def _handle(self, c: DeviceConn, msg: Dict[str, Any], blob: Optional[bytes]) -> None:
         kind = msg.get("kind")
         if kind == "device_done":
             if self.hooks is not None and hasattr(self.hooks, "on_done"):
@@ -491,8 +450,7 @@ class NetFleetServer:
             self.n_unroutable += 1
             return
         try:
-            c.wire.queue_send(reply)          # never blocks; the loop flushes what the kernel did not take
-            c.wire.flush()
+            c.wire.send(reply)
             c.n_replies += 1
             self.n_replies += 1
         except OSError as e:
