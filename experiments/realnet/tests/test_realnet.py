@@ -898,6 +898,164 @@ def test_added_delay():
     check("agent keeps added_down_s for the receive stamp", ag.added_down_s == 0.03)
 
 
+class _RecCoord:
+    """Records every event the front end hands the coordinator; answers each recall_question."""
+    kind = "rec"
+
+    def __init__(self):
+        self.events = []
+        self.times = []
+
+    def on_event(self, ev, t):
+        self.events.append(dict(ev))
+        self.times.append(t)
+        if ev["kind"] == "recall_question":
+            return [dict(kind="cloud_answer", device_id=ev["device_id"], opportunity_id=ev["opportunity_id"],
+                         t_done=round(t, 3), payload=dict(answer="A"))]
+        return []
+
+    def tick(self, t):
+        return []
+
+    def close(self):
+        pass
+
+
+def _scripted_run(server_cls, script, n_dev, pause=None, run_s=20.0):
+    """Run one front end against scripted raw clients; returns (server, coordinator, replies per device).
+
+    script(dev_index) -> list of ('send', msg, blob) / ('sleep', s) / ('split', msg, blob, frac, pause_s) steps.
+    """
+    import socket as _s
+    import threading as _th
+    import wire as WW
+    coord = _RecCoord()
+    port = free_port()
+    srv = server_cls(coord, n_dev, run_s, port, 0.01, 0.2, 15.0)
+    box = {}
+    th = _th.Thread(target=lambda: box.update(summ=srv.run(Path(tempfile.mkdtemp(prefix="realnet_fe_")))), daemon=True)
+    th.start()
+    time.sleep(0.4)
+    wires = [WW.connect("127.0.0.1", port) for _ in range(n_dev)]
+    for i, w in enumerate(wires):
+        w.sock.settimeout(None)
+        w.send(dict(kind="device_register", device_id="d%d" % i, type="dashcam", uplink_mbps=None,
+                    rtt_ms=None, start_t=0.0, n_records=0))
+    for w in wires:
+        m, _ = w.recv()
+        assert m["kind"] == "run_start"
+    replies = {i: [] for i in range(n_dev)}
+
+    def rx(i, w):
+        try:
+            while True:
+                m, _b = w.recv()
+                replies[i].append(m)
+        except Exception:
+            pass
+    for i, w in enumerate(wires):
+        _th.Thread(target=rx, args=(i, w), daemon=True).start()
+
+    def play(i, w):
+        for step in script(i):
+            if step[0] == "send":
+                w.send(step[1], step[2])
+            elif step[0] == "sleep":
+                time.sleep(step[1])
+            elif step[0] == "split":          # header and the first part of the blob now, the rest after a pause
+                _, msg, blob, frac, pz = step
+                m = dict(msg)
+                m[WW.BLOB_KEY] = len(blob)
+                line = json.dumps(m, sort_keys=True, separators=(",", ":")).encode() + b"\n"
+                k = int(len(blob) * frac)
+                w.sock.sendall(line + blob[:k])
+                time.sleep(pz)
+                w.sock.sendall(blob[k:])
+        time.sleep(0.3)
+        w.send(dict(kind="device_done", device_id="d%d" % i, recv={}))
+    ths = [_th.Thread(target=play, args=(i, w)) for i, w in enumerate(wires)]
+    for x in ths:
+        x.start()
+    for x in ths:
+        x.join(timeout=run_s)
+    th.join(timeout=run_s)
+    time.sleep(0.2)
+    for w in wires:
+        w.close()
+    return srv, coord, replies
+
+
+def test_front_end_nonblocking():
+    """Stage 2 front-end fix: one device's half-sent message must not stop ticks or other devices."""
+    print("\n[front end] non-blocking reads and sends: a 3 s mid-message pause, and the same message stream as before")
+    import net_fleet_server as NEW
+    import importlib.util as _iu
+    sp = _iu.spec_from_file_location("net_fleet_server_frozen", str(Path(__file__).resolve().parent / "net_fleet_server_frozen_1568fe9b.py"))
+    OLD = _iu.module_from_spec(sp)
+    sp.loader.exec_module(OLD)
+
+    def mf(dev, i, nb):
+        return dict(kind="monitor_frame", device_id=dev, opportunity_id="%s-o%d" % (dev, i), instant_id="%s-o%d" % (dev, i),
+                    t_capture=float(i) * 0.1, deadline_s=1.0, frame_ref="v.mp4|t%04d.00" % i, frame_bytes=nb)
+
+    # (a) device d0 sends half of a 400 kB frame and pauses 3 s; d1 sends a frame every 0.1 s meanwhile
+    big = bytes(range(256)) * 1600
+
+    def script_pause(i):
+        if i == 0:
+            return [("send", mf("d0", 0, 1000), bytes(1000)), ("split", mf("d0", 1, len(big)), big, 0.5, 3.0),
+                    ("send", mf("d0", 2, 500), bytes(500))]
+        return [("sleep", 0.3)] + sum([[("send", mf("d1", k, 2000), bytes(2000)), ("sleep", 0.1)] for k in range(40)], [])
+    srv, coord, rep = _scripted_run(NEW.NetFleetServer, script_pause, 2)
+    lat = sorted(srv.lateness.v)
+    p99 = lat[int(0.99 * (len(lat) - 1))] * 1e3
+    worst = lat[-1] * 1e3
+    check("pause test: tick lateness p99 < 50 ms while one device pauses mid-message for 3 s",
+          p99 < 50.0, "p99 %.1f ms, max %.1f ms over %d ticks" % (p99, worst, len(lat)))
+    check("pause test: no tick later than 250 ms (the old front end waited the whole 3 s)", worst < 250.0, "%.1f ms" % worst)
+    d1_during = [t for ev, t in zip(coord.events, coord.times) if ev["device_id"] == "d1" and 0.7 < t < 3.2]
+    check("pause test: the other device's messages are handled during the pause", len(d1_during) >= 20, "%d" % len(d1_during))
+    d0 = [ev for ev in coord.events if ev["device_id"] == "d0" and ev["kind"] == "monitor_frame"]
+    check("pause test: the paused message arrives complete afterwards, in order, with its full size",
+          [e["opportunity_id"] for e in d0] == ["d0-o0", "d0-o1", "d0-o2"] and d0[1]["frame_bytes"] == len(big),
+          str([e["opportunity_id"] for e in d0]))
+    s_ctl, c_ctl, _r = _scripted_run(OLD.NetFleetServer, script_pause, 2)
+    worst_old = max(s_ctl.lateness.v) * 1e3
+    check("positive control: the frozen stage 1 front end DOES stall about 3 s on the same input", worst_old > 1500.0, "%.0f ms" % worst_old)
+    # (c) the same scripted input through the frozen stage-1 front end and the new one
+    def script_stream(i):
+        out = []
+        for k in range(30):
+            dev = "d%d" % i
+            out.append(("send", mf(dev, k, 700 + 13 * k), bytes([k % 251]) * (700 + 13 * k)))
+            if k % 5 == 0:
+                out.append(("send", dict(kind="history_append", device_id=dev, session_id="s", batch_id="b%d" % k,
+                                         frame_refs=["a|1", "a|2"], est_tokens=7), None))
+            if k % 7 == 0:
+                out.append(("send", dict(kind="recall_question", device_id=dev, opportunity_id="%s-q%d" % (dev, k), session_id="s",
+                                         question_id="q%d" % k, t_ask=float(k), deadline_s=3.0, question="why?", options=["a", "b"]), None))
+            if k % 3 == 0:
+                out.append(("sleep", 0.01))
+        return out
+    s_old, c_old, r_old = _scripted_run(OLD.NetFleetServer, script_stream, 3)
+    s_new, c_new, r_new = _scripted_run(NEW.NetFleetServer, script_stream, 3)
+
+    def per_dev(coord):
+        d = {}
+        for ev in coord.events:
+            e = {k: v for k, v in ev.items() if k != "t_arrive"}
+            d.setdefault(ev["device_id"], []).append(e)
+        return d
+    po, pn = per_dev(c_old), per_dev(c_new)
+    check("stream test: every device's event stream (kind, ids, bytes, order) is identical to the frozen stage 1 front end",
+          po == pn and sum(len(v) for v in pn.values()) > 90, "%d events" % sum(len(v) for v in pn.values()))
+    check("stream test: every device receives the same replies, in the same order",
+          {i: [m.get("opportunity_id") for m in v] for i, v in r_old.items()} == {i: [m.get("opportunity_id") for m in v] for i, v in r_new.items()}
+          and sum(len(v) for v in r_new.values()) >= 15)
+    check("stream test: arrival log has the same rows as the old front end",
+          s_old.n_arrivals == s_new.n_arrivals and s_old.n_events == s_new.n_events)
+
+
 def test_registered_link():
     """What the coordinator is told at device_register: unchanged for stage 1, the level's target for a sweep cell."""
     print("\n[registered link] stage 1 unchanged (13.6 Mbit/s, 44.0 ms); a sweep cell registers its level, no cap")
@@ -1201,6 +1359,7 @@ def main(argv=None):
     test_bridge_link_numbers()
     test_uplink_queue()
     test_real_frames()
+    test_front_end_nonblocking()
     test_registered_link()
     test_short_run()
     test_added_delay()

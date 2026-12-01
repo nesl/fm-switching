@@ -45,6 +45,8 @@ class Wire:
         except OSError:
             pass
         self._buf = bytearray()
+        self._out = bytearray()          # server side: bytes queued for a non-blocking socket
+        self._hdr = None                 # server side: a parsed header whose blob has not fully arrived
         self.n_sent = 0
         self.n_recv = 0
         self.bytes_sent = 0
@@ -109,6 +111,85 @@ class Wire:
         self.n_recv += 1
         self.bytes_recv += len(line) + 1 + (len(blob) if blob else 0)
         return msg, blob
+
+    # ---- NON-BLOCKING USE (the server's connections, stage 2 front-end fix)
+    #
+    # The server's loop is ONE thread that also issues the ticks. A blocking `recv` of a message that is
+    # only partly delivered (a lost segment waiting for a TCP retransmission, a sender that paused) or a
+    # blocking `sendall` to a device that is not reading would stop every tick and every other device.
+    # So the server's sockets are non-blocking and it uses `pump` / `try_recv` / `queue_send` / `flush`:
+    # it reads whatever the kernel has, parses only COMPLETE messages out of the buffer, and writes what
+    # the kernel will take, keeping the rest queued in order. The framing and the counters are exactly
+    # those of `send` / `recv`; clients keep using the blocking calls.
+    def pump(self, max_bytes: int = 262144) -> bool:
+        """One non-blocking read into the buffer. False when the peer has closed."""
+        try:
+            chunk = self.sock.recv(max_bytes)
+        except (BlockingIOError, InterruptedError):
+            return True
+        if not chunk:
+            return False
+        self._buf += chunk
+        return True
+
+    def try_recv(self) -> Optional[Tuple[Dict[str, Any], Optional[bytes]]]:
+        """The next COMPLETE message (and its blob) from the buffer, or None. Never blocks."""
+        if self._hdr is None:
+            i = self._buf.find(b"\n")
+            if i < 0:
+                if len(self._buf) > MAX_LINE:
+                    raise WireError("no newline in %d B; MAX_LINE %d" % (len(self._buf), MAX_LINE))
+                return None
+            line = bytes(self._buf[:i])
+            try:
+                msg = json.loads(line.decode("utf-8"))
+            except Exception as e:
+                raise WireError("bad JSON line (%d B): %s" % (len(line), e))
+            if not isinstance(msg, dict):
+                raise WireError("wire message is %s, not an object" % type(msg).__name__)
+            n = msg.get(BLOB_KEY)
+            n = int(n) if n else 0
+            if n < 0 or n > MAX_BLOB:
+                raise WireError("blob_bytes %d outside [0, %d]" % (n, MAX_BLOB))
+            self._hdr = (msg, n, i + 1)
+        msg, n, hl = self._hdr
+        if len(self._buf) < hl + n:
+            return None
+        blob = bytes(self._buf[hl:hl + n]) if n else None
+        del self._buf[:hl + n]
+        self._hdr = None
+        self.n_recv += 1
+        self.bytes_recv += hl + n
+        return msg, blob
+
+    def queue_send(self, msg: Dict[str, Any], blob: Optional[bytes] = None) -> int:
+        """Queue one message for `flush`. Same bytes, order and counters as `send`."""
+        m = dict(msg)
+        if blob is not None:
+            m[BLOB_KEY] = len(blob)
+        line = json.dumps(m, sort_keys=True, separators=(",", ":")).encode("utf-8") + b"\n"
+        if len(line) > MAX_LINE:
+            raise WireError("message line %d B exceeds MAX_LINE %d" % (len(line), MAX_LINE))
+        payload = line if blob is None else line + blob
+        self._out += payload
+        self.n_sent += 1
+        self.bytes_sent += len(payload)
+        return len(payload)
+
+    def flush(self) -> bool:
+        """Write as much of the queue as the kernel takes without blocking. True when it is empty."""
+        while self._out:
+            try:
+                n = self.sock.send(self._out[:262144])
+            except (BlockingIOError, InterruptedError):
+                return False
+            if n <= 0:
+                return False
+            del self._out[:n]
+        return True
+
+    def has_pending_out(self) -> bool:
+        return bool(self._out)
 
     def buffered_ready(self) -> bool:
         """True when the user-space buffer already holds one COMPLETE message (line plus blob).
