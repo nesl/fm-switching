@@ -1,0 +1,27 @@
+{
+  "present": {
+    "mm_cache_queries": true,
+    "mm_cache_hits": true
+  },
+  "first_snapshot": {
+    "request_success": 2,
+    "mm_cache_queries": 2,
+    "mm_cache_hits": 1,
+    "prefix_cache_hits": 1312,
+    "prefix_cache_queries": 2651
+  },
+  "last_snapshot": {
+    "request_success": 2977,
+    "mm_cache_queries": 35702,
+    "mm_cache_hits": 16099,
+    "prefix_cache_hits": 5203552,
+    "prefix_cache_queries": 11412748
+  },
+  "delta": {
+    "mm_cache_queries": 35700,
+    "mm_cache_hits": 16098,
+    "prefix_cache_hits": 5202240
+  },
+  "gate": "FAIL: multimodal hits in a run whose payloads should all be unique (SS timing column not usable)",
+  "note": "server-wide counters from 10-s snapshots, first to last (the window can omit the first and last ~10 s); dashcam and robot frames carry per-(device, frame) UUIDs (D84), so total hits bound single-shot hits"
+}
