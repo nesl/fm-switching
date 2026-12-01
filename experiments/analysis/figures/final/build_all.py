@@ -10,6 +10,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import figs_a as A
 import figs_b as B
 import figs_c as C
+import figs_m as M
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--seeds", default="4")
@@ -34,13 +35,14 @@ JOBS = [
     ("F13_gpu_efficiency", lambda: B.f13_gpu(sd)), ("F14_decision_latency", lambda: B.e8_decision(sd, stem="F14_decision_latency", fleet=True)),
     ("F15_ap_vs_time_to_event", lambda: B.f15_early1()), ("F17_real_deployment", lambda: A.s67_live(stem="F17_real_deployment")),
     ("P1_teaser", lambda: A.fig1_teaser(sd, stem="P1_teaser")), ("P4_normal_operation", lambda: B.p4_normal(sd)),
+    ("M1_lhreq_accuracy_by_tier_rep", lambda: M.m1()), ("M2_ttft_vs_history_cold_warm", lambda: M.m2()), ("M3_accuracy_vs_latency", lambda: M.m3()),
+    ("M4_imposed_delay_by_rebuild_shape", lambda: M.m4()), ("M7_shep_detection_and_cost", lambda: M.m7()), ("M8_ss2_accuracy_gap_by_dataset", lambda: M.m8()),
+    ("F16_history_and_warm", lambda: M.f16()), ("P2_motivation", lambda: M.p2()),
     ("F_collapse_timeline", lambda: A.s62_e2e(sd, stem="F_collapse_timeline", panel_a_only=True)),
     ("N1_day_in_the_life", lambda: C.n1_day(sd)), ("N2_fleet_heatmap", lambda: C.n2_heatmap(sd)), ("N3_decision_flow", lambda: C.n3_flow(sd)),
     ("N4_prediction_accuracy", lambda: C.n4_prediction(sd)), ("N5_wasted_accelerator", lambda: C.n5_wasted(sd)),
     ("N6_belief_accuracy", lambda: C.n6_belief(sd)), ("N7_tradeoff", lambda: C.n7_tradeoff(sd)),
 ]
-if sd != [4]:
-    JOBS = [j for j in JOBS if j[0] not in ("S6_7_live", "F17_real_deployment", "F15_ap_vs_time_to_event", "E8_decision_latency", "F14_decision_latency")] if False else JOBS
 fails = []
 for name, fn in JOBS:
     if only and name not in only:

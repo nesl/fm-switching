@@ -11,7 +11,7 @@ import re
 import subprocess
 import sys
 
-REPO = "/home/pragya/Desktop/FM-switching"
+REPO = os.environ.get("FIGS_REPO", "/tmp/claude-1001/-home-pragya-Desktop-FM-switching/8ab3f7e8-2a5d-4e65-8ff9-c6ae1f12519b/scratchpad/figs/repo")
 WORK = os.environ.get("FIGS_WORK", "/tmp/claude-1001/-home-pragya-Desktop-FM-switching/8ab3f7e8-2a5d-4e65-8ff9-c6ae1f12519b/scratchpad/figs")
 ROOT = os.path.join(WORK, "root")
 RUNS = "results/orchestration/live2/frozen_test/runs"

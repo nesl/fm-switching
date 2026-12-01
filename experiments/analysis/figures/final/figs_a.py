@@ -122,9 +122,9 @@ def s62_e2e(seeds, stem="S6_2_e2e", panel_a_only=False):
     if panel_a_only:
         a1.set_position([0.08, 0.2, 0.9, 0.7])
         a1.set_xlim(0, 20)
-        cap = ("Median first-token time of cloud requests in each minute of a 32-device run on a log axis, with the 1 s and 3 s deadlines marked. "
+        cap = ("Median first-token time of cloud requests in each minute of a 32-device run on a log axis, with the 1 s and 3 s deadlines marked, where each point is the median over requests submitted in that minute that received a first token. "
                "Mooncake settles at about 4 s from the second minute, LLF stays near 2 s, the confidence cascade climbs to hundreds of seconds and then "
-               "delivers nothing, and COVEX stays under 0.7 s. Single seed.")
+               "delivers nothing because requests submitted after minute 12 never receive a first token, and COVEX stays under 0.7 s. Single seed.")
         return F.save(fg, stem, cap, rows, seeds)
     a2 = fg.add_axes([0.60, 0.2, 0.395, 0.7])
     groups = [("Recall\ncorrect", K.recall_frac, K.dev_recall_frac), ("Assistance\ncorrect", K.assist_frac, K.dev_assist_frac),
@@ -152,7 +152,7 @@ def s62_e2e(seeds, stem="S6_2_e2e", panel_a_only=False):
     F.style(a2, ygrid=True)
     F.panel_label(a2, "(b)", dx=-0.2)
     cap = ("End-to-end behaviour on a 32-device fleet. Panel (a) shows the median first-token time of cloud requests in each minute "
-           "on a log axis with the 1 s alert and 3 s recall deadlines marked. Mooncake settles at about 4 s from the second minute, "
+           "on a log axis with the 1 s alert and 3 s recall deadlines marked, where each point is the median first-token time of the requests submitted in that minute that received a first token. Mooncake settles at about 4 s from the second minute, "
            "LLF near 2 s and the confidence cascade climbs to hundreds of seconds, while COVEX stays under one second. Panel (b) shows correct recall responses, correct "
            "assistance responses and alert attainment for each system, with the device-only level dashed. Single seed.")
     return F.save(fg, stem, cap, rows, seeds)
@@ -199,13 +199,12 @@ def s64_deadline(seeds, stem="S6_4_deadline"):
     for arm in ARMS4:
         g = [K.metric(seeds, c, arm, K.gain, rows, "a", L, arm, "gain over device-only") for L, c in DEADLINES]
         F.band(ax, [L for L, _ in DEADLINES], g, COLOR[arm], NAME[arm])
-    ax.set_xlabel("Response deadline (s)")
+    ax.set_xlabel("Recall deadline (s)")
     ax.set_ylabel("Gain in correct responses\nover device-only")
     ax.set_xticks([L for L, _ in DEADLINES])
     ax.legend(loc="center left", bbox_to_anchor=(0.0, 0.5), fontsize=F.FS_T - 1, labelspacing=0.2)
     F.style(ax, ygrid=True)
-    cap = ("Gain in correct responses over device-only on a 16-device fleet as the response deadline for recall and assistance "
-           "queries is relaxed from 1.5 s to 5 s. COVEX leads at every deadline and the lead is largest at the tightest deadline, "
+    cap = ("Gain in correct responses over device-only on a 16-device fleet as the recall deadline is relaxed from 1.5 s to 5 s, with the assistance deadline fixed at 2 s and the alert deadline at 1 s. COVEX leads at every deadline and the lead is largest at the tightest deadline, "
            "where it is 45 responses against 18 for Mooncake. Single seed.")
     return F.save(fg, stem, cap, rows, seeds)
 
@@ -271,7 +270,7 @@ def s66_ablation(seeds, stem="S6_6_ablation"):
     fg = F.fig(F.SINGLE, 2.45)
     ax = fg.add_axes([0.42, 0.27, 0.55, 0.7])
     items = [("cand-tl full (B3 cell)", "COVEX"), ("-admission", "Without predictive\nadmission"),
-             ("-planner and tl", "Without the evidence\nplanner"), ("-qp (no question-first uplink)", "Without the\nquery-first uplink")]
+             ("-planner and tl", "Without the planner\nand touch guard"), ("-qp (no question-first uplink)", "Without the\nquery-first uplink")]
     aa = None
     for k, (lab, nm) in enumerate(items):
         vals = []
@@ -300,7 +299,7 @@ def s66_ablation(seeds, stem="S6_6_ablation"):
     cap = ("Leave-one-out ablation on a 32-device fleet. Each bar is the gain in correct responses over device-only after removing one "
            "component of COVEX, and the dashed line marks a repeat run of full COVEX, which differs from the first run by two "
            "responses. Removing the query-first uplink gives 95, within a few responses of the two runs of full COVEX. Removing predictive admission "
-           "or the evidence planner, which here also removes the transfer step that depends on it, raises the gain on this seed, "
+           "or the planner together with the touch guard that only the planner can reach raises the gain on this seed, "
            "so at this load neither component is needed to avoid collapse. Single seed.")
     return F.save(fg, stem, cap, rows, seeds)
 

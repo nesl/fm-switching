@@ -354,39 +354,32 @@ def n6_belief(seeds, stem="N6_belief_accuracy"):
     for i, (cn, ttl) in enumerate((("n16", "16 devices, full memory"), ("half", "16 devices, half memory"))):
         ax = fg.add_axes([0.075 + i * 0.5, 0.2, 0.4, 0.68])
         c = K.cell(seed, cn, "covex")
-        res = {}
-        for r in fdata.jl(c, "residency.jsonl"):
-            res.setdefault(r["session_id"], []).append((r["t"], r["believed_dist"]["gpu"], r["telemetry_cached_tokens"]))
-        for v in res.values():
-            v.sort()
-        reqs = fdata.jl(c, "request.jsonl.gz")
+        dec = {d["decision_id"]: d for d in fdata.jl(c, "decision.jsonl.gz")}
         xs, ys = [], []
-        for q in reqs:
-            if not str(q.get("device_id", "")).startswith("robo") or not q.get("opportunity_id") or q.get("session_id") not in res:
+        for q in fdata.jl(c, "request.jsonl.gz"):
+            d = dec.get(q.get("decision_id"))
+            if not str(q.get("device_id", "")).startswith("robo") or not q.get("opportunity_id") or not d or d["kind"] != "release_recall":
                 continue
-            b = [x for x in res[q["session_id"]] if x[0] <= q["t_submit"]]
-            if not b:
-                continue
-            xs.append(b[-1][1])
-            ys.append(q.get("cached_fraction") or 0.0)
-            rows.add(ttl, "COVEX", b[-1][1], ys[-1], cell=c, seed=seed, source="residency.jsonl believed_dist gpu before t_submit against request.jsonl cached_fraction, recall requests")
+            g = d["belief"]["gpu_tokens_by_session"].get(q["session_id"], 0)
+            xs.append(g / 1000.0)
+            ys.append((q.get("cached_tokens") or 0) / 1000.0)
+            rows.add(ttl, "COVEX", xs[-1], ys[-1], cell=c, seed=seed,
+                     source="decision.jsonl.gz belief.gpu_tokens_by_session at the release_recall decision against request.jsonl.gz cached_tokens of the same request")
         xs, ys = np.array(xs), np.array(ys)
-        ax.scatter(xs + np.random.default_rng(1).uniform(-0.01, 0.01, len(xs)), ys, s=5, color=COLOR["covex"], alpha=0.35, lw=0)
-        bins = np.linspace(0, 1, 6)
-        for lo, hi in zip(bins[:-1], bins[1:]):
-            m = (xs >= lo) & (xs <= hi if hi == 1 else xs < hi)
-            if m.sum() >= 3:
-                ax.plot([(lo + hi) / 2], [ys[m].mean()], marker="s", color="k", ms=4)
-        ax.plot([0, 1], [0, 1], color="#777", lw=0.7)
-        ax.set_xlabel("Believed GPU residency (probability)")
+        ax.scatter(xs, ys, s=5, color=COLOR["covex"], alpha=0.4, lw=0)
+        lim = max(xs.max(), ys.max()) * 1.05
+        ax.plot([0, lim], [0, lim], color="#777", lw=0.7)
+        ax.set_xlim(0, lim)
+        ax.set_ylim(0, lim)
+        ax.set_xlabel("GPU-resident tokens believed (thousands)")
         if i == 0:
-            ax.set_ylabel("Engine-reported cached fraction")
+            ax.set_ylabel("Cached tokens reported\nby the engine (thousands)")
         ax.set_title(f"{ttl} (n = {len(xs)})", fontsize=F.FS_T)
         F.style(ax, ygrid=True)
-        notes.append(f"{ttl}: n={len(xs)}, correlation {np.corrcoef(xs, ys)[0, 1]:.2f}")
-    cap = ("COVEX residency belief against the cached fraction the serving engine reports for each recall request, on 16 devices with full memory and with half "
-           "memory. Each dot is one request, black squares are bin means and the diagonal marks a belief that matches the engine. "
-           "The belief is only weakly related to the engine value, with correlations of 0.10 with full memory and minus 0.25 with half memory, and the belief is sampled at the last residency record before the request, so this proxy is unvalidated. Single seed.")
+        notes.append(f"{ttl}: n={len(xs)}, correlation {np.corrcoef(xs, ys)[0, 1]:.2f}, median believed {np.median(xs):.1f}k, median cached {np.median(ys):.1f}k")
+    cap = ("COVEX belief about GPU-resident tokens at the moment of each recall decision against the cached tokens the serving engine reports for the same request, "
+           "on 16 devices with full memory and with half memory. The diagonal marks a belief that matches the engine. "
+           "In most requests the belief is below the engine value, and the two quantities may not share a prefix scope, which is unverified. Single seed.")
     return F.save(fg, stem, cap, rows, [seed], notes=notes)
 
 

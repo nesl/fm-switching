@@ -1,12 +1,10 @@
 """Final paper figure style, palette, saving, provenance rows and wording checks (ACM sigconf, D356 seed data).
 
-Fonts: Linux Libertine when installed (the acmart text face), else the closest serif on the host. The PGF output needs
-a TeX install; when pdflatex is not on PATH the .pgf is not written and the stem is listed in PGF_NOT_BUILT.
+Font: Libertinus Serif (the open successor of Linux Libertine, the acmart text face), loaded from FIGS_FONT_DIR and embedded as Type 42.
 """
 import json
 import os
 import re
-import shutil
 
 import matplotlib
 matplotlib.use("Agg")
@@ -16,17 +14,21 @@ from matplotlib import rcParams  # noqa: E402
 
 import fdata  # noqa: E402
 
-OUT = os.environ.get("FIGS_OUT", "/home/pragya/Desktop/FM-switching/figures/paper/final")
+OUT = os.environ.get("FIGS_OUT", os.path.join(fdata.REPO, "figures/paper/final"))
 SINGLE, DOUBLE = 3.33, 7.0
 FS_T, FS_A = 8.0, 9.0
 INK = "#1A1A1A"
 GRID = "#E3E3E3"
 
-PREFERRED = ["Linux Libertine O", "Linux Libertine", "Libertinus Serif", "Liberation Serif", "FreeSerif", "DejaVu Serif"]
-_names = {f.name for f in fm.fontManager.ttflist}
-FONT = next((f for f in PREFERRED if f in _names), "DejaVu Serif")
-LIBERTINE_OK = FONT.startswith(("Linux Libertine", "Libertinus"))
-PGF_OK = shutil.which("pdflatex") is not None
+FONT_DIR = os.environ.get("FIGS_FONT_DIR", "/tmp/claude-1001/-home-pragya-Desktop-FM-switching/8ab3f7e8-2a5d-4e65-8ff9-c6ae1f12519b/scratchpad/figs/fonts/x/Libertinus-7.051/static/OTF")
+_FILES = ["LibertinusSerif-Regular.otf", "LibertinusSerif-Italic.otf", "LibertinusSerif-Bold.otf", "LibertinusSerif-BoldItalic.otf",
+          "LibertinusSerif-Semibold.otf"]
+for _f in _FILES:
+    _p = os.path.join(FONT_DIR, _f)
+    if not os.path.exists(_p):
+        raise RuntimeError(f"Libertinus Serif font file missing: {_p}. Set FIGS_FONT_DIR to the Libertinus static/OTF directory.")
+    fm.fontManager.addfont(_p)
+FONT = "Libertinus Serif"
 
 # one colour per arm, same everywhere (COVEX and Mooncake fixed by the paper, the rest colour-blind safe)
 COLOR = {
@@ -116,14 +118,10 @@ def save(fig, stem, caption, rows, seeds, width_note=None, notes=None, check=Tru
     base = os.path.join(OUT, stem)
     fig.savefig(base + ".pdf", transparent=False)
     fig.savefig(base + ".png", dpi=dpi)
-    pgf = False
-    if PGF_OK:
-        fig.savefig(base + ".pgf")
-        pgf = True
     open(base + ".caption.txt", "w").write(caption.strip() + "\n")
     w, h = fig.get_size_inches()
     meta = dict(figure=stem, origin_main_sha=fdata.sha(), seeds=list(seeds), size_in=[round(w, 3), round(h, 3)],
-                font=FONT, libertine=LIBERTINE_OK, pgf_written=pgf, notes=notes or [], texts=texts,
+                font=FONT, notes=notes or [], texts=texts,
                 rows=rows.rows, source_cells=sorted(rows.sources))
     json.dump(meta, open(base + ".rows.json", "w"), indent=1, default=str)
     plt.close(fig)

@@ -35,9 +35,11 @@ SPOT = [
     ("A1_half_memory", dict(series="covex", x="0.5x" if False else "1x"), 54, "s4_B4.md full-memory COVEX (B1)"),
     ("S6_5_outage", dict(panel="b", series="mooncake-v3"), 32, "s4_B5.md outage mooncake-v3"),
     ("S6_6_ablation", dict(series="Without predictive admission"), 101, "loo_n32.md seed 4 -admission"),
-    ("S6_6_ablation", dict(series="Without the evidence planner"), 110, "loo_n32.md seed 4 -planner and tl"),
+    ("S6_6_ablation", dict(series="Without the planner and touch guard"), 110, "loo_n32.md seed 4 -planner and tl"),
     ("E2_ablation_ladder", dict(panel="a", series="No planner", x="20 devices 14 recall, 4 alert, 2 assistance"), 44, "s4_B2.md n20 noplan"),
     ("S6_7_live", dict(panel="(b)", series="COVEX live", x=20.0), 56, "live_latency_sweep.csv pooled_gain COVEX live 20 ms"),
+    ("M4_imposed_delay_by_rebuild_shape", dict(series="Delay imposed on other jobs", x="mono"), 13.6, "committed ENG1c via old M4 caption 13.6 s"),
+    ("M4_imposed_delay_by_rebuild_shape", dict(series="Delay imposed on other jobs", x="piece1024"), 3.0, "committed ENG1c via old M4 caption 3.0 s"),
     ("F11_composition", dict(panel="a", series="confidence-cascade", x="Recall only"), 50, "s4_B6.md c0-1-0 confidence-cascade"),
 ]
 L.append("# Checks\n")
@@ -47,7 +49,7 @@ p1 = True
 for stem, kw, exp, src in SPOT:
     try:
         v = val(stem, **kw)
-        ok = abs(v - exp) < 1e-6
+        ok = abs((round(v, 1) if isinstance(exp, float) else v) - exp) < 1e-6
     except Exception as e:
         v, ok = f"ERR {e}", False
     p1 &= ok
@@ -94,9 +96,10 @@ for stem, m in sorted(R.items()):
     p4 &= ok
     if not ok:
         L.append(f"- {stem}: width {w} FAIL")
-L.append(f"Widths: all figures 3.33 or 7.0 in: {'PASS' if p4 else 'FAIL'}. Font used: {F.FONT}. Linux Libertine installed on this host: {F.LIBERTINE_OK}. "
-         f"TeX available for .pgf: {F.PGF_OK}.\n")
-L.append(f"Check 4: {'PASS on widths and embedded Type 42 fonts; FAIL on the Linux Libertine requirement and on .pgf output (no TeX and no Libertine on flash)' if not (F.LIBERTINE_OK and F.PGF_OK) else 'PASS'}\n")
+L.append(f"Widths: all figures 3.33 or 7.0 in: {'PASS' if p4 else 'FAIL'}. Font used: {F.FONT}.\n")
+fonts_ok = all("LibertinusSerif" in subprocess.run(["pdffonts", f"{OUT}/{s}.pdf"], capture_output=True, text=True).stdout for s in ("Fig1_teaser", "S6_5_outage", "N3_decision_flow"))
+p4 &= fonts_ok
+L.append(f"Check 4: {'PASS' if p4 else 'FAIL'} (widths 3.33 or 7.0 in, Libertinus Serif embedded: {fonts_ok})\n")
 
 L.append("## Check 5: figures sharing data show identical values\n")
 PAIRS = [("E5_memory_sweep", "F8_memory", "A1_half_memory"), ("E6_deadline_sweep", "F10_robot_deadline", "S6_4_deadline"),
@@ -116,6 +119,14 @@ for grp in PAIRS:
             ok = key(base) == key(R[o])
         p5 &= ok
         L.append(f"- {grp[0]} vs {o}: {'identical' if ok else 'DIFFER'}")
+ma = sorted(json.dumps([x["series"], x["x"], x["value"]], default=str) for x in R["M1_lhreq_accuracy_by_tier_rep"]["rows"])
+fa = sorted(json.dumps([x["series"], x["x"], x["value"]], default=str) for x in R["F16_history_and_warm"]["rows"] if x["panel"] == "a")
+L.append(f"- M1 vs F16 panel a: {'identical' if ma == fa else 'DIFFER'}")
+p5 &= ma == fa
+mb = sorted(json.dumps([x["series"], x["x"], x["value"]], default=str) for x in R["M2_ttft_vs_history_cold_warm"]["rows"])
+fb = sorted(json.dumps([x["series"], x["x"], x["value"]], default=str) for x in R["F16_history_and_warm"]["rows"] if x["panel"] == "b")
+L.append(f"- M2 vs F16 panel b: {'identical' if mb == fb else 'DIFFER'}")
+p5 &= mb == fb
 L.append(f"\nCheck 5: {'PASS' if p5 else 'FAIL'}\n")
 open(f"{OUT}/CHECKS.md", "w").write("\n".join(L) + "\n")
 print("1", p1, "2", p2, "3", p3, "4w", p4, "5", p5)
