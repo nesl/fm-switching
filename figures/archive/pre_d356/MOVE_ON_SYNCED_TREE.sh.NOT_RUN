@@ -1,0 +1,13 @@
+#!/bin/bash
+set -e
+cd "$(git rev-parse --show-toplevel)"
+mkdir -p figures/archive/pre_d356/paper reports/figdata/archive/pre_d356
+for f in figures/paper/*; do
+  case "$(basename "$f")" in final) continue;; esac
+  mv "$f" figures/archive/pre_d356/paper/
+done
+for f in reports/figdata/*; do
+  case "$(basename "$f")" in archive) continue;; esac
+  mv "$f" reports/figdata/archive/pre_d356/
+done
+cp figures/archive/pre_d356/README.md reports/figdata/archive/pre_d356/README.md

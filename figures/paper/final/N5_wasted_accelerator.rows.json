@@ -1,0 +1,211 @@
+{
+ "figure": "N5_wasted_accelerator",
+ "origin_main_sha": "bad2ac6bd429edc0f0ddbffd1028cbf72c11124c",
+ "seeds": [
+  4
+ ],
+ "size_in": [
+  7.0,
+  2.4
+ ],
+ "font": "Libertinus Serif",
+ "notes": [],
+ "texts": [
+  "(a)",
+  "16 devices",
+  "16 devices",
+  "32 devices",
+  "32 devices",
+  "GPU-seconds spent on\nlate cloud responses",
+  "COVEX",
+  "Mooncake",
+  "Confidence cascade",
+  "LLF",
+  "(b)",
+  "Recall only",
+  "Recall only",
+  "11 recall, 3 alert,\n2 assistance",
+  "11 recall, 3 alert,\n2 assistance",
+  "Recall requests sent although\nthe device was already correct"
+ ],
+ "rows": [
+  {
+   "panel": "a",
+   "series": "covex",
+   "x": "16 devices",
+   "value": 89.24927941124427,
+   "cell": "covex-v6-fair-final-cand-tl_n16_s4_1200s_h27_3t_L3_epg_rq30_qp_actionfix",
+   "source": "request.jsonl.gz and outcomes.jsonl; GPU-seconds apportioned from coordinator_result budget_spent_gpu_s by uncached prefill tokens",
+   "seed": 4,
+   "wasted_uncached_tokens": 483466,
+   "total_uncached_tokens": 5057989,
+   "gpu_s_charged": 933.72
+  },
+  {
+   "panel": "a",
+   "series": "mooncake-v3",
+   "x": "16 devices",
+   "value": 476.6953230644322,
+   "cell": "mooncake-v3_n16_s4_1200s_h27_3t_L3_epg_rq30",
+   "source": "request.jsonl.gz and outcomes.jsonl; GPU-seconds apportioned from coordinator_result budget_spent_gpu_s by uncached prefill tokens",
+   "seed": 4,
+   "wasted_uncached_tokens": 2707196,
+   "total_uncached_tokens": 5532627,
+   "gpu_s_charged": 974.21
+  },
+  {
+   "panel": "a",
+   "series": "confidence-cascade",
+   "x": "16 devices",
+   "value": 371.6146641262611,
+   "cell": "confidence-cascade_n16_s4_1200s_h27_3t_L3_epg_rq30_d356",
+   "source": "request.jsonl.gz and outcomes.jsonl; GPU-seconds apportioned from coordinator_result budget_spent_gpu_s by uncached prefill tokens",
+   "seed": 4,
+   "wasted_uncached_tokens": 1570686,
+   "total_uncached_tokens": 2778559,
+   "gpu_s_charged": 657.39
+  },
+  {
+   "panel": "a",
+   "series": "llf",
+   "x": "16 devices",
+   "value": 360.91332825399485,
+   "cell": "llf_n16_s4_1200s_h27_3t_L3_epg_rq30_d356",
+   "source": "request.jsonl.gz and outcomes.jsonl; GPU-seconds apportioned from coordinator_result budget_spent_gpu_s by uncached prefill tokens",
+   "seed": 4,
+   "wasted_uncached_tokens": 2028116,
+   "total_uncached_tokens": 5445591,
+   "gpu_s_charged": 969.07
+  },
+  {
+   "panel": "a",
+   "series": "covex",
+   "x": "32 devices",
+   "value": 154.9806597787257,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "request.jsonl.gz and outcomes.jsonl; GPU-seconds apportioned from coordinator_result budget_spent_gpu_s by uncached prefill tokens",
+   "seed": 4,
+   "wasted_uncached_tokens": 855300,
+   "total_uncached_tokens": 5192650,
+   "gpu_s_charged": 940.91
+  },
+  {
+   "panel": "a",
+   "series": "mooncake-v3",
+   "x": "32 devices",
+   "value": 1077.9499449296538,
+   "cell": "mooncake-v3_n32_s4_1200s_h27_3t_L3_epg_rq30_d356",
+   "source": "request.jsonl.gz and outcomes.jsonl; GPU-seconds apportioned from coordinator_result budget_spent_gpu_s by uncached prefill tokens",
+   "seed": 4,
+   "wasted_uncached_tokens": 6096499,
+   "total_uncached_tokens": 6236024,
+   "gpu_s_charged": 1102.62
+  },
+  {
+   "panel": "a",
+   "series": "confidence-cascade",
+   "x": "32 devices",
+   "value": 1173.8971824168364,
+   "cell": "confidence-cascade_n32_s4_1200s_h27_3t_L3_epg_rq30_d356",
+   "source": "request.jsonl.gz and outcomes.jsonl; GPU-seconds apportioned from coordinator_result budget_spent_gpu_s by uncached prefill tokens",
+   "seed": 4,
+   "wasted_uncached_tokens": 6218555,
+   "total_uncached_tokens": 6356831,
+   "gpu_s_charged": 1200.0
+  },
+  {
+   "panel": "a",
+   "series": "llf",
+   "x": "32 devices",
+   "value": 1077.683354883395,
+   "cell": "llf_n32_s4_1200s_h27_3t_L3_epg_rq30_d356",
+   "source": "request.jsonl.gz and outcomes.jsonl; GPU-seconds apportioned from coordinator_result budget_spent_gpu_s by uncached prefill tokens",
+   "seed": 4,
+   "wasted_uncached_tokens": 6087117,
+   "total_uncached_tokens": 6318002,
+   "gpu_s_charged": 1118.56
+  },
+  {
+   "panel": "b",
+   "series": "covex",
+   "x": "Recall only",
+   "value": 0.3103448275862069,
+   "cell": null,
+   "source": "research/d356_reports/s4_B6_wasted_cloud.csv dev_correct_sent / cloud_sent",
+   "seed": null
+  },
+  {
+   "panel": "b",
+   "series": "mooncake-v3",
+   "x": "Recall only",
+   "value": 0.32160804020100503,
+   "cell": null,
+   "source": "research/d356_reports/s4_B6_wasted_cloud.csv dev_correct_sent / cloud_sent",
+   "seed": null
+  },
+  {
+   "panel": "b",
+   "series": "confidence-cascade",
+   "x": "Recall only",
+   "value": 0.16379310344827586,
+   "cell": null,
+   "source": "research/d356_reports/s4_B6_wasted_cloud.csv dev_correct_sent / cloud_sent",
+   "seed": null
+  },
+  {
+   "panel": "b",
+   "series": "llf",
+   "x": "Recall only",
+   "value": 0.3333333333333333,
+   "cell": null,
+   "source": "research/d356_reports/s4_B6_wasted_cloud.csv dev_correct_sent / cloud_sent",
+   "seed": null
+  },
+  {
+   "panel": "b",
+   "series": "covex",
+   "x": "11 recall, 3 alert, 2 assistance",
+   "value": 0.39408866995073893,
+   "cell": null,
+   "source": "research/d356_reports/s4_B6_wasted_cloud.csv dev_correct_sent / cloud_sent",
+   "seed": null
+  },
+  {
+   "panel": "b",
+   "series": "mooncake-v3",
+   "x": "11 recall, 3 alert, 2 assistance",
+   "value": 0.4027777777777778,
+   "cell": null,
+   "source": "research/d356_reports/s4_B6_wasted_cloud.csv dev_correct_sent / cloud_sent",
+   "seed": null
+  },
+  {
+   "panel": "b",
+   "series": "confidence-cascade",
+   "x": "11 recall, 3 alert, 2 assistance",
+   "value": 0.30434782608695654,
+   "cell": null,
+   "source": "research/d356_reports/s4_B6_wasted_cloud.csv dev_correct_sent / cloud_sent",
+   "seed": null
+  },
+  {
+   "panel": "b",
+   "series": "llf",
+   "x": "11 recall, 3 alert, 2 assistance",
+   "value": 0.37168141592920356,
+   "cell": null,
+   "source": "research/d356_reports/s4_B6_wasted_cloud.csv dev_correct_sent / cloud_sent",
+   "seed": null
+  }
+ ],
+ "source_cells": [
+  "confidence-cascade_n16_s4_1200s_h27_3t_L3_epg_rq30_d356",
+  "confidence-cascade_n32_s4_1200s_h27_3t_L3_epg_rq30_d356",
+  "covex-v6-fair-final-cand-tl_n16_s4_1200s_h27_3t_L3_epg_rq30_qp_actionfix",
+  "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+  "llf_n16_s4_1200s_h27_3t_L3_epg_rq30_d356",
+  "llf_n32_s4_1200s_h27_3t_L3_epg_rq30_d356",
+  "mooncake-v3_n16_s4_1200s_h27_3t_L3_epg_rq30",
+  "mooncake-v3_n32_s4_1200s_h27_3t_L3_epg_rq30_d356"
+ ]
+}
