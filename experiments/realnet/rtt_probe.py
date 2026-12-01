@@ -80,7 +80,15 @@ def _measure(w, t0, n, up_ms, down_ms, gap_s):
 def calibrate(server, n, target_ms, tol, gap_s):
     """Floor (no delay), then d_up = target - floor p50 (all on the uplink, d_down 0), then verify."""
     host, _, port = server.rpartition(":")
-    w = W.connect(host, int(port))
+    w = None
+    for attempt in range(12):           # the echo listener on the H100 may still be starting
+        try:
+            w = W.connect(host, int(port))
+            break
+        except OSError:
+            time.sleep(1.0)
+    if w is None:
+        raise OSError("could not connect to the echo server %s after 12 tries" % server)
     w.sock.settimeout(None)
     t0 = time.monotonic()
     floor = _measure(w, t0, n, 0.0, 0.0, gap_s)
