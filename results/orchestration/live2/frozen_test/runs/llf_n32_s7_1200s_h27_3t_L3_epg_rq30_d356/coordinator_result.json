@@ -1,0 +1,421 @@
+{
+ "arm": "llf",
+ "arm_version": "live2-arm-1.0",
+ "is_measurement": false,
+ "tick_s": 0.1,
+ "decision_period_s": 0.1,
+ "h_s": null,
+ "upload_mode": "A",
+ "window_s": 1200.0,
+ "n_devices": 32,
+ "n_sessions": 755,
+ "n_opportunities": 26394,
+ "n_requests": 3547,
+ "n_decisions": 16512,
+ "ss_format": "B",
+ "ss_text_log": true,
+ "n_ss_b_bodies": 97,
+ "rd_decisions_log": null,
+ "guard_state_log": null,
+ "request_rows_written": 3547,
+ "request_log_complete": true,
+ "counts": {
+  "belief_corrections": 198,
+  "belief_corrections_changed": 2,
+  "belief_corrections_observed_only": 2,
+  "belief_to_gpu": 2,
+  "completed_monitor": 3341,
+  "completed_recall": 98,
+  "completed_whole": 100,
+  "epg_frames_bytes_resent_unconfirmed": 6773,
+  "epg_frames_sent_as_bytes": 24523,
+  "epg_frames_sent_as_reference": 12762,
+  "epg_monitor_requests": 3349,
+  "racefix_bytes_confirmed_monitor": 24446,
+  "racefix_bytes_confirmed_session": 455,
+  "racefix_bytes_resent": 0,
+  "racefix_confirm_dropped_stale": 0,
+  "recall_CLOUD": 101,
+  "recall_DEFER": 12186,
+  "recall_DEVICE": 779,
+  "request_rows_written": 3547,
+  "requests_abandoned_at_end": 8,
+  "session_MATERIALIZE": 101,
+  "submitted_monitor": 3349,
+  "submitted_recall": 98,
+  "submitted_whole": 100
+ },
+ "n_monitor_answers": 25437,
+ "n_recall_answers": 925,
+ "n_on_time": 57,
+ "submit_delay_ms": {
+  "n": 3450,
+  "p50": 8.6199,
+  "p90": 17.6043,
+  "p99": 28.2855,
+  "max": 47.2838
+ },
+ "decision_time": {
+  "n": 11998,
+  "cpu_clock": "time.thread_time() of the deciding thread",
+  "wall_ms": {
+   "n": 11998,
+   "p50": 3.6321,
+   "p90": 3.9187,
+   "p99": 4.7929,
+   "max": 8.957
+  },
+  "cpu_ms": {
+   "n": 11998,
+   "p50": 3.61,
+   "p90": 3.7964,
+   "p99": 4.2681,
+   "max": 7.4083
+  },
+  "wall_over_cpu": {
+   "n": 11998,
+   "p50": 1.0033,
+   "p90": 1.0217,
+   "p99": 1.1791,
+   "max": 1.6685
+  },
+  "candidates": {
+   "n": 11998,
+   "p50": 14,
+   "p90": 15,
+   "p99": 15,
+   "max": 17
+  },
+  "candidates_source": "pending items ordered"
+ },
+ "n_pulls": 0,
+ "n_cloud_answers": 3439,
+ "decision_latency_ms": {
+  "p50": 3.6321,
+  "p99": 4.7929,
+  "max": 8.957,
+  "n": 11998
+ },
+ "cpu_s": 339.004,
+ "wall_s": 1196.92,
+ "cpu_percent": 28.3,
+ "request_rate_per_s": 2.96,
+ "budget_gpu_s": 1200.0,
+ "budget_spent_gpu_s": 1127.84,
+ "budget_log": {
+  "spent_by_path": {
+   "build": 26.528444444444446,
+   "recall": 4.857329797979798,
+   "monitor": 1096.4567857142886
+  },
+  "n_charges_by_path": {
+   "build": 100,
+   "recall": 98,
+   "monitor": 3349
+  },
+  "refusals_by_path": {},
+  "first_refusal_t": {},
+  "last_charge_t": {
+   "build": 1187.06,
+   "recall": 1188.405111,
+   "monitor": 1199.46
+  }
+ },
+ "epoch_overruns": 0,
+ "max_epoch_lag_s": 0.0,
+ "wall_guard_hit": false,
+ "wall_guard_s": null,
+ "virtual_t_reached_s": 0.0,
+ "n_errors": 0,
+ "first_errors": [],
+ "mu_time_average": null,
+ "arm_stats": {
+  "arm": "llf",
+  "c_inflight": 8,
+  "skips_by_kind": {
+   "episode_call": 44054,
+   "rc_piece": 779
+  },
+  "skipped_total": 44833,
+  "s_hat_source": "baselines/costs.py",
+  "submitted_whole": 100,
+  "submitted_recall": 98,
+  "submitted_monitor": 3349
+ },
+ "release_infeasible_events": [],
+ "release_infeasible_events_total": 0,
+ "share_events": [],
+ "share_events_total": 0,
+ "share_events_cap": 20000,
+ "dashcam_format": "epg",
+ "epg": {
+  "requests": 3349,
+  "frames_min": 3,
+  "frames_max": 21,
+  "frames_median": 11,
+  "frames_total": 37285,
+  "prompt_tokens_total": 12742988,
+  "episodes": 1252,
+  "by_episode_index": {
+   "2": {
+    "n": 207,
+    "frames": 621,
+    "as_reference": 15
+   },
+   "3": {
+    "n": 202,
+    "frames": 808,
+    "as_reference": 23
+   },
+   "4": {
+    "n": 196,
+    "frames": 980,
+    "as_reference": 39
+   },
+   "5": {
+    "n": 203,
+    "frames": 1218,
+    "as_reference": 78
+   },
+   "6": {
+    "n": 196,
+    "frames": 1372,
+    "as_reference": 116
+   },
+   "7": {
+    "n": 223,
+    "frames": 1784,
+    "as_reference": 249
+   },
+   "8": {
+    "n": 232,
+    "frames": 2088,
+    "as_reference": 415
+   },
+   "9": {
+    "n": 209,
+    "frames": 2090,
+    "as_reference": 517
+   },
+   "10": {
+    "n": 203,
+    "frames": 2233,
+    "as_reference": 630
+   },
+   "11": {
+    "n": 192,
+    "frames": 2304,
+    "as_reference": 777
+   },
+   "12": {
+    "n": 150,
+    "frames": 1950,
+    "as_reference": 695
+   },
+   "13": {
+    "n": 157,
+    "frames": 2198,
+    "as_reference": 886
+   },
+   "14": {
+    "n": 144,
+    "frames": 2160,
+    "as_reference": 968
+   },
+   "15": {
+    "n": 140,
+    "frames": 2240,
+    "as_reference": 922
+   },
+   "16": {
+    "n": 132,
+    "frames": 2244,
+    "as_reference": 1078
+   },
+   "17": {
+    "n": 129,
+    "frames": 2322,
+    "as_reference": 936
+   },
+   "18": {
+    "n": 142,
+    "frames": 2698,
+    "as_reference": 1354
+   },
+   "19": {
+    "n": 157,
+    "frames": 3140,
+    "as_reference": 1563
+   },
+   "20": {
+    "n": 135,
+    "frames": 2835,
+    "as_reference": 1501
+   }
+  }
+ },
+ "bridge": {
+  "arm": "llf",
+  "n_events": 36436,
+  "n_ticks": 209051,
+  "n_pulls": 0,
+  "n_cloud_answers": 3439,
+  "n_decisions": 11998,
+  "decision_period_s": 0.1,
+  "n_forwarded_on_completion": 3439,
+  "n_skipped_forwarded": 3439,
+  "n_forward_mismatch": 0,
+  "n_recall_first_token": 98,
+  "n_recall_letter_differs": 0,
+  "recall_letter_diffs": [],
+  "n_monitor_score_differs": 0
+ },
+ "self_ticks": 89050,
+ "self_tick_s": 0.005,
+ "backend": {
+  "http_client_mode": "perdevice",
+  "n_http_clients": 21,
+  "n_built": 3547,
+  "callback_errors": [],
+  "wire_image_parts": {
+   "assistive": 194,
+   "monitor": 37285,
+   "whole": 279,
+   "recall": 79
+  },
+  "wire_image_parts_with_uuid": {
+   "assistive": 194,
+   "monitor": 37285,
+   "whole": 279,
+   "recall": 79
+  },
+  "wire_extra_delay_ms": {
+   "n": 3547,
+   "p50": 23.1939,
+   "p90": 36.6868,
+   "p99": 48.244,
+   "max": 129.9473
+  },
+  "submit_delay_total_ms": {
+   "n": 3547,
+   "p50": 32.7825,
+   "p90": 52.4145,
+   "p99": 72.2905,
+   "max": 136.9326
+  },
+  "first_line_to_first_content_ms": {
+   "n": 3539,
+   "p50": 0.1485,
+   "p99": 2.0888,
+   "max": 27.0457
+  },
+  "n_callback_errors": 0,
+  "build_ms_total": 8326.487,
+  "build_ms_mean": 2.3475,
+  "cache": {
+   "n_cached": 19539,
+   "held_bytes": 1499940017,
+   "cap_bytes": 1500000000,
+   "hits": 14346,
+   "misses": 41177,
+   "encoded_bytes": 3080564379,
+   "hit_fraction": 0.258379
+  },
+  "metrics_health": {
+   "state": "never_scraped",
+   "scrape_enabled": false,
+   "engine_metrics_trusted": false,
+   "n_scrapes": 0,
+   "n_failures": 0,
+   "last_success_t": null,
+   "metric_names_found": [],
+   "untrusted_quantities_when_not_ok": [
+    "cloud.gpu_kv_fraction",
+    "arm_stats.pd_kv_bound_by_engine_metric",
+    "arm_stats.pd_free_kv_min",
+    "arm_stats.pd_free_kv_max",
+    "arm_stats.pd_free_kv_sum",
+    "backend.engine_metrics"
+   ],
+   "why": "the /metrics scrape was switched off for this cell, so every engine-metric quantity in it is an absence and not an observation"
+  }
+ },
+ "cache": {
+  "n_cached": 19539,
+  "held_bytes": 1499940017,
+  "cap_bytes": 1500000000,
+  "hits": 14346,
+  "misses": 41177,
+  "encoded_bytes": 3080564379,
+  "hit_fraction": 0.258379
+ },
+ "pid": 1180403,
+ "cpu_s_child": 339.0093,
+ "completion_to_forward_ms": {
+  "n": 3439,
+  "p50_ms": 0.0558,
+  "p90_ms": 0.0887,
+  "p99_ms": 0.1092,
+  "max_ms": 0.9925
+ },
+ "first_token_to_forward_ms": {
+  "n": 3439,
+  "p50_ms": 0.0558,
+  "p90_ms": 0.0887,
+  "p99_ms": 0.1092,
+  "max_ms": 0.9925
+ },
+ "memory_pressure": {
+  "kv_capacity_enforced": true,
+  "gpu_kv_tokens": 62944,
+  "pressure": {
+   "epochs": 11998,
+   "epochs_over_cap": 0,
+   "peak_tokens": 10831,
+   "intervals": [],
+   "host_peak_tokens": 0,
+   "host_epochs_over_cap": 0,
+   "intervals_n": 0
+  },
+  "enact_placement_totals": {
+   "calls": 11998,
+   "offloaded": 0,
+   "kept_warm": 0,
+   "evicted": 0,
+   "resident": 7
+  }
+ },
+ "source_agreement": {
+  "runner_loaded_n": 169,
+  "child_loaded_at_start_n": 144,
+  "overlap_n": 142,
+  "runner_only_n": 27,
+  "child_only_at_start_n": 2,
+  "runner_digest": "320edce2cd8baa8e",
+  "child_start_digest": "ac51f0cfbeed3dbb",
+  "runner_child_mismatch": [],
+  "start_files_n": 544,
+  "start_hash_wall_s": 0.0311,
+  "verdict": "OK",
+  "torn_lazy_import": [],
+  "moved_after_import": [],
+  "child_only_late_n": 2,
+  "tree_files_changed_during_cell": [],
+  "tree_files_changed_during_cell_n": 0,
+  "end_files_n": 544,
+  "end_hash_wall_s": 0.0335,
+  "note": "sha256 of files ON DISK (did the tree move under the cell, not what bytecode executed). Case 1 runner_child_mismatch -> TornTree before running; case 2 moved_after_import -> WARNING, cell kept (an imported module is cached, the change did not execute); case 3 torn_lazy_import -> INVALID. Bounds: a file changed and changed back within a cell is invisible; runner-only files are outside case 1 and are covered by the runner's pre-flight refusal instead (disjoint halves, keep both); repo files only."
+ },
+ "wire_events_sent": 36436,
+ "wire_replies_received": 3439,
+ "wire_write_errors": 1,
+ "wire_max_send_backlog": 59,
+ "completion_to_emulator_ms": {
+  "n": 3439,
+  "p50_ms": 4.4672,
+  "p90_ms": 8.8811,
+  "p99_ms": 10.0975,
+  "max_ms": 71.7812
+ },
+ "result_status": "received"
+}
