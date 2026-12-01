@@ -257,3 +257,10 @@ have no HE capability. The Wi-Fi 6 condition is therefore emulated on the wired 
 published 802.11ax measurements; it was never measured on our own radios. Jetson AGX Thor
 (Aug 2025) does ship Wi-Fi 6E, which is what makes the condition representative of the
 platform class.
+
+## Latency sweep (n16, live Jetsons and emulated twins)
+
+`research/d356_reports/live_latency_sweep.md` reports a **latency sweep at constant round-trip times with no throughput limit**: 20, 44.8 and 250 ms, applied as a
+client-side software delay per message (default off, `--added-delay-up-ms`), COVEX `cand-tl _qp` versus `mooncake-v3`, each with a live cell (3 real Jetsons + 13
+virtual) and an emulated twin (`run_live2_real.py --uniform-link-rtt-ms`, default off). **Per-frame transfer time on a real Wi-Fi uplink is not modelled.** The
+live front end can stall for 1 to 6 s (reported per cell); the non-blocking fix is on branch `live-frontend-fix` and was not used by any sweep cell.
