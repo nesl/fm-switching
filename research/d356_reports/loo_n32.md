@@ -155,8 +155,8 @@ A/A noise band at seed 7: 2 pooled points (492 vs 490; robot 76 vs 77; SS 416 vs
 ## THREE SEEDS (4, 5, 7): difference of each removal's gain from the mean of the two full cells of its seed (pooled correct points over the n32 device-only floor), and the mean over seeds with a 95 percent t interval (df 2, t = 4.303, per-seed values as the three observations; one removal cell per seed, so the interval is over seeds only and the within-seed run-to-run spread is not separate)
 | removal | seed 4 | seed 5 | seed 7 | mean | 95 % interval | sign pattern |
 |---|---|---|---|---|---|---|
-| -qp (question-first uplink) | +3 | -5 | +3 | +0.3 | [-11.2, +11.8] | + - + |
-| -admission (load-aware admission B) | +9 | -27 | -4 | -7.3 | [-52.5, +37.9] | + - - |
+| -qp (question-first uplink) | +3 | -5 | +3 | +0.3 | [-11.1, +11.8] | + - + |
+| -admission (load-aware admission B) | +9 | -27 | -4 | -7.3 | [-52.6, +38.0] | + - - |
 | -planner and tl | +18 | -8 | -8 | +0.7 | [-36.6, +38.0] | + - - |
 Full COVEX (mean of the two full cells): seed 4 +92, seed 5 +93, seed 7 +68 (the gain over the device-only floor falls with the seed-7 load: 925 units, floor 423).
 READING (no claim beyond the data): every interval contains zero; no removal has a consistent sign across the three seeds (the largest seed-5 drop, -27 for admission, is the only one clearly outside a few A/A bands (0 to 2 points), and the seed-4 and seed-7 values for the same removal are +9 and -4); with n = 3 seeds and one repeat pair per seed, the data cannot rank the components; the three-seed mean differences are small relative to COVEX's gain over the baselines (+60 to +110 against +0 to +30 for the best baselines at n32). The per-minute first-token p90 and admission tables for seed 7 are pending.
