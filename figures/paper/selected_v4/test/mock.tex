@@ -1,0 +1,41 @@
+\documentclass[sigconf,10pt]{acmart}
+\usepackage{pgf}
+\usepackage{tikz}
+\usetikzlibrary{patterns}
+\providecommand\mathdefault[1]{#1}
+\usepackage{lipsum}
+\graphicspath{{../}}
+\settopmatter{printacmref=false}
+\setcopyright{none}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\pagestyle{plain}
+\definecolor{covex}{rgb}{0.164706,0.435294,0.858824}
+\definecolor{moon}{rgb}{0.878431,0.482353,0.121569}
+\definecolor{cascade}{rgb}{0.000000,0.619608,0.450980}
+\definecolor{llfc}{rgb}{0.800000,0.474510,0.654902}
+\definecolor{devc}{rgb}{0.478431,0.305882,0.611765}
+\definecolor{cloudc}{rgb}{0.301961,0.301961,0.301961}
+\definecolor{fullgrey}{rgb}{0.431373,0.431373,0.431373}
+\begin{document}
+\title{Figure mock}
+\author{Test}
+\affiliation{\institution{Test}\country{USA}}
+\maketitle
+\section{Introduction}\lipsum[1-2]
+\begin{figure}[t]\centering\input{../Fig01_teaser.pgf}\caption{Fig 1 teaser (placeholder caption).}\end{figure}
+\lipsum[3-9]
+\begin{figure}[t]\centering\begin{minipage}[t]{0.505\columnwidth}\vspace{0pt}\centering\input{../panels/Fig02_a.pgf}\end{minipage}\hfill\begin{minipage}[t]{0.475\columnwidth}\vspace{0pt}\centering\input{../panels/Fig02_b.pgf}\end{minipage}\caption{Fig 2 (a) and (b) as separate panels.}\end{figure}
+\lipsum[6-9]
+\clearpage
+\begin{figure*}[t]{\centering\normalsize \mbox{\tikz[x=1in,y=1in,baseline=-0.6ex]{\draw[covex,solid,line width=1pt] (0,0)--(0.22,0);\fill[covex] (0.11,0) circle (1.3pt);}\,\textbf{COVEX (ours)}}\hspace{0.9em}\mbox{\tikz[x=1in,y=1in,baseline=-0.6ex]{\draw[moon,solid,line width=1pt] (0,0)--(0.22,0);\fill[moon] (0.11,0) circle (1.3pt);}\,Mooncake}\hspace{0.9em}\mbox{\tikz[x=1in,y=1in,baseline=-0.6ex]{\draw[cascade,solid,line width=1pt] (0,0)--(0.22,0);\fill[cascade] (0.11,0) circle (1.3pt);}\,Confidence cascade}\hspace{0.9em}\mbox{\tikz[x=1in,y=1in,baseline=-0.6ex]{\draw[llfc,solid,line width=1pt] (0,0)--(0.22,0);\fill[llfc] (0.11,0) circle (1.3pt);}\,LLF}\hspace{0.9em}\mbox{\tikz[x=1in,y=1in,baseline=-0.6ex]{\draw[black!70,dashed,line width=1pt] (0,0)--(0.22,0);}\,1 s alert deadline}\hspace{0.9em}\mbox{\tikz[x=1in,y=1in,baseline=-0.6ex]{\draw[black!70,dotted,line width=1pt] (0,0)--(0.22,0);}\,3 s recall deadline}\par}\vspace{-4pt}\begin{minipage}[t]{0.245\textwidth}\vspace{0pt}\centering\input{../panels/Fig05_a.pgf}\end{minipage}\hfill\begin{minipage}[t]{0.245\textwidth}\vspace{0pt}\centering\input{../panels/Fig05_b.pgf}\end{minipage}\hfill\begin{minipage}[t]{0.245\textwidth}\vspace{0pt}\centering\input{../panels/Fig05_c.pgf}\end{minipage}\hfill\begin{minipage}[t]{0.245\textwidth}\vspace{0pt}\centering\input{../panels/Fig05_d.pgf}\end{minipage}\caption{Fig 5 row.}\end{figure*}
+\begin{figure*}[t]{\centering\normalsize \mbox{\tikz[x=1in,y=1in,baseline=-0.6ex]{\fill[covex] (0,-0.04) rectangle (0.16,0.06);}\,\textbf{COVEX (ours)}}\hspace{0.9em}\mbox{\tikz[x=1in,y=1in,baseline=-0.6ex]{\fill[moon] (0,-0.04) rectangle (0.16,0.06);}\,Mooncake}\hspace{0.9em}\mbox{\tikz[x=1in,y=1in,baseline=-0.6ex]{\fill[cascade] (0,-0.04) rectangle (0.16,0.06);}\,Confidence cascade}\hspace{0.9em}\mbox{\tikz[x=1in,y=1in,baseline=-0.6ex]{\fill[llfc] (0,-0.04) rectangle (0.16,0.06);}\,LLF}\par}\vspace{-4pt}\begin{minipage}[t]{0.245\textwidth}\vspace{0pt}\centering\input{../panels/Fig08_a.pgf}\end{minipage}\hfill\begin{minipage}[t]{0.245\textwidth}\vspace{0pt}\centering\input{../panels/Fig08_b.pgf}\end{minipage}\hfill\begin{minipage}[t]{0.245\textwidth}\vspace{0pt}\centering\input{../panels/Fig08_c.pgf}\end{minipage}\hfill\begin{minipage}[t]{0.245\textwidth}\vspace{0pt}\centering\input{../panels/Fig06_d_memory.pgf}\end{minipage}\caption{Fig 6 row.}\end{figure*}
+\begin{figure*}[t]{\centering\normalsize \mbox{\tikz[x=1in,y=1in,baseline=-0.6ex]{\draw[covex,solid,line width=1pt] (0,0)--(0.22,0);\fill[covex] (0.11,0) circle (1.3pt);}\,\textbf{COVEX (ours)}}\hspace{0.9em}\mbox{\tikz[x=1in,y=1in,baseline=-0.6ex]{\draw[moon,solid,line width=1pt] (0,0)--(0.22,0);\fill[moon] (0.11,0) circle (1.3pt);}\,Mooncake}\hspace{0.9em}\mbox{\tikz[x=1in,y=1in,baseline=-0.6ex]{\fill[fullgrey] (0,-0.04) rectangle (0.16,0.06);}\,Full memory}\hspace{0.9em}\mbox{\tikz[x=1in,y=1in,baseline=-0.6ex]{\draw[fullgrey,line width=0.4pt,pattern=north east lines,pattern color=fullgrey] (0,-0.04) rectangle (0.16,0.06);}\,Half memory}\hspace{0.9em}\mbox{\tikz[x=1in,y=1in,baseline=-0.6ex]{\draw[black!70,solid,line width=1pt] (0,0)--(0.22,0);}\,Live}\hspace{0.9em}\mbox{\tikz[x=1in,y=1in,baseline=-0.6ex]{\draw[black!70,dashed,line width=1pt] (0,0)--(0.22,0);}\,Emulated}\par}\vspace{-4pt}\begin{minipage}[t]{0.25\textwidth}\vspace{0pt}\centering\input{../panels/Fig08_d.pgf}\end{minipage}\hfill\begin{minipage}[t]{0.23\textwidth}\vspace{0pt}\centering\input{../panels/Fig11_b.pgf}\end{minipage}\hfill\begin{minipage}[t]{0.49\textwidth}\vspace{0pt}\centering\fbox{\parbox[c][1.3in][c]{0.9\linewidth}{\centering testbed image (not in the repo)}}\end{minipage}\caption{Fig 7 row.}\end{figure*}
+\lipsum[10-12]
+\clearpage
+\begin{figure*}[t]{\centering\normalsize \mbox{\tikz[x=1in,y=1in,baseline=-0.6ex]{\fill[devc] (0,-0.04) rectangle (0.16,0.06);}\,Device}\hspace{0.9em}\mbox{\tikz[x=1in,y=1in,baseline=-0.6ex]{\fill[cloudc] (0,-0.04) rectangle (0.16,0.06);}\,Cloud}\hspace{0.9em}\mbox{\tikz[x=1in,y=1in,baseline=-0.6ex]{\draw[black!70,line width=0.6pt] (0,-0.035)--(0.055,0.06)--(0.11,-0.035)--cycle;}\,Full history}\hspace{0.9em}\mbox{\tikz[x=1in,y=1in,baseline=-0.6ex]{\draw[black!70,line width=0.6pt] (0.05,0) circle (2pt);}\,Recent window}\hspace{0.9em}\mbox{\tikz[x=1in,y=1in,baseline=-0.6ex]{\fill[black!70] (0.05,0) circle (2pt);}\,Warm (filled)}\par}\vspace{-4pt}\begin{minipage}[t]{0.232\textwidth}\vspace{0pt}\centering\input{../panels/AppB_a.pgf}\end{minipage}\hfill\begin{minipage}[t]{0.245\textwidth}\vspace{0pt}\centering\input{../panels/AppB_b.pgf}\end{minipage}\hfill\begin{minipage}[t]{0.242\textwidth}\vspace{0pt}\centering\input{../panels/AppB_c.pgf}\end{minipage}\hfill\begin{minipage}[t]{0.229\textwidth}\vspace{0pt}\centering\input{../panels/AppB_d.pgf}\end{minipage}\caption{Appendix B row.}\end{figure*}
+\begin{figure*}[b]\centering\input{../AppC2_policy_timeline.pgf}\caption{Appendix C timeline.}\end{figure*}
+\lipsum[13]
+\nocite{qin2025mooncake,patidar2025ecollm,chen2024frugalgpt,aggarwal2024automix,shen2026simplestream,zhang2026streamscout,mok1983llf,liu1973edf,liu2025lmcache,pan2025kvflow,gao2024cachedattention}
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{refs}
+\end{document}

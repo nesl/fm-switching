@@ -39,7 +39,7 @@ def panels(update):
             print(name, (round(box[2], 3), round(box[3], 3)), {k: round(float(v), 3) for k, v in r.items() if k != "size"})
             if update:
                 old = pads.get(name, [0.03] * 4)
-                pads[name] = [round(float(x), 4) for x in (old[0] - (r["left"] - 0.03), old[1] - (r["right"] - 0.03), old[2] - (r["bottom"] - 0.03), old[3] - (r["top"] - 0.03))]
+                pads[name] = [round(float(x), 4) for x in (old[0] - (r["left"] - 0.03), old[1] - (r["right"] - 0.03), old[2] - (r["bottom"] - 0.03), old[3])]
     if update:
         json.dump(pads, open(pf, "w"), indent=1)
 
@@ -57,6 +57,9 @@ if __name__ == "__main__":
         pads = json.load(open(pf)) if os.path.exists(pf) else {}
         for s, r in res.items():
             old = pads.get(s, [0.03] * 4)
+            keep = old[0]
             new = [old[0] - (r["left"] - 0.03), old[1] - (r["right"] - 0.03), old[2] - (r["bottom"] - 0.03), old[3] - (r["top"] - 0.03)]
             pads[s] = [round(float(x), 4) for x in new]
+            if s == "Fig01_teaser":
+                pads[s][0] = keep
         json.dump(pads, open(pf, "w"), indent=1)

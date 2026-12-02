@@ -1,0 +1,89 @@
+{
+ "panel_file": "Fig02_a",
+ "figure": "Fig02_accuracy_ttft",
+ "origin_main_sha": "4fee9a26336a0244effdae9b63ac8a45052ee9b0",
+ "seeds": [
+  4
+ ],
+ "source_cells": [],
+ "sources": [
+  "oracle_fair_table_v2.json _v2_source.per_part.eval, 730 EVAL items of the ss2 workload",
+  "reports/figures/early1_results.json epg-2fps ALL, AP at 0.5 s before the event, 95 percent bootstrap interval; a different study (StudyEARLY1) from the other two groups",
+  "results/sember/study_orin_rec/orin_rec_part2.jsonl RECENT (k=11, n=69) and results/sember/study_acc2/acc2_requests.jsonl D2 full history, EVAL long-history questions"
+ ],
+ "notes": [
+  "the three groups of panel (a) come from three different studies (recall from the long-history device and cloud runs, alert from StudyEARLY1, assistance from the oracle table); the alert bars have 95 percent bootstrap intervals in early1_results.json",
+  "panel (b) is a line plot with y limits from the data padded by 8 percent and the 3 s deadline line included, lower limit kept at 0 (data minimum 0.15 s), the tick label 3s marks the deadline",
+  "data span fraction of the plot height: {'Fig02_b': 0.888, 'Fig02_a_ytop': 1.45}",
+  "panel letter corners: {'Fig02_a': 'fixed position (0.04, 0.58) with white box', 'Fig02_b': 'middle-right'}",
+  "method caption: Why history and warm state matter. Panel (a) shows accuracy for recall with the device's recent window against the cloud's full history on 69 long-history questions, for alert as average precision at 0.5 s before the event, and for assistance on the 730 evaluation questions of the workload. Panel (b) shows the first-token time against the history length for a cold prefix that must be rebuilt, a prefix held warm in GPU memory, and one restore from host memory at 11k tokens, with the 3 s recall deadline marked. These are committed measurements and not system runs."
+ ],
+ "rows": [
+  {
+   "panel": "a",
+   "series": "Recall device",
+   "x": 0,
+   "value": 0.15942028985507245,
+   "cell": null,
+   "source": "results/sember/study_orin_rec/orin_rec_part2.jsonl RECENT (k=11, n=69) and results/sember/study_acc2/acc2_requests.jsonl D2 full history, EVAL long-history questions",
+   "seed": null,
+   "ci_lo": 0.09141824237574027,
+   "ci_hi": 0.263344818086953
+  },
+  {
+   "panel": "a",
+   "series": "Recall cloud",
+   "x": 0,
+   "value": 0.5362318840579711,
+   "cell": null,
+   "source": "results/sember/study_orin_rec/orin_rec_part2.jsonl RECENT (k=11, n=69) and results/sember/study_acc2/acc2_requests.jsonl D2 full history, EVAL long-history questions",
+   "seed": null,
+   "ci_lo": 0.41978406747961083,
+   "ci_hi": 0.6488581601307409
+  },
+  {
+   "panel": "a",
+   "series": "Alert (AP) device",
+   "x": 1,
+   "value": 0.6231251920248713,
+   "cell": null,
+   "source": "reports/figures/early1_results.json epg-2fps ALL, AP at 0.5 s before the event, 95 percent bootstrap interval; a different study (StudyEARLY1) from the other two groups",
+   "seed": null,
+   "ci_lo": 0.5621910476877867,
+   "ci_hi": 0.6886066055620624
+  },
+  {
+   "panel": "a",
+   "series": "Alert (AP) cloud",
+   "x": 1,
+   "value": 0.7196253727680781,
+   "cell": null,
+   "source": "reports/figures/early1_results.json epg-2fps ALL, AP at 0.5 s before the event, 95 percent bootstrap interval; a different study (StudyEARLY1) from the other two groups",
+   "seed": null,
+   "ci_lo": 0.6576369615221549,
+   "ci_hi": 0.7826022856063702
+  },
+  {
+   "panel": "a",
+   "series": "Assistance device",
+   "x": 2,
+   "value": 0.6150684931506849,
+   "cell": null,
+   "source": "oracle_fair_table_v2.json _v2_source.per_part.eval, 730 EVAL items of the ss2 workload",
+   "seed": null,
+   "ci_lo": 0.5780821917808219,
+   "ci_hi": 0.647945205479452
+  },
+  {
+   "panel": "a",
+   "series": "Assistance cloud",
+   "x": 2,
+   "value": 0.7123287671232876,
+   "cell": null,
+   "source": "oracle_fair_table_v2.json _v2_source.per_part.eval, 730 EVAL items of the ss2 workload",
+   "seed": null,
+   "ci_lo": 0.6767123287671233,
+   "ci_hi": 0.7438356164383562
+  }
+ ]
+}

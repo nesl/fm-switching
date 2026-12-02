@@ -140,3 +140,23 @@ Other files: LAYOUT.md (heights with captions), CHECKS.md, GALLERY.pdf and test/
 - **Outage timing.** The outage (14 recall devices disconnected for 300 s) starts at 622.0 s on seed 4 and at 741.0 s on seed 7 (both from the D347 placement rule). The post-reconnection window is 278 s on seed 4 and 159 s on seed 7. Each bar pair is within one seed: the outage cell is compared with the no-outage cell of the same trace and seed, never across seeds. The user ruled the 119 s offset between the two seeds acceptable (seed variation, not a confound). The bars average two seeds with different timing.
 - **Panel (d) tweaks.** The memory legend uses neutral grey swatches, Full memory (solid) and Half memory (hatched). It could not fit inside the panel at y top 100 without covering the + Evidence Full bar and its whisker, so it is appended at the right end of the row's shared legend row. X ticks are one line, Base, +Evid. and COVEX (bold), with the bars narrowed to 0.125 in each (0.30 of a group) so that the gap between +Evid. and COVEX is about 0.057 in. The y axis is 0 to 100. The Mooncake dashed lines are 1.5 pt. The panel (d) groups, rule and caveats are as in the v4.12 section.
 - **Layout.** All four plot boxes are equal, 1.20 x 1.15 in. The row is 6.91 x 1.826 in. The row caption is two sentences and merges the user's (a) and (d) wording.
+
+## v4.14 standalone panel set
+
+- **Panels.** Every panel is a standalone pgf, pdf and png in `panels/` with its own rows.json (seeds, cells or committed sources). Within a row all plot boxes have the same height and the same distance of 0.12 in from the file top, so they align when top-aligned in LaTeX (`panels/README.md` has the sizes). The row legends are written in LaTeX (see `test/mock.tex`).
+- **Fig 1.** Three-seed means, no error bars, whole-number labels (rows.json keeps the exact means), negative means as real bars left of zero, x axis 0 to 100 with a small negative range, a straight double-headed arrow from the best baseline mean to the COVEX mean with the ratio of means above it, legend inside at the lower right, x label Gain over on-device (responses) right-aligned. The box is 3.33 x 3.11 in and keeps 0.28 in free on the left for real citation numbers, which are wider than the [00] stubs.
+- **Fig 2 (a)** has its legend inside the axes (y top 1.45), with the panel letter in a white box at mid left.
+- **Fig 5 (b) to (d)** are means over seeds 4, 5 and 7 with per-seed minimum to maximum whiskers (negative gains drawn at zero, true values in rows.json), panel (a) stays seed 4.
+- **Fig 8 (a)** (the outage panel) draws both bars in the system colour, no outage solid and outage hatched, with no dots or error bars. **Fig06_d_memory** is the AppC1 data redrawn as a row panel. **Fig08_d** is exported with the letter (a) for the Fig 7 row, and **Fig11_b** has the same plot height.
+- **AppB_d** is the AppB3 data as a row panel (letter (d), no legend). AppB panels a to c were re-proportioned (plot widths 1.10, 1.15, 1.50 in) so the four AppB panels fit a row, and AppB_b is exported without its legend.
+- **Mock.** `test/mock.tex` and `test/mock.pdf` (acmart sigconf 10pt), page PNGs `test/mock_page-*.png`.
+- **Known failure of the 9.5 pt rule.** AppB_a to AppB_d keep the AppB text sizes (8.5 pt ticks, 9 pt labels) and AppB3_a keeps 7 pt.
+
+## v4.15 (fix round on v4.14 before merge, styling only except the teaser data)
+
+1. Fig01_teaser is now seed 4 only at 20 devices (ratio 2.7x), bar pitch 0.13 in, 3.33 x 2.27 in. The three-seed v4.14 teaser is kept as extras/Fig01_teaser_3seed.
+2. No error bars or whiskers in Fig05 (b) to (d), Fig08 (b) to (d) and Fig06_d_memory. Fig05 (b) to (d), Fig08 (b) to (d) and Fig06_d_memory are means of seeds 4, 5, 7. Fig08 (a) is the mean of seeds 4 and 7. Fig11 (b) is not a mean over seeds (one live and one emulated run per point, seed 4); it had no error bars and its live to emulated band is unchanged. Fig02 (a) keeps its error bars.
+3. Row panels have a 0.95 in plot box and are cropped 0.02 in above it. Y labels longer than the box are aligned with its top and run below it. Fig11 boxes are now 1.2025 in wide as in Fig08 (d).
+4. AppB_a to AppB_d use 9.5 and 10 pt text, with the legends of AppB_a and AppB_c above their axes and a common 0.34 in band above all four boxes. AppB3_a is unused (AppB_d replaces it).
+5. Fig06_d_memory has the ticks Full and Half under the x label Cloud memory.
+6. The Fig05 rows.json notes hold the means table of panels (b) to (d). The mock sets \vspace{-4pt} after each LaTeX legend line.
