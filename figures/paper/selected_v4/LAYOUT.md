@@ -11,7 +11,9 @@ Figure height is the drawn figure. Total height is the figure plus its caption a
 | Fig11_live | 3.33 in | 1.6 | 1.508 | 2.34 |
 | AppB_characterization | 7.0 in | 1.8 | 1.675 | 2.17 |
 | AppB3_ap_time | 3.33 in | 2.5 | 2.271 | 2.93 |
-| AppC1_half_memory | 3.33 in | 2.5 | 2.109 | 2.77 |
+| AppC_all_baselines | 3.33 in | 0 | 3.135 | 4.63 |
+| AppC1_half_memory | 3.33 in | 2.5 | 2.109 | 3.27 |
+| AppC2_policy_timeline | 7.0 in | 0 | 3.775 | 4.60 |
 
 Sum of the main-text figures (Fig 1, Fig 2, row 1, row 2, Fig 11) including captions: 13.60 in. Their figure heights alone sum to 9.78 in.
 

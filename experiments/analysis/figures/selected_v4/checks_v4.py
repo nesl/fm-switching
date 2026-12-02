@@ -12,7 +12,7 @@ from v4lib import F
 
 OUT = F.OUT
 V3 = os.path.join(os.path.dirname(os.path.dirname(OUT)), "paper", "selected_v3")
-STEMS = ["Fig01_teaser", "Fig02_accuracy_ttft", "Fig05_row_e2e_scale_deadline", "Fig08_row_outage_efficiency_ablation", "Fig11_live", "AppB_characterization", "AppB3_ap_time", "AppC1_half_memory"]
+STEMS = ["Fig01_teaser", "Fig02_accuracy_ttft", "Fig05_row_e2e_scale_deadline", "Fig08_row_outage_efficiency_ablation", "Fig11_live", "AppB_characterization", "AppB3_ap_time", "AppC_all_baselines", "AppC1_half_memory", "AppC2_policy_timeline"]
 R = {s: json.load(open(f"{OUT}/{s}.rows.json")) for s in STEMS}
 R3 = {os.path.basename(p)[:-len(".rows.json")]: json.load(open(p)) for p in glob.glob(V3 + "/*.rows.json")}
 lc = {k: v for k, v in json.load(open(f"{OUT}/_legend_check.json")).items() if k in STEMS}
@@ -39,13 +39,20 @@ pairs = [cmp("Fig05_row_e2e_scale_deadline", "a", "Fig05_e2e", "a", "Row 1 (a) v
          cmp("Fig08_row_outage_efficiency_ablation", "a", "Fig08_outage", "a", "Row 2 (a) vs v3 Fig08(a)"), cmp("Fig08_row_outage_efficiency_ablation", "b", "Fig09_useful_work", "a", "Row 2 (b) vs v3 Fig09(a)"),
          cmp("Fig11_live", "(b)", "Fig11_live", "(b)", "Fig 11 (b) vs v3"), cmp("Fig11_live", "(c)", "Fig11_live", "(c)", "Fig 11 (c) vs v3"),
          cmp("AppB_characterization", "a", "AppB1_history", "a", "App B (a) vs v3 AppB1"), cmp("AppB_characterization", "b", "AppB2_accuracy_latency", "a", "App B (b) vs v3 AppB2"),
-         cmp("AppB_characterization", "c", "AppB4_rebuild_shape", "a", "App B (c) vs v3 AppB4"), cmp("AppC1_half_memory", "a", "AppC1_half_memory", "a", "App C.1 vs v3"), cmp("AppB3_ap_time", "a", "AppB3_ap_time", "a", "App B.2 vs v3 AppB3"),
+         cmp("AppB_characterization", "c", "AppB4_rebuild_shape", "a", "App B (c) vs v3 AppB4"), cmp("AppB3_ap_time", "a", "AppB3_ap_time", "a", "App B.2 vs v3 AppB3"),
          cmp("Fig01_teaser", "a", "Fig01_teaser", "a", "Fig 1 vs v3")]
 L.append("## Check 1: values unchanged against selected_v3 rows.json\n\n| comparison | v4 values | matched in v3 | differing |\n|---|---|---|---|")
 p1 = True
 for lab, n4, nc, nb in pairs:
     p1 &= nb == 0 and nc > 0
     L.append(f"| {lab} | {n4} | {nc} | {nb} |")
+HOLD = json.load(open(os.path.join(OUT, "hold", "AppC2_policy_timeline.rows.json")))
+hv = {(r["panel"], str(r["series"]), str(r["x"])): str(r["value"]) for r in HOLD["rows"]}
+nv = {(r["panel"], str(r["series"]), str(r["x"])): str(r["value"]) for r in R["AppC2_policy_timeline"]["rows"] if r.get("kind") != "event"}
+bad_c2 = [k for k in nv if k in hv and nv[k] != hv[k]]
+miss_c2 = [k for k in hv if k not in nv]
+L.append(f"| App C.3 timeline vs the held version (queries, tier, admission, planner, first token) | {len(nv)} | {len(nv) - len([k for k in nv if k not in hv])} | {len(bad_c2)} (held rows missing: {len(miss_c2)}) |")
+p1 &= not bad_c2 and not miss_c2
 a2 = idx(R["Fig02_accuracy_ttft"]["rows"], "a")
 b3 = idx(R3["Fig02a_accuracy_by_type"]["rows"], "a")
 rec = ["Recall device", "Recall cloud", "Assistance device", "Assistance cloud"]
@@ -71,7 +78,7 @@ for k, v in sorted(lc.items()):
     L.append(f"- {k}: " + ", ".join(("shared row above the panels" if l.get("shared") else ("inside" if l["inside_axes"] else "above")) + f" (overlaps {l['overlaps']})" for l in v["legends"]))
 L.append(f"\nCheck 2: {'PASS' if p2 else 'FAIL'}\n")
 L.append("## Check 3: smallest text at final size\n")
-FLOOR = {"AppB3_ap_time": 7, "AppC1_half_memory": 7, "Fig02_accuracy_ttft": 9.5, "Fig05_row_e2e_scale_deadline": 9.5, "Fig08_row_outage_efficiency_ablation": 9.5}
+FLOOR = {"AppB3_ap_time": 7, "AppC1_half_memory": 9.5, "AppC_all_baselines": 9.5, "AppC2_policy_timeline": 9.5, "Fig02_accuracy_ttft": 9.5, "Fig05_row_e2e_scale_deadline": 9.5, "Fig08_row_outage_efficiency_ablation": 9.5}
 p3 = True
 for k, v in sorted(lc.items()):
     ok = v["min_fontsize"] is not None and v["min_fontsize"] >= FLOOR.get(k, 8.5) and not v["clipped_texts"] and v["bold_ours_ok"]
@@ -92,8 +99,8 @@ rep = open(f"{OUT}/test/compile_report.txt").read()
 p4 = "errors: []" in rep and "overfull boxes: []" in rep and "undefined citations: []" in rep and all(os.path.exists(f"{OUT}/{s}.{e}") for s in STEMS for e in ("pgf", "pdf", "png"))
 L.append("## Check 4: test document\n\n```\n" + rep + "```\nGALLERY.pdf is the compiled acmart sigconf 10pt document with lorem ipsum body text.\n\nCheck 4: " + ("PASS" if p4 else "FAIL") + "\n")
 # layout
-stated = {"Fig01_teaser": 2.0, "Fig02_accuracy_ttft": 1.6, "Fig05_row_e2e_scale_deadline": 1.6, "Fig08_row_outage_efficiency_ablation": 1.6, "Fig11_live": 1.6, "AppB_characterization": 1.8, "AppB3_ap_time": 2.5, "AppC1_half_memory": 2.5}
-width = {"Fig01_teaser": 3.33, "Fig02_accuracy_ttft": 3.33, "Fig05_row_e2e_scale_deadline": 7.0, "Fig08_row_outage_efficiency_ablation": 7.0, "Fig11_live": 3.33, "AppB_characterization": 7.0, "AppB3_ap_time": 3.33, "AppC1_half_memory": 3.33}
+stated = {"Fig01_teaser": 2.0, "Fig02_accuracy_ttft": 1.6, "Fig05_row_e2e_scale_deadline": 1.6, "Fig08_row_outage_efficiency_ablation": 1.6, "Fig11_live": 1.6, "AppB_characterization": 1.8, "AppB3_ap_time": 2.5, "AppC1_half_memory": 2.5, "AppC_all_baselines": 0, "AppC2_policy_timeline": 0}
+width = {"Fig01_teaser": 3.33, "Fig02_accuracy_ttft": 3.33, "Fig05_row_e2e_scale_deadline": 7.0, "Fig08_row_outage_efficiency_ablation": 7.0, "Fig11_live": 3.33, "AppB_characterization": 7.0, "AppB3_ap_time": 3.33, "AppC_all_baselines": 3.33, "AppC1_half_memory": 3.33, "AppC2_policy_timeline": 7.0}
 LY = ["# LAYOUT (heights in inches)\n", "Figure height is the drawn figure. Total height is the figure plus its caption at its column width in acmart sigconf 10pt, measured in LaTeX (`test/heights_in.json`, caption font and spacing of the class).\n",
       "| figure | width | stated height | drawn height | total with caption |", "|---|---|---|---|---|"]
 tot = 0

@@ -9,7 +9,7 @@ from PIL import Image
 
 OUT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../figures/paper/selected_v4"))
 PRE = r"\usepackage[T1]{fontenc}\usepackage{libertine}\usepackage[libertine]{newtxmath}\renewcommand{\cite}[1]{[00]}\providecommand\mathdefault[1]{#1}"
-ROWS = ["Fig05_row_e2e_scale_deadline", "Fig08_row_outage_efficiency_ablation"]
+ROWS = ["Fig05_row_e2e_scale_deadline", "Fig08_row_outage_efficiency_ablation", "AppC2_policy_timeline"]
 lay = json.load(open(f"{OUT}/panels/_layout.json"))
 
 

@@ -9,7 +9,7 @@ from PIL import Image
 import numpy as np
 
 OUT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../figures/paper/selected_v4"))
-STEMS = ["Fig01_teaser", "Fig02_accuracy_ttft", "Fig05_row_e2e_scale_deadline", "Fig08_row_outage_efficiency_ablation", "Fig11_live", "AppB_characterization", "AppB3_ap_time", "AppC1_half_memory"]
+STEMS = ["Fig01_teaser", "Fig02_accuracy_ttft", "Fig05_row_e2e_scale_deadline", "Fig08_row_outage_efficiency_ablation", "Fig11_live", "AppB_characterization", "AppB3_ap_time", "AppC_all_baselines", "AppC1_half_memory", "AppC2_policy_timeline"]
 PRE = r"\usepackage[T1]{fontenc}\usepackage{libertine}\usepackage[libertine]{newtxmath}\renewcommand{\cite}[1]{[00]}\providecommand\mathdefault[1]{#1}"
 
 

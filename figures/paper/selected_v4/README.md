@@ -18,7 +18,7 @@ Other files: LAYOUT.md (heights with captions), CHECKS.md, GALLERY.pdf and test/
 ## Per-figure details
 
 ### Fig01_teaser
-- seeds: [4], origin/main sha 60ce6d4f5, 15 source cells listed in the rows.
+- seeds: [4], origin/main sha f772cfc34, 15 source cells listed in the rows.
 - bars drawn: 13 (the label list); missing arms at n20 (not drawn, not zero): none
 - extra cells at the floor, in rows.json, not drawn: ['mooncake', 'mooncake-v2-dedup']
 - negative gains drawn at zero, true values in rows.json: ['AttentionStore', 'EDF', 'EDF + feasibility', 'SimpleStream', 'StreamScout', 'ECO-LLM', 'LMCache', 'KVFlow', 'Always-cloud FCFS', 'LLF']
@@ -27,7 +27,7 @@ Other files: LAYOUT.md (heights with captions), CHECKS.md, GALLERY.pdf and test/
 - method caption: x
 
 ### Fig02_accuracy_ttft
-- seeds: [4], origin/main sha 60ce6d4f5, 0 source cells listed in the rows.
+- seeds: [4], origin/main sha f772cfc34, 0 source cells listed in the rows.
 - the three groups of panel (a) come from three different studies (recall from the long-history device and cloud runs, alert from StudyEARLY1, assistance from the oracle table); the alert bars have 95 percent bootstrap intervals in early1_results.json
 - panel (b) is a line plot with y limits from the data padded by 8 percent and the 3 s deadline line included, lower limit kept at 0 (data minimum 0.15 s), the tick label 3s marks the deadline
 - data span fraction of the plot height: {'Fig02_b': 0.912}
@@ -35,7 +35,7 @@ Other files: LAYOUT.md (heights with captions), CHECKS.md, GALLERY.pdf and test/
 - method caption: Why history and warm state matter. Panel (a) shows accuracy for recall with the device's recent window against the cloud's full history on 69 long-history questions, for alert as average precision at 0.5 s before the event, and for assistance on the 730 evaluation questions of the workload. Panel (b) shows the first-token time against the history length for a cold prefix that must be rebuilt, a prefix held warm in GPU memory, and one restore from host memory at 11k tokens, with the 3 s recall deadline marked. These are committed measurements and not system runs.
 
 ### Fig05_row_e2e_scale_deadline
-- seeds: [4], origin/main sha 60ce6d4f5, 32 source cells listed in the rows.
+- seeds: [4], origin/main sha f772cfc34, 32 source cells listed in the rows.
 - fleet sizes with a negative gain: [20, 24]
 - panel (a) log axis; the confidence cascade line ends at minute 12.5 because no request submitted after that minute received a first token before the run ended
 - y limits are the data range padded by 8 percent, panel (b) keeps 0 as its lower limit because LLF points are drawn at zero
@@ -44,7 +44,7 @@ Other files: LAYOUT.md (heights with captions), CHECKS.md, GALLERY.pdf and test/
 - method caption: End-to-end behaviour, scaling and deadlines. Panel (a) shows the median first-token time of cloud requests in each minute on a 32-device fleet on a log axis with the 1 s alert and 3 s recall deadlines marked on the axis. Panel (b) shows the gain, the additional correct responses over device-only, as the fleet grows from 16 to 32 devices, with gains below the device-only configuration drawn at zero (LLF at 20 and 24 devices). Panel (c) shows the median first-token time against the fleet size with the same deadline lines. Panel (d) shows the gain on 16 devices as the recall deadline is relaxed, with the deployed 3 s deadline dotted. Single seed.
 
 ### Fig08_row_outage_efficiency_ablation
-- seeds: [4, 5, 7], origin/main sha 60ce6d4f5, 28 source cells listed in the rows.
+- seeds: [4, 5, 7], origin/main sha f772cfc34, 28 source cells listed in the rows.
 - panel (a) is seed 4 only; panels (b) and (c) use seeds 4, 5 and 7
 - the segment categories of panel (b) are a second line of the shared legend row, group labels are the tick labels 16 and 32 under the x label Number of devices
 - data span fraction of the plot height: {'Fig08_a': 0.862}
@@ -52,7 +52,7 @@ Other files: LAYOUT.md (heights with captions), CHECKS.md, GALLERY.pdf and test/
 - method caption: Outage, prefill efficiency and ablation. Panel (a) shows the gain, the additional correct responses over device-only, in each 30 s window of the 20-device outage run, where 14 recall devices lose their link from 622 s to 922 s. Panel (b) shows the prefill tokens offered to the engine on 16 and 32 devices as the mean over seeds 4, 5 and 7, with the per-seed range on the total, where the segments are on time, late or unused, and evidence preparation. Panel (c) shows the share of prompt tokens served from the cache. Panel (d) is reserved for the ablation. The tokens are engine-reported and the confidence cascade exhausted its 1,200 GPU-second harness budget at 32 devices on every seed.
 
 ### Fig11_live
-- seeds: [4], origin/main sha 60ce6d4f5, 12 source cells listed in the rows.
+- seeds: [4], origin/main sha f772cfc34, 12 source cells listed in the rows.
 - the 44.8 ms tick is labelled 45 for width
 - y limits are the data range padded by 8 percent, the legend row is set at 9.5 pt to fit the column
 - data span fraction of the plot height: {'Fig11_b': 0.862, 'Fig11_c': 0.862}
@@ -60,19 +60,23 @@ Other files: LAYOUT.md (heights with captions), CHECKS.md, GALLERY.pdf and test/
 - method caption: Live testbed against the emulated network at three round-trip times on a 16-device fleet. For each system the solid line joins the live runs and the dashed line joins the emulated runs of the same cells, with one translucent band between them. Panel (b) shows the gain, the additional correct responses over device-only, and panel (c) shows alert attainment. Single seed.
 
 ### AppB_characterization
-- seeds: [4], origin/main sha 60ce6d4f5, 0 source cells listed in the rows.
+- seeds: [4], origin/main sha f772cfc34, 0 source cells listed in the rows.
 - panel (c) legend reads Delay imposed on others and Rebuild time (series names in rows.json are the v3 names); panel (b) 3 s line is the recall deadline; panel (b) y limits are the data range padded by 8 percent
 - data span fraction of the plot height: {'AppB_b': 0.862}
 - panel letter corners: {'AppB_a': 'top-left', 'AppB_b': 'top-left', 'AppB_c': 'top-right'}
 - method caption: Workload characterization from committed measurements. Panel (a) shows accuracy on 69 long-history questions with the recent window and with full history, rising from 16% to 41% on the device and from 26% to 54% on the cloud. Panel (b) shows accuracy against first-token time, where a cold device pays 6.63 s with full history against the 3 s recall deadline and a warm recent window responds in 0.21 s. Panel (c) shows the delay a rebuild imposes on other jobs, a median of 13.6 s for a monolithic prefill against 3.0 s for 1024-token pieces. These are committed measurements.
 
 ### AppB3_ap_time
-- seeds: [4], origin/main sha 60ce6d4f5, 0 source cells listed in the rows.
+- seeds: [4], origin/main sha f772cfc34, 0 source cells listed in the rows.
 - method caption: Alert average precision against the time before the event for the cloud model and the device model on the same 300 driving clips at 2 frames per second, with 95 percent bootstrap intervals over source videos. This is a committed model-level measurement and not a system run. The cloud model has the higher average precision at every horizon.
 
 ### AppC1_half_memory
-- seeds: [4], origin/main sha 60ce6d4f5, 8 source cells listed in the rows.
-- method caption: Gain in correct responses over device-only on a 16-device fleet with the full accelerator memory and with half of it, where half means a 31,488 token KV pool and a 13.5 GiB host tier. Halving memory costs COVEX 18 responses and costs the baselines between minus 3 and plus 2, so COVEX keeps a lead of 36 against 22 for the best baseline. Single seed.
+- seeds: [4, 5, 7], origin/main sha f772cfc34, 24 source cells listed in the rows.
+- mean of seeds 4, 5 and 7 with the per-seed minimum to maximum range as whiskers
+- per-seed gains recomputed with figdata.cell_core from the n16 half-memory (B4) and full-memory (B1) cells and equal the s4, s5 and s7 B4 and B1 reports to the unit
+- half memory means a 31,488 token KV pool and a 13.5 GiB host tier; the full-memory bars are the n16 1x cells of the same three seeds from B1
+- cell choice: seed-7 half-memory cand-tl cell has no _d356 suffix; the full-memory COVEX cell of seed 4 is the _qp_actionfix cell, of seeds 5 and 7 the _qp_d356 cells; mooncake-v3 of seed 4 is the reused cell
+- method caption: x
 
 ## Open issues
 
@@ -89,7 +93,12 @@ Other files: LAYOUT.md (heights with captions), CHECKS.md, GALLERY.pdf and test/
 
 ## Fig 1 (n20 teaser, seed 4)
 
-- 13 bars from the label list, each from one committed cell listed in `cells_extra/b3a_n20.cells.txt` and `cells_extra/teaser_n20.cells.txt` (gains from `figdata.cell_core`, 15 cells scored through the guard, all valid). COVEX gains 67 and the best baseline Mooncake 25, so the arrow reads 2.7 times.
-- Negative gains (AttentionStore -1, EDF, EDF + feasibility, SimpleStream, StreamScout, ECO-LLM, LMCache, KVFlow, Always-cloud FCFS -2 each and LLF -3) are drawn at zero with their true values as labels and in rows.json. The caption says so.
-- Two extra cells at the floor are not in the owner's label list and are not drawn. They are mooncake (D356 original port, -2) and mooncake-v2-dedup (-2), recorded in rows.json as panel extra.
-- The bar pitch is 0.19 in so that 13 bars of 10 pt text fit. The legend is one row under the x axis. For seeds 4, 5 and 7 run `build_v4.py --seeds 4,5,7 --only Fig01_teaser` once the seed 5 and 7 cells of all 13 label arms exist on origin; the code already averages over seeds and draws the per-seed range as error bars, and `teaser_cells` maps the cell names to the other seeds.
+- 13 bars from the label list, each from one committed cell (cells in `cells_extra/b3a_n20.cells.txt` and `cells_extra/teaser_n20.cells.txt`, gains from `figdata.cell_core`, 15 cells scored through the guard, all valid). COVEX gains 67 and the best baseline Mooncake 25, so the arrow reads 2.7 times.
+- Negative gains are drawn at zero with their true values as labels and in rows.json, and the caption says so. Two extra cells at the floor, mooncake (D356 original port, -2) and mooncake-v2-dedup (-2), are not in the label list and are not drawn, they are in rows.json as panel extra.
+- Bar pitch 0.19 in. Legend as one row under the x axis. For seeds 4, 5 and 7 run `build_v4.py --seeds 4,5,7 --only Fig01_teaser` once all 13 label arms exist for seeds 5 and 7 on origin.
+
+## Appendix figures (v4.9)
+
+- **AppC_all_baselines (Fig C.1)**: Fig 1 style bars at 32 devices, COVEX and the 12 distinct baselines sorted by the three-seed mean gain (the two older Mooncake ports are not drawn and are in rows.json as panel extra). The mean and the two-sided 95 percent Student-t interval (t = 4.303, half-width t s / sqrt(3) over the three seed gains) are recomputed from the committed n32 main cells with `figdata.cell_core`, and the build fails if any per-seed gain, mean or interval differs from `research/d356_reports/n32_main_3seed.md`. They all equal it (per-seed to the unit, mean and interval to 0.1). Baselines at exactly the same gain on all three seeds have zero-width intervals because they sit at the device-only floor on every seed, which is not an exact measurement. Negative means are drawn at zero with their true values in rows.json. eco-llm-slo cells are the seed-4 re-run on the fixed harness tree, the seed-5 `_rerun` cell (the first seed-5 cell crashed) and the seed-7 cell. Stateful baselines are dark grey (Mooncake, LMCache, KVFlow, AttentionStore) and the other eight light grey, labels and cite keys as in Fig 1.
+- **AppC1_half_memory (Fig C.2)**: rebuilt with seeds 4, 5 and 7, mean bars with the per-seed minimum to maximum range as whiskers, full memory (n16 1x cells of B1) and half memory (n16 half-memory cells of B4, 31,488 token KV pool and 13.5 GiB host tier). The per-seed gains are recomputed with `figdata.cell_core` and equal the s4, s5 and s7 B1 and B4 reports to the unit (the build fails otherwise). Cell choices (`cells_extra/appc1_s57.cells.txt`): seed-7 half-memory COVEX cell has no `_d356` suffix, the seed-4 full-memory COVEX cell is `_qp_actionfix`, the seed 5 and 7 full-memory COVEX cells are `_qp_d356`, mooncake-v3 at seed 4 is the reused cell. Values: COVEX 43 against 24 at full memory and 35 against 24 at half memory.
+- **AppC2_policy_timeline (Fig C.3)**: the held one-window n32 seed-4 timeline (window 700 s to 880 s, chosen device, same rule), moved out of `hold/` into this folder (the held copy stays as it is). Same data: all 170 rows equal the held version. Lanes are separate axes of equal height with single-line horizontal labels, panel letters inside, 9.5 pt text, legends inside the lanes, event lines stop below the legends in lanes (a) to (c). The 3 s deadline is the dashed line and the 3s tick. Panels are in `panels/AppC2_a` to `AppC2_e`.

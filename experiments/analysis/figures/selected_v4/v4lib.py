@@ -109,8 +109,25 @@ SHORT = {
     "Fig11_live": "Gain, the additional correct responses over device-only, and alert attainment on the live testbed and the emulator at three round-trip times. COVEX keeps its lead at every round-trip time.",
     "AppB_characterization": "Accuracy with recent and full history, accuracy against first-token time, and rebuild delay by shape. Full history raises accuracy but a cold rebuild imposes long delays on other jobs.",
     "AppB3_ap_time": "Alert average precision against the time before the event. The cloud model is ahead of the device model at every horizon.",
-    "AppC1_half_memory": "Gain over device-only with full and with half memory. Halving memory costs COVEX 18 responses but it keeps its lead.",
+    "AppC1_half_memory": lambda rows: _appc1_short(rows),
+    "AppC_all_baselines": "Gain over device-only on 32 devices as the mean of three seeds with 95 percent Student-t intervals, COVEX against the 12 distinct baselines, with negative means drawn at zero and labelled. Baselines at the same gain on every seed have zero-width intervals because they sit at the device-only floor on all three seeds, not because the gain is known exactly.",
+    "AppC2_policy_timeline": lambda rows: _appc2_short(rows),
 }
+
+
+def _appc1_short(rows):
+    mean = {(r["series"], r["x"]): r["value"] for r in rows.rows if r.get("kind") == "mean"}
+    base = max(v for (a, k), v in mean.items() if k == "half" and a != "COVEX (ours)")
+    basef = max(v for (a, k), v in mean.items() if k == "full" and a != "COVEX (ours)")
+    return (f"Gain in correct responses over device-only on a 16-device fleet with the full memory and with half of it, as the mean of seeds 4, 5 and 7 with the per-seed range as whiskers. "
+            f"COVEX leads at half memory with {mean[('COVEX (ours)', 'half')]:.0f} against {base:.0f} for the best baseline, after {mean[('COVEX (ours)', 'full')]:.0f} against {basef:.0f} at full memory.")
+
+
+def _appc2_short(rows):
+    ev = {r["series"]: r["value"] for r in rows.rows if r.get("kind") == "event"}
+    peak = max(r["value"] for r in rows.rows if r["panel"] == "first token")
+    return (f"Policy timeline of COVEX on a 32-device fleet in a 180 s window of the seed-4 run, with the recall queries of one device, where COVEX believes its evidence is, the fleet admission decisions, the planner warms and the median first-token time against the dashed 3 s deadline. "
+            f"The planner starts warming at {ev['planner warms']:.0f} s, admission starts rejecting at {ev['admission rejects']:.0f} s and the first-token time peaks at {peak:.1f} s, within the deadline.")
 
 
 def _fig01_short(rows):
@@ -159,6 +176,7 @@ PANELS = {
     "Fig08_row_outage_efficiency_ablation": ("Fig08", ["a", "b", "c", "d_placeholder"], True),
     "Fig11_live": ("Fig11", ["b", "c"], True),
     "AppB_characterization": ("AppB", ["a", "b", "c"], False),
+    "AppC2_policy_timeline": ("AppC2", ["a", "b", "c", "d", "e"], False),
 }
 _PPADS = os.path.join(F.OUT, "_panel_pads.json")
 _PLAY = os.path.join(F.OUT, "panels", "_layout.json")
