@@ -225,18 +225,27 @@ def p_tokens(ax, rows, st, seeds_used, panel="b"):
     ax.set_xticklabels(["16\ndevices", "32\ndevices"])
     ax.set_ylabel("Prefill\ntokens (M)", labelpad=1)
     ax.set_xlim(-0.5, 1.65)
+    ax.set_ylim(0, 7.5)
+    ax.set_yticks([0, 2, 4, 6])
     sty(ax)
-    key = [Stripes([COLOR[a] for a in LEG_ORDER]), Patch(facecolor=LATE_GREY), Patch(facecolor="#E3E3E3", edgecolor="#4D4D4D", linewidth=0.6)]
-    for ym in [7.5 + 0.25 * i for i in range(30)]:
-        ax.set_ylim(0, ym)
-        ax.set_yticks([0, 2, 4, 6])
-        try:
-            legend_inside(ax.figure, ax, key, ["On time (system colour)", "Late or unused", "Preparation"], "tokens_key", ncol=1, hl=1.0, cs=0.5, locs=["upper left", "upper right"])
-            HEIGHT_LOG["Fig08_tokens_ymax"] = (7.5, round(ym, 1))
-            return
-        except NoFit:
-            continue
-    raise NoFit("tokens_key")
+    HEIGHT_LOG["Fig08_tokens_ymax"] = (7.5, 7.5)
+
+    def seg(c, a, key):
+        lo = {"ontime": 0.0, "late": st[(seeds_used[0], c, a)]["ontime"], "prep": 0.0}
+        v = {k: np.mean([st[(s, c, a)][k] for s in seeds_used]) / 1e6 for k in ("ontime", "late", "prep")}
+        b0 = {"ontime": 0.0, "late": v["ontime"], "prep": v["ontime"] + v["late"]}[key]
+        return b0, v[key]
+
+    def xof(gi, a):
+        return gi * 1.15 + (LEG_ORDER.index(a) - 1.5) * 0.2
+
+    b0, h0 = seg(16, "covex", "ontime")
+    ax.text(xof(0, "covex"), b0 + h0 / 2, "on time", rotation=90, ha="center", va="center", fontsize=FT, color="white")
+    b0, h0 = seg(32, "mooncake-v3", "late")
+    ax.text(xof(1, "mooncake-v3"), b0 + h0 / 2 + 0.05, "late or unused", rotation=90, ha="center", va="center", fontsize=FT, color="#222222")
+    b0, h0 = seg(32, "covex", "prep")
+    xp = xof(1, "covex")
+    ax.annotate("prep.", xy=(xp - 0.055, b0 + h0 / 2), xytext=(xp - 0.12, 6.7), ha="center", va="center", fontsize=FL, color="#222222", arrowprops=dict(arrowstyle="-", color="#222222", lw=0.6, shrinkA=1, shrinkB=0))
 
 
 def p_hit(ax, st, seeds_used):
@@ -327,7 +336,7 @@ def row2(seeds=None, stem="Fig08_row_outage_efficiency_ablation", H0=2.0):
         arm_row(fg)
         cap = ("Outage, prefill efficiency and ablation. "
                "Panel (a) shows the gain over device-only in each 30 s window of the 20-device outage run, where 14 recall devices lose their link from 622 s to 922 s. "
-               "Panel (b) shows the prefill tokens offered to the engine on 16 and 32 devices as the mean over seeds 4, 5 and 7, with the per-seed range on the total, where the solid colour is work for on-time responses, grey is work that arrived late or was not used, and the light tint with an outline is evidence preparation. "
+               "Panel (b) shows the prefill tokens offered to the engine on 16 and 32 devices as the mean over seeds 4, 5 and 7, with the per-seed range on the total, where the segments are labelled in the panel as on time, late or unused, and evidence preparation. "
                "Panel (c) shows the share of prompt tokens served from the cache. "
                "Panel (d) is reserved for the ablation. The tokens are engine-reported and the confidence cascade exhausted its 1,200 GPU-second harness budget at 32 devices on every seed.")
         return F.save(fg, stem, cap, rows, list(sd), notes=["panel (a) is seed 4 only; panels (b) and (c) use seeds 4, 5 and 7"])
@@ -414,17 +423,25 @@ def fig02(stem="Fig02_accuracy_ttft", H0=2.35):
         rows.add("b", "Host offload (11k tokens)", x, m_, source=f"{M.ENG1[3]} kind=query conc=1 state=host, n={len(v)}, 10th to 90th percentile {lo:.3f} to {hi:.3f}")
         b.axhline(3.0, color="#444", ls="--", lw=0.7)
         b.text(0.6, 3.15, "3s", fontsize=FL, va="bottom", ha="left", color="#444")
-        b.text(26.5, cold_end + 0.35, "Cold (rebuilt)", fontsize=FL, ha="right", va="bottom", color="#D55E00")
+        b.text(19.8, 5.45, "Cold (rebuilt)", fontsize=FL, ha="right", va="bottom", color="#D55E00")
         b.text(30.5, 0.8, "Warm in GPU", fontsize=FL, ha="right", va="bottom", color="#009E73")
-        b.text(30.5, 1.65, "Host offload,\n11k tokens", fontsize=FL, ha="right", va="bottom", color="#0072B2", linespacing=0.9)
         b.set_xlabel("History length (k tokens)", labelpad=1, loc="right")
         b.set_ylabel("First-token\ntime (s)", labelpad=1)
         b.set_xlim(0, 31)
         b.set_xticks([0, 10, 20, 30])
         sty(b)
-        b.set_ylim(0, 8.0)
-        b.set_yticks([0, 3, 6])
-        HEIGHT_LOG["Fig02_b_ymax"] = (8.0, 8.0)
+        hostleg = [Line2D([0], [0], color="#0072B2", marker="D", ms=6.5, mec="white", mew=0.8, ls="none")]
+        for ym in (8.0, 8.3, 8.6, 9.0):
+            b.set_ylim(0, ym)
+            b.set_yticks([0, 3, 6])
+            try:
+                legend_inside(fg, b, hostleg, ["Host offload,\n11k tokens"], "fig02b", hl=0.15, locs=["upper left"])
+                HEIGHT_LOG["Fig02_b_ymax"] = (8.0, ym)
+                break
+            except NoFit:
+                continue
+        else:
+            raise NoFit("fig02b")
         plabel(a, "(a)", 33)
         plabel(b, "(b)", 36)
         cap = ("Why history and warm state matter. "
