@@ -347,6 +347,21 @@ def p_tokens(ax, rows, st, seeds_used, panel="b"):
     ax.set_yticks([0, 3, 6])
     sty(ax)
 
+    def seg(c, a, key):
+        v = {k: np.mean([st[(s, c, a)][k] for s in seeds_used]) / 1e6 for k in ("ontime", "late", "prep")}
+        return {"ontime": 0.0, "late": v["ontime"], "prep": v["ontime"] + v["late"]}[key], v[key]
+
+    def xof(gi, a):
+        return gi * 1.15 + (LEG_ORDER.index(a) - 1.5) * 0.2
+
+    b0, h0 = seg(16, "covex", "ontime")
+    ax.text(xof(0, "covex"), b0 + h0 / 2, "on time", rotation=90, ha="center", va="center", fontsize=FT, color="white")
+    b0, h0 = seg(32, "mooncake-v3", "late")
+    ax.text(xof(1, "mooncake-v3"), b0 + h0 / 2 + 0.05, "late or unused", rotation=90, ha="center", va="center", fontsize=FT, color="#222222")
+    b0, h0 = seg(32, "covex", "prep")
+    xp = xof(1, "covex")
+    ax.annotate("prep.", xy=(xp - 0.055, b0 + h0 / 2), xytext=(xp - 0.12, 6.7), ha="center", va="center", fontsize=FL, color="#222222", arrowprops=dict(arrowstyle="-", color="#222222", lw=0.6, shrinkA=1, shrinkB=0))
+
 
 def p_hit(ax, st, seeds_used):
     w = 0.2
@@ -377,8 +392,8 @@ def row1(seeds, stem="Fig05_row_e2e_scale_deadline", H0=0):
         W = DOUBLE
         lefts, ws = geometry(W, [0.62, 0.52, 0.62, 0.52], 0.05)
         w = ws[0]
-        h = round(w / 1.65, 3)
-        bot, topm = 0.50, 0.44
+        h = 1.15
+        bot, topm = 0.50, 0.36
         H = bot + h + topm
         rows = Rows(stem, seeds)
         fg = F.fig(W, H)
@@ -402,7 +417,7 @@ def row1(seeds, stem="Fig05_row_e2e_scale_deadline", H0=0):
     return fit_height(build, 1.7)
 
 
-def row2(seeds=None, stem="Fig08_row_outage_efficiency_ablation", H0=0):
+def row2(seeds=None, stem="Fig08_row_outage_efficiency_ablation", H0=0, ablation=False, allow_missing=False, abl_seeds=(4, 5, 7), abl_legend="none", box_aspect=1.8, topm_row=0.36, box_h=1.15, abl_encoding="variants"):
     seeds4 = [4]
     sd = (4, 5, 7)
     st = uw_data(sd)
@@ -414,10 +429,10 @@ def row2(seeds=None, stem="Fig08_row_outage_efficiency_ablation", H0=0):
     def build(H):
         fonts(True)
         W = DOUBLE
-        lefts, ws = geometry(W, [0.52, 0.52, 0.55, 0.05], 0.05)
+        lefts, ws = geometry(W, [0.52, 0.52, 0.55, 0.55 if ablation else 0.05], 0.05)
         w = ws[0]
-        h = round(w / 1.8, 3)
-        bot, topm = 0.50, 0.78
+        h = box_h
+        bot, topm = 0.50, topm_row
         H = bot + h + topm
         rows = Rows(stem, list(sd))
         fg = F.fig(W, H)
@@ -428,23 +443,37 @@ def row2(seeds=None, stem="Fig08_row_outage_efficiency_ablation", H0=0):
         for (s, c_, a_), v in st.items():
             rows.add("b", a_, f"n{c_}", v["total"] / 1e6, cell=v["cell"], seed=s, ontime_tokens=v["ontime"], late_or_unused_tokens=v["late"], preparation_tokens=v["prep"], cache_hit_rate=v["hit"], budget_spent_gpu_s=v["gpu_spent"], budget_limit_gpu_s=v["gpu_limit"],
                      source="request.jsonl.gz prompt_tokens - cached_tokens (engine reported), split by opportunity link and the late set of outcomes.jsonl and cell.json rows")
-        d.set_xlim(0, 1)
-        d.set_ylim(0, 1)
-        d.add_patch(matplotlib.patches.Rectangle((0.0, 0.0), 1.0, 1.0, fill=False, ec="#777", lw=0.8, ls="--"))
-        d.text(0.5, 0.45, "Fig 10\nablation", ha="center", va="center", fontsize=FL, color="#555")
-        d.axis("off")
+        if ablation:
+            abl_notes = (p_ablation2 if abl_encoding == "variants" else p_ablation)(d, rows, abl_seeds, allow_missing)
+        else:
+            abl_notes = []
+            d.set_xlim(0, 1)
+            d.set_ylim(0, 1)
+            d.add_patch(matplotlib.patches.Rectangle((0.0, 0.0), 1.0, 1.0, fill=False, ec="#777", lw=0.8, ls="--"))
+            d.text(0.5, 0.45, "Fig 10\nablation", ha="center", va="center", fontsize=FL, color="#555")
+            d.axis("off")
         arm_handles_row(fg, 0.0, H, W)
         cat = [Stripes([COLOR[x] for x in LEG_ORDER]), Patch(facecolor=LATE_GREY), Patch(facecolor="#E3E3E3", edgecolor="#4D4D4D", linewidth=0.6)]
-        legend_row(fg, cat, ["On time (system colour)", "Late or unused", "Preparation"], 0.23, H, W)
-        for ax, s, t in ((a, "(a)", "Fig08_a"), (b, "(b)", "Fig08_b"), (c, "(c)", "Fig08_c")):
+        if ablation and abl_legend == "row":
+            cat = [Patch(facecolor=ABL_COL[k], edgecolor=ABL_EDGE[k], linewidth=0.6, hatch=ABL_HATCH[k]) for k in ABL_ORDER]
+            legend_row(fg, cat, [ABL_LABELS[k] for k in ABL_ORDER], 0.23, H, W)
+        if ablation and abl_legend == "inside":
+            hs_a = [Patch(facecolor=ABL_COL[k], edgecolor=ABL_EDGE[k], linewidth=0.6, hatch=ABL_HATCH[k]) for k in ABL_ORDER]
+            try:
+                legend_inside(fg, d, hs_a, [ABL_LABELS[k] for k in ABL_ORDER], "Fig08_d_legend", ncol=1, locs=["upper right"])
+            except NoFit:
+                abl_notes.append("DRAFT: the three-entry legend does not fit inside panel (d) without overlapping bars, legend omitted")
+                d.set_ylim(0, d.get_ylim()[1])
+        for ax, s, t in ((a, "(a)", "Fig08_a"), (b, "(b)", "Fig08_b"), (c, "(c)", "Fig08_c")) + ((d, "(d)", "Fig08_d"),) if ablation else ((a, "(a)", "Fig08_a"), (b, "(b)", "Fig08_b"), (c, "(c)", "Fig08_c")):
             letter(ax, s, t)
-        d.annotate("(d)", xy=(0.04, 0.96), xycoords="axes fraction", fontsize=FP, fontweight="bold", ha="left", va="top")
+        if not ablation:
+            d.annotate("(d)", xy=(0.04, 0.96), xycoords="axes fraction", fontsize=FP, fontweight="bold", ha="left", va="top")
         cap = ("Outage, prefill efficiency and ablation. "
                "Panel (a) shows the gain, the additional correct responses over device-only, in each 30 s window of the 20-device outage run, where 14 recall devices lose their link from 622 s to 922 s. "
                "Panel (b) shows the prefill tokens offered to the engine on 16 and 32 devices as the mean over seeds 4, 5 and 7, with the per-seed range on the total, where the segments are on time, late or unused, and evidence preparation. "
                "Panel (c) shows the share of prompt tokens served from the cache. "
                "Panel (d) is reserved for the ablation. The tokens are engine-reported and the confidence cascade exhausted its 1,200 GPU-second harness budget at 32 devices on every seed.")
-        return F.save(fg, stem, cap, rows, list(sd), notes=["panel (a) is seed 4 only; panels (b) and (c) use seeds 4, 5 and 7", "the segment categories of panel (b) are a second line of the shared legend row, group labels are the tick labels 16 and 32 under the x label Number of devices", f"data span fraction of the plot height: { {k: v for k, v in SPAN_LOG.items() if k.startswith('Fig08')} }", f"panel letter corners: { {k: v for k, v in LETTER_LOG.items() if k.startswith('Fig08')} }"])
+        return F.save(fg, stem, cap, rows, list(sd), notes=abl_notes + ["panel (a) is seed 4 only; panels (b) and (c) use seeds 4, 5 and 7", "the segment categories of panel (b) are labelled directly in the bars (on time, late or unused, prep. with a leader line), group labels are the tick labels 16 and 32 under the x label Number of devices", f"data span fraction of the plot height: { {k: v for k, v in SPAN_LOG.items() if k.startswith('Fig08')} }", f"panel letter corners: { {k: v for k, v in LETTER_LOG.items() if k.startswith('Fig08')} }"])
     build.__name__ = stem
     return fit_height(build, 1.9)
 
@@ -459,8 +488,8 @@ def fig02(stem="Fig02_accuracy_ttft", H0=0):
         fonts(True)
         W = SINGLE
         lefts, ws = geometry(W, [0.50, 0.55], 0.05, widths=[1.13, 1.10])
-        h = 0.70
-        bot, topm = 0.52, 0.58
+        h = 1.20
+        bot, topm = 0.52, 0.34
         H = bot + h + topm
         rows = Rows(stem, [4], sources=[])
         fg = F.fig(W, H)
@@ -527,7 +556,19 @@ def fig02(stem="Fig02_accuracy_ttft", H0=0):
         b.text(14.3, 3.6, "Cold\n(rebuilt)", fontsize=FL, ha="right", va="bottom", color="#D55E00", linespacing=0.95)
         b.text(30.5, 0.95, "Warm\nin GPU", fontsize=FL, ha="right", va="bottom", color="#009E73", linespacing=0.95)
         legend_row(fg, [Patch(color=DEV_C), Patch(color=CLOUD_C)], ["Device VLM (4B)", "Cloud VLM (32B)"], 0.0, H, W)
-        legend_row(fg, [Line2D([0], [0], color="#0072B2", marker="D", ms=6.5, mec="white", mew=0.8, ls="none")], ["Host offload (11k tokens)"], 0.23, H, W)
+        host_key = [Line2D([0], [0], color="#0072B2", marker="D", ms=6.5, mec="white", mew=0.8, ls="none")]
+        y0 = b.get_ylim()[1]
+        for ym in [y0 + 0.2 * i for i in range(0, 40)]:
+            b.set_ylim(0, ym)
+            b.set_yticks([0, 3, 6])
+            try:
+                legend_inside(fg, b, host_key, ["Host offload\n(11k tokens)"], "fig02b", hl=0.15, fs=FT, locs=["upper left"])
+                break
+            except NoFit:
+                continue
+        else:
+            raise NoFit("fig02b")
+        SPAN_LOG["Fig02_b"] = round(float((7.84 - 0.15) / ym), 3)
         letter(a, "(a)", "Fig02_a")
         letter(b, "(b)", "Fig02_b")
         cap = ("Why history and warm state matter. "
@@ -596,7 +637,7 @@ def appb(stem="AppB_characterization", H0=0):
         fonts(False)
         W = DOUBLE
         lefts, ws = geometry(W, [0.60, 0.58, 0.58], 0.0, widths=[1.40, 1.95, 1.85])
-        h = 1.12
+        h = 1.30
         bot, topm = 0.58, 0.40
         H = bot + h + topm
         rows = Rows(stem, [4], sources=[])
@@ -670,7 +711,7 @@ def appb(stem="AppB_characterization", H0=0):
         else:
             raise NoFit("appb_a")
         hs = [Patch(color=DEV_C), Patch(color=CLOUD_C), Line2D([0], [0], marker="^", color="w", mfc="white", mec="#555", ms=5), Line2D([0], [0], marker="o", color="w", mfc="white", mec="#555", ms=5), Line2D([0], [0], marker="o", color="w", mfc="#555", mec="#555", ms=5)]
-        lb = V.legend_in(fg, b, hs, ["Device", "Cloud", "Full history", "Recent window", "Warm (filled)"], tag="appb_b", ncol=3, hl=1.2, cs=0.8, lsp=0.2, fs=FL, locs=["upper right", "upper left", "lower right"], row_fallback=True)
+        lb = b.legend(hs, ["Device", "Cloud", "Full history", "Recent window", "Warm (filled)"], loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=5, fontsize=FL, labelspacing=0.2, handlelength=1.2, handletextpad=0.3, columnspacing=0.8, borderpad=0.2, frameon=False, borderaxespad=0.1)
         for yc in (16, 18, 20, 23, 26, 30, 34, 38, 44):
             c.set_ylim(0, yc)
             c.set_yticks([0, 5, 10, 15])
@@ -1047,3 +1088,148 @@ def appc2(seeds=(4,), stem="AppC2_policy_timeline", win=(700.0, 880.0)):
     for ax, s, t in zip(axs, "abcde", ["AppC2_" + x for x in "abcde"]):
         letter(ax, f"({s})", t)
     return F.save(fg, stem, "x", rows, [seed], notes=[f"device {dev} has the most recall queries ({cnt[dev]}) in the window", "window 700 s to 880 s of the seed-4 n32 COVEX cell, chosen because it holds the largest first-token peak of the run and contains the first keep-warm actions and a cluster of admission rejects (unchanged from the held version)", "lanes are separate axes of equal height, labels are single line", "the late and rejected queries are answered by the device; hold actions are not logged individually so they are not shown; the dashed line is the 3 s recall deadline", f"data span fraction of the plot height, lane (e): {span:.3f}", f"first-token peak {ttp[1]:.2f} s at {ttp[0]:.0f} s", f"events: planner warms at {first_warm:.0f} s, admission rejects at {min(rejs):.0f} s"]), H
+
+
+# ---------------------------------------------------------------- ablation panel (Fig 8 (d), draft)
+ABL_LABELS = {"covex-v6-base": "Base", "covex-v6-fair-final": "+ Evidence", "covex-v6-fair-final-cand-tl": "COVEX (ours)"}
+ABL_HATCH = {"covex-v6-base": "////", "covex-v6-fair-final": None, "covex-v6-fair-final-cand-tl": None}
+ABL_ORDER = ["covex-v6-base", "covex-v6-fair-final", "covex-v6-fair-final-cand-tl"]
+ABL_COL = {"covex-v6-base": "#DCE7F8", "covex-v6-fair-final": "#8FB0EA", "covex-v6-fair-final-cand-tl": "#2a6fdb"}
+ABL_EDGE = {"covex-v6-base": "#2a6fdb", "covex-v6-fair-final": "#2a6fdb", "covex-v6-fair-final-cand-tl": "#2a6fdb"}
+ABL_MEM = [("full", "Full", "L3"), ("half", "Half", "kv0.5r_h0.5_L3")]
+# caption sentence for the ablation, the default is the user's wording and is not to be edited here; the alternative follows the component diffs (the residency belief enters at p0b, so only in the COVEX bar)
+ABL_CAPTION_DEFAULT = "Evidence management comprises warm-ahead materialization, the residency belief, deficit-weighted valuation and the counterfactual evidence planner."
+ABL_CAPTION_ALT = "The middle bar adds warm-ahead materialization with its pricing, deficit-weighted ordering and the counterfactual evidence planner, and the COVEX bar adds the residency belief with booking, load-aware admission and the touch latch."
+ABL_CAPTION = ABL_CAPTION_DEFAULT
+
+
+def abl_cell(arm, seed, mem_tag):
+    sfx = "_qp_d356" if arm == "covex-v6-fair-final-cand-tl" else "_d356"
+    return f"{arm}_n32_s{seed}_1200s_h27_3t_{mem_tag}_epg_rq30{sfx}"
+
+
+def abl_data(seeds, allow_missing):
+    """gain over the device-only floor of the same seed (figdata.cell_core through fdata.score, which refuses a cell with err, run_valid false or digests_equal false)."""
+    load_extra("ablation_n32.cells.txt")
+    out, missing = {}, []
+    for mem, _, tag in ABL_MEM:
+        for arm in ABL_ORDER + ["mooncake-v3"]:
+            for s in seeds:
+                name = f"mooncake-v3_n32_s{s}_1200s_h27_3t_{tag}_epg_rq30_d356" if arm == "mooncake-v3" else abl_cell(arm, s, tag)
+                try:
+                    out[(mem, arm, s)] = (fdata.score(name)["gain"], name)
+                except FileNotFoundError:
+                    missing.append(name)
+    if missing and not allow_missing:
+        raise RuntimeError("ablation cells missing on origin/main: " + ", ".join(missing))
+    return out, missing
+
+
+def p_ablation(ax, rows, seeds, allow_missing=False):
+    data, missing = abl_data(seeds, allow_missing)
+    w = 0.27
+    tops = []
+    nodata = []
+    for gi, (mem, lab, tag) in enumerate(ABL_MEM):
+        for k, arm in enumerate(ABL_ORDER):
+            vals = [data[(mem, arm, s)][0] for s in seeds if (mem, arm, s) in data]
+            for s in seeds:
+                if (mem, arm, s) in data:
+                    rows.add("d", ABL_LABELS[arm], mem, data[(mem, arm, s)][0], cell=data[(mem, arm, s)][1], seed=s, metric="gain over device-only at n32 (true value; drawn at zero when negative)")
+            if not vals:
+                nodata.append(f"{ABL_LABELS[arm]} {mem}")
+                continue
+            m, lo, hi = float(np.mean(vals)), min(vals), max(vals)
+            rows.add("summary_d", ABL_LABELS[arm], mem, m, kind="mean", range_lo=lo, range_hi=hi, n=len(vals), source="mean over the available seeds, whiskers are the per-seed minimum and maximum")
+            md, lod, hid = max(m, 0), max(lo, 0), max(hi, 0)
+            x = gi + (k - 1) * w
+            ax.bar(x, md, width=w * 0.92, color=ABL_COL[arm], edgecolor=ABL_EDGE[arm], linewidth=0.6, hatch=ABL_HATCH[arm])
+            if hid > lod:
+                ax.errorbar(x, md, yerr=[[md - lod], [hid - md]], color="k", lw=0.5, capsize=1)
+            tops.append(hid)
+        mv = [data[(mem, "mooncake-v3", s)][0] for s in seeds if (mem, "mooncake-v3", s) in data]
+        for s in seeds:
+            if (mem, "mooncake-v3", s) in data:
+                rows.add("d", "Mooncake", mem, data[(mem, "mooncake-v3", s)][0], cell=data[(mem, "mooncake-v3", s)][1], seed=s, metric="gain over device-only at n32, reference line")
+        if mv:
+            mm = float(np.mean(mv))
+            ax.hlines(mm, gi - 1.5 * w, gi + 1.5 * w, color=COLOR["mooncake-v3"], ls="--", lw=1.2, zorder=5)
+            rows.add("summary_d", "Mooncake", mem, mm, kind="mean", n=len(mv), source="three-seed mean of the mooncake-v3 n32 cells")
+            tops.append(mm)
+        else:
+            nodata.append(f"Mooncake {mem}")
+            ax.text(0.98, 0.97, "no Mooncake\ncell (half)", transform=ax.transAxes, fontsize=FT, color=COLOR["mooncake-v3"], ha="right", va="top", zorder=6, linespacing=0.9)
+    ax.set_xlim(-0.6, 1.6)
+    ax.set_xticks([0, 1])
+    ax.set_xticklabels([m[1] for m in ABL_MEM])
+    ax.set_xlabel("Memory", labelpad=1)
+    ax.set_ylabel("Gain (responses)", labelpad=3)
+    top = max(tops) * (1.15 if not any(n.startswith("Mooncake") for n in nodata) else 1.4) if tops else 1.0
+    ax.set_ylim(0, top)
+    ax.set_yticks(nice_ticks(0, top)[:4])
+    sty(ax)
+    return [f"ablation panel (d): cells missing on origin/main (draft, bars not drawn): {missing}" if missing else "ablation panel (d): all cells present",
+            "ablation bars are means over the available seeds with the per-seed minimum to maximum as whiskers (not a confidence interval); negative means are drawn at zero", f"ablation bars without data: {nodata}"]
+
+
+def p_ablation2(ax, rows, seeds, allow_missing=False):
+    """Fig 8 (d), variants on the x axis (Base, + Evidence, COVEX), two bars per variant (Full solid, Half light with hatch), Mooncake as two dashed lines (full and half memory value)."""
+    data, missing = abl_data(seeds, allow_missing)
+    w = 0.38
+    FULL_C, HALF_C = "#2a6fdb", "#C9D9F5"
+    tops, nodata = [], []
+    bar_x = {"full": [], "half": []}
+    for k, arm in enumerate(ABL_ORDER):
+        for mi, (mem, lab, tag) in enumerate(ABL_MEM):
+            vals = [data[(mem, arm, s)][0] for s in seeds if (mem, arm, s) in data]
+            for s in seeds:
+                if (mem, arm, s) in data:
+                    rows.add("d", ABL_LABELS[arm], mem, data[(mem, arm, s)][0], cell=data[(mem, arm, s)][1], seed=s, metric="gain over device-only at n32 (true value; drawn at zero when negative)")
+            x = k + (mi - 0.5) * w
+            bar_x[mem].append(x)
+            if not vals:
+                nodata.append(f"{ABL_LABELS[arm]} {mem}")
+                continue
+            m, lo, hi = float(np.mean(vals)), min(vals), max(vals)
+            rows.add("summary_d", ABL_LABELS[arm], mem, m, kind="mean", range_lo=lo, range_hi=hi, n=len(vals), source="mean over the available seeds, whiskers are the per-seed minimum and maximum")
+            md, lod, hid = max(m, 0), max(lo, 0), max(hi, 0)
+            if mem == "full":
+                ax.bar(x, md, width=w * 0.94, color=FULL_C, lw=0)
+            else:
+                ax.bar(x, md, width=w * 0.94, color=HALF_C, edgecolor=FULL_C, linewidth=0.6, hatch="////")
+            if hid > lod:
+                ax.errorbar(x, md, yerr=[[md - lod], [hid - md]], color="k", lw=0.5, capsize=1)
+            tops.append(hid)
+    for mem, lab, tag in ABL_MEM:
+        mv = [data[(mem, "mooncake-v3", s)][0] for s in seeds if (mem, "mooncake-v3", s) in data]
+        for s in seeds:
+            if (mem, "mooncake-v3", s) in data:
+                rows.add("d", "Mooncake", mem, data[(mem, "mooncake-v3", s)][0], cell=data[(mem, "mooncake-v3", s)][1], seed=s, metric="gain over device-only at n32, reference line")
+        if mv:
+            mm = float(np.mean(mv))
+            rows.add("summary_d", "Mooncake", mem, mm, kind="mean", n=len(mv), source="mean of the mooncake-v3 n32 cells of this memory setting")
+            ax.hlines(mm, min(bar_x[mem]) - w * 0.47, max(bar_x[mem]) + w * 0.47, color=COLOR["mooncake-v3"], ls="--", lw=1.2, zorder=5)
+            tops.append(mm)
+        else:
+            nodata.append(f"Mooncake {mem}")
+    ax.set_xlim(-0.55, 2.55)
+    ax.set_xticks([0, 1, 2])
+    ax.set_xticklabels(["Base", "\n+ Evidence", "COVEX"])
+    ax.get_xticklabels()[2].set_fontweight("bold")
+    ax.set_ylabel("Gain (responses)", labelpad=3)
+    sty(ax)
+    top0 = max(tops) * 1.12 if tops else 1.0
+    hs = [Patch(facecolor=FULL_C, linewidth=0), Patch(facecolor=HALF_C, edgecolor=FULL_C, linewidth=0.6, hatch="////")]
+    for k in range(0, 40):
+        top = top0 * (1 + 0.05 * k)
+        ax.set_ylim(0, top)
+        ax.set_yticks(nice_ticks(0, top)[:4])
+        try:
+            legend_inside(ax.figure, ax, hs, ["Full", "Half"], "Fig08_d_legend", ncol=1, hl=1.0, locs=["upper left"])
+            break
+        except NoFit:
+            continue
+    else:
+        raise NoFit("Fig08_d_legend")
+    return [f"ablation panel (d): cells missing on origin/main (draft, bars not drawn): {missing}" if missing else "ablation panel (d): all cells present",
+            "ablation bars are means over the available seeds with the per-seed minimum to maximum as whiskers (not a confidence interval); negative means are drawn at zero; x ticks are the variants Base, + Evidence (lowered one line) and COVEX (ours), two bars per variant (Full solid, Half light with hatch), Mooncake dashed lines at its full and half memory value", f"ablation bars without data: {nodata}"]

@@ -1,19 +1,19 @@
 {
  "figure": "Fig02_accuracy_ttft",
- "origin_main_sha": "f772cfc3458cf876856aabaf4ad0a46db12eaedd",
+ "origin_main_sha": "596584260a5e60f0aae8bd44e27ae40f51db4ded",
  "seeds": [
   4
  ],
  "size_in": [
   3.226,
-  1.631
+  1.891
  ],
  "font": "Libertinus Serif",
  "notes": [
   "the three groups of panel (a) come from three different studies (recall from the long-history device and cloud runs, alert from StudyEARLY1, assistance from the oracle table); the alert bars have 95 percent bootstrap intervals in early1_results.json",
   "panel (b) is a line plot with y limits from the data padded by 8 percent and the 3 s deadline line included, lower limit kept at 0 (data minimum 0.15 s), the tick label 3s marks the deadline",
-  "data span fraction of the plot height: {'Fig02_b': 0.912}",
-  "panel letter corners: {'Fig02_a': 'top-left with white box', 'Fig02_b': 'top-left with white box'}",
+  "data span fraction of the plot height: {'Fig02_b': 0.849}",
+  "panel letter corners: {'Fig02_a': 'top-left', 'Fig02_b': 'middle-right'}",
   "method caption: Why history and warm state matter. Panel (a) shows accuracy for recall with the device's recent window against the cloud's full history on 69 long-history questions, for alert as average precision at 0.5 s before the event, and for assistance on the 730 evaluation questions of the workload. Panel (b) shows the first-token time against the history length for a cold prefix that must be rebuilt, a prefix held warm in GPU memory, and one restore from host memory at 11k tokens, with the 3 s recall deadline marked. These are committed measurements and not system runs."
  ],
  "texts": [
@@ -56,9 +56,9 @@
   "3s",
   "6s",
   "6s",
+  "Host offload\n(11k tokens)",
   "Device VLM (4B)",
-  "Cloud VLM (32B)",
-  "Host offload (11k tokens)"
+  "Cloud VLM (32B)"
  ],
  "rows": [
   {

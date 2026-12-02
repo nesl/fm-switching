@@ -32,9 +32,9 @@ Check 1: PASS
 - AppC2_policy_timeline: inside (overlaps 0), inside (overlaps 0), inside (overlaps 0)
 - AppC_all_baselines: shared row above the panels (overlaps 0)
 - Fig01_teaser: shared row above the panels (overlaps 0)
-- Fig02_accuracy_ttft: shared row above the panels (overlaps 0), shared row above the panels (overlaps 0)
+- Fig02_accuracy_ttft: inside (overlaps 0), shared row above the panels (overlaps 0)
 - Fig05_row_e2e_scale_deadline: shared row above the panels (overlaps 0)
-- Fig08_row_outage_efficiency_ablation: shared row above the panels (overlaps 0), shared row above the panels (overlaps 0)
+- Fig08_row_outage_efficiency_ablation: shared row above the panels (overlaps 0)
 - Fig11_live: shared row above the panels (overlaps 0)
 
 Check 2: PASS
