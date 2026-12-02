@@ -151,3 +151,12 @@ Other files: LAYOUT.md (heights with captions), CHECKS.md, GALLERY.pdf and test/
 - **AppB_d** is the AppB3 data as a row panel (letter (d), no legend). AppB panels a to c were re-proportioned (plot widths 1.10, 1.15, 1.50 in) so the four AppB panels fit a row, and AppB_b is exported without its legend.
 - **Mock.** `test/mock.tex` and `test/mock.pdf` (acmart sigconf 10pt), page PNGs `test/mock_page-*.png`.
 - **Known failure of the 9.5 pt rule.** AppB_a to AppB_d keep the AppB text sizes (8.5 pt ticks, 9 pt labels) and AppB3_a keeps 7 pt.
+
+## v4.15 (fix round on v4.14 before merge, styling only except the teaser data)
+
+1. Fig01_teaser is now seed 4 only at 20 devices (ratio 2.7x), bar pitch 0.13 in, 3.33 x 2.27 in. The three-seed v4.14 teaser is kept as extras/Fig01_teaser_3seed.
+2. No error bars or whiskers in Fig05 (b) to (d), Fig08 (b) to (d) and Fig06_d_memory. Fig05 (b) to (d), Fig08 (b) to (d) and Fig06_d_memory are means of seeds 4, 5, 7. Fig08 (a) is the mean of seeds 4 and 7. Fig11 (b) is not a mean over seeds (one live and one emulated run per point, seed 4); it had no error bars and its live to emulated band is unchanged. Fig02 (a) keeps its error bars.
+3. Row panels have a 0.95 in plot box and are cropped 0.02 in above it. Y labels longer than the box are aligned with its top and run below it. Fig11 boxes are now 1.2025 in wide as in Fig08 (d).
+4. AppB_a to AppB_d use 9.5 and 10 pt text, with the legends of AppB_a and AppB_c above their axes and a common 0.34 in band above all four boxes. AppB3_a is unused (AppB_d replaces it).
+5. Fig06_d_memory has the ticks Full and Half under the x label Cloud memory.
+6. The Fig05 rows.json notes hold the means table of panels (b) to (d). The mock sets \vspace{-4pt} after each LaTeX legend line.

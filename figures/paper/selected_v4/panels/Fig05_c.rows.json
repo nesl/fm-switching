@@ -1,7 +1,7 @@
 {
  "panel_file": "Fig05_c",
  "figure": "Fig05_row_e2e_scale_deadline",
- "origin_main_sha": "4fee9a26336a0244effdae9b63ac8a45052ee9b0",
+ "origin_main_sha": "b06fa222de7372c5d38aadf935df491929e0871e",
  "seeds": [
   4,
   5,
@@ -61,13 +61,30 @@
   "cell.json score via figdata.cell_core (canon D209)"
  ],
  "notes": [
-  "panel (a), the first-token time over a run, is seed 4 only; panels (b) to (d) are means over seeds 4, 5 and 7 with the per-seed minimum to maximum as whiskers (n16 seed 4 is the _qp_actionfix cell and the reused mooncake-v3 cell, seeds 5 and 7 are _qp_d356 and _d356 cells)",
+  "mean of seeds 4, 5, 7; means only, no error bars",
+  "means table panel (c) confidence-cascade devices 16 median first-token time s, seeds 4, 5, 7 = 0.282, 0.283, 0.299, mean 0.288",
+  "means table panel (c) confidence-cascade devices 20 median first-token time s, seeds 4, 5, 7 = 0.613, 0.501, 0.533, mean 0.549",
+  "means table panel (c) confidence-cascade devices 24 median first-token time s, seeds 4, 5, 7 = 2.839, 1.559, 52.940, mean 19.113",
+  "means table panel (c) confidence-cascade devices 32 median first-token time s, seeds 4, 5, 7 = 107.805, 198.779, 169.571, mean 158.718",
+  "means table panel (c) mooncake-v3 devices 16 median first-token time s, seeds 4, 5, 7 = 0.662, 0.483, 0.440, mean 0.528",
+  "means table panel (c) mooncake-v3 devices 20 median first-token time s, seeds 4, 5, 7 = 1.519, 1.456, 1.474, mean 1.483",
+  "means table panel (c) mooncake-v3 devices 24 median first-token time s, seeds 4, 5, 7 = 2.721, 2.633, 2.615, mean 2.656",
+  "means table panel (c) mooncake-v3 devices 32 median first-token time s, seeds 4, 5, 7 = 3.631, 3.628, 3.723, mean 3.661",
+  "means table panel (c) llf devices 16 median first-token time s, seeds 4, 5, 7 = 0.486, 0.437, 0.430, mean 0.451",
+  "means table panel (c) llf devices 20 median first-token time s, seeds 4, 5, 7 = 1.051, 1.006, 0.983, mean 1.013",
+  "means table panel (c) llf devices 24 median first-token time s, seeds 4, 5, 7 = 1.645, 1.675, 1.550, mean 1.623",
+  "means table panel (c) llf devices 32 median first-token time s, seeds 4, 5, 7 = 2.059, 2.037, 2.049, mean 2.049",
+  "means table panel (c) covex devices 16 median first-token time s, seeds 4, 5, 7 = 0.368, 0.353, 0.337, mean 0.353",
+  "means table panel (c) covex devices 20 median first-token time s, seeds 4, 5, 7 = 0.383, 0.371, 0.368, mean 0.374",
+  "means table panel (c) covex devices 24 median first-token time s, seeds 4, 5, 7 = 0.394, 0.398, 0.398, mean 0.396",
+  "means table panel (c) covex devices 32 median first-token time s, seeds 4, 5, 7 = 0.499, 0.444, 0.426, mean 0.456",
+  "panel (a), the first-token time over a run, is seed 4 only; panels (b) to (d) are the mean of seeds 4, 5, 7, means only without error bars (n16 seed 4 is the _qp_actionfix cell and the reused mooncake-v3 cell, seeds 5 and 7 are _qp_d356 and _d356 cells)",
   "fleet sizes with a negative gain: [20, 24, 32]",
   "panel (a) log axis; the confidence cascade line ends at minute 12.5 because no request submitted after that minute received a first token before the run ended",
   "y limits are the data range padded by 8 percent, panel (b) keeps 0 as its lower limit because LLF points are drawn at zero",
   "data span fraction of the plot height: {'Fig05_a': 0.862, 'Fig05_b': 0.926, 'Fig05_c': 0.862, 'Fig05_d': 0.862}",
   "panel letter corners: {'Fig05_a': 'top-left', 'Fig05_b': 'top-left', 'Fig05_c': 'top-left', 'Fig05_d': 'top-left'}",
-  "method caption: End-to-end behaviour, scaling and deadlines. Panel (a) shows the median first-token time of cloud requests in each minute on a 32-device fleet on a log axis with the 1 s alert and 3 s recall deadlines marked on the axis. Panel (b) shows the gain, the additional correct responses over device-only, as the fleet grows from 16 to 32 devices, with gains below the device-only configuration drawn at zero (LLF at 20, 24 and 32 devices). Panel (c) shows the median first-token time against the fleet size with the same deadline lines. Panel (d) shows the gain on 16 devices as the recall deadline is relaxed, with the deployed 3 s deadline dotted. Single seed."
+  "method caption: End-to-end behaviour, scaling and deadlines. Panel (a) shows the median first-token time of cloud requests in each minute on a 32-device fleet on a log axis with the 1 s alert and 3 s recall deadlines marked on the axis. Panel (b) shows the gain, the additional correct responses over device-only, as the fleet grows from 16 to 32 devices, with gains below the device-only configuration drawn at zero (LLF at 20, 24 and 32 devices). Panel (c) shows the median first-token time against the fleet size with the same deadline lines. Panel (d) shows the gain on 16 devices as the recall deadline is relaxed, with the deployed 3 s deadline dotted. Panel (a) is a single seed and panels (b) to (d) are means over seeds 4, 5 and 7 without error bars."
  ],
  "rows": [
   {

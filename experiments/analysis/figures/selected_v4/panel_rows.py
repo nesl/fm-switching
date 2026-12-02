@@ -15,6 +15,13 @@ MAP = {
     "AppC1_half_memory": {"AppC1_a": None},
 }
 
+MEAN = "mean of seeds 4, 5, 7; means only, no error bars"
+LEAD = {n: MEAN for n in ("Fig05_b", "Fig05_c", "Fig05_d", "Fig08_b", "Fig08_c", "Fig08_d")}
+LEAD["Fig05_a"] = "seed 4 only; median first-token time per minute of one run, no mean over seeds"
+LEAD["Fig08_a"] = "mean of seeds 4 and 7; means only, no error bars"
+LIVE = "not a mean over seeds: one live testbed run and one emulated run per point (seed 4, 16 devices); no error bars; the translucent band joins live and emulated and is not a spread over seeds"
+LEAD["Fig11_b"] = LEAD["Fig11_c"] = LIVE
+
 for stem, panels in MAP.items():
     d = json.load(open(f"{OUT}/{stem}.rows.json"))
     for name, keys in panels.items():
@@ -25,6 +32,6 @@ for stem, panels in MAP.items():
         sources = sorted({r["source"] for r in rows if r.get("source")})
         note = "Fig08_c (cache hit rate) draws the cache_hit_rate field of these rows" if name == "Fig08_c" else None
         seeds = sorted({r["seed"] for r in rows if r.get("seed") is not None}) or d["seeds"]
-        m = dict(panel_file=name, figure=stem, origin_main_sha=d["origin_main_sha"], seeds=seeds, source_cells=cells or d.get("source_cells", []), sources=sources, notes=(d["notes"] or []) + ([note] if note else []), rows=rows)
+        m = dict(panel_file=name, figure=stem, origin_main_sha=d["origin_main_sha"], seeds=seeds, source_cells=cells or d.get("source_cells", []), sources=sources, notes=([LEAD[name]] if name in LEAD else []) + [n for n in (d["notes"] or []) if not (name.startswith("Fig05_") and n.startswith("means table panel") and not n.startswith(f"means table panel ({name[-1]})"))] + ([note] if note else []), rows=rows)
         json.dump(m, open(f"{OUT}/panels/{name}.rows.json", "w"), indent=1, default=str)
         print(name, "rows", len(rows), "cells", len(m["source_cells"]), "seeds", seeds)

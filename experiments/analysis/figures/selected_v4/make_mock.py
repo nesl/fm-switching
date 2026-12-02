@@ -45,7 +45,7 @@ def hbox(color):
 def legend(entries):
     """entries: (drawing, text) pairs set on one centred line of normal-size text."""
     items = [r"\mbox{%s\,%s}" % (tz(d), t) for d, t in entries]
-    return r"{\centering\normalsize " + r"\hspace{0.9em}".join(items) + r"\par}\vspace{2pt}"
+    return r"{\centering\normalsize " + r"\hspace{0.9em}".join(items) + r"\par}\vspace{-4pt}"
 
 
 L5 = legend([(line("covex"), r"\textbf{COVEX (ours)}"), (line("moon"), "Mooncake"), (line("cascade"), "Confidence cascade"), (line("llfc"), "LLF"),

@@ -230,6 +230,35 @@ def geometry(W, margins, right, w_each=None, widths=None):
 
 
 # ---------------------------------------------------------------- panels
+ROW_H = 0.95
+
+
+def row_fit(fg, axes):
+    """Keeps every artist at or below the top of the plot box, so that a panel can be cropped tight at the top with equal boxes."""
+    fg.canvas.draw()
+    rend = fg.canvas.get_renderer()
+    for ax in axes:
+        box = ax.get_window_extent(rend)
+        for _ in range(40):
+            lo, hi = ax.get_ylim()
+            shown = [t.label1 for t, v in zip(ax.yaxis.get_major_ticks(), ax.get_yticks()) if lo - 1e-9 <= v <= hi * (1 + 1e-9) and t.label1.get_text() and t.label1.get_visible()]
+            if not any(t.get_window_extent(rend).y1 > box.y1 + 0.5 for t in shown):
+                break
+            ticks = ax.get_yticks()
+            labs = [t.get_text() for t in ax.get_yticklabels()]
+            if ax.get_yscale() == "log":
+                ax.set_ylim(lo, hi * (hi / lo) ** 0.02)
+                ax.set_yticks(ticks)
+                ax.set_yticklabels(labs)
+            else:
+                ax.set_ylim(lo, hi + 0.02 * (hi - lo))
+                ax.set_yticks(ticks)
+            fg.canvas.draw()
+        lab = ax.yaxis.label
+        if lab.get_text() and lab.get_window_extent(rend).height > 0.95 * box.height:
+            ax.set_ylabel(lab.get_text(), labelpad=ax.yaxis.labelpad, loc="top")
+
+
 def p_ttft_time(ax, seeds, rows, panel="a"):
     for arm in ARMS:
         per = [dlog.ttft_by_minute(K.cell(s, "n32", arm), width=60) for s in seeds]
@@ -272,18 +301,15 @@ def three_seed(arm, cname, fn, seeds):
 
 
 def draw_whiskers(ax, xs, per_point, arm, clip_zero=False):
-    """Mean line with per-seed minimum to maximum whiskers."""
-    ms, los, his = [], [], []
+    """Mean line, no error bars."""
+    ms = []
     for vals in per_point:
         v = [x[2] for x in vals]
-        m, lo, hi = sum(v) / len(v), min(v), max(v)
+        m = sum(v) / len(v)
         if clip_zero:
-            m, lo, hi = max(m, 0), max(lo, 0), max(hi, 0)
+            m = max(m, 0)
         ms.append(m)
-        los.append(lo)
-        his.append(hi)
     ax.plot(xs, ms, color=COLOR[arm], lw=1.1, marker="o", ms=2.2)
-    ax.errorbar(xs, ms, yerr=[[m - lo for m, lo in zip(ms, los)], [hi - m for m, hi in zip(ms, his)]], fmt="none", ecolor=COLOR[arm], elinewidth=0.6, capsize=1.0, zorder=2)
 
 
 def p_gain_fleet(ax, seeds, rows, panel="b"):
@@ -343,6 +369,8 @@ def p_deadline(ax, seeds, rows, panel="d"):
     ax.set_ylabel("Gain (responses)", labelpad=3)
     ax.set_xticks([1.5, 3, 5])
     fit_y(ax, "Fig05_d")
+    ax.set_ylim(ax.get_ylim()[0], 58)
+    ax.set_yticks([10, 20, 30, 40, 50])
     sty(ax)
 
 
@@ -392,8 +420,6 @@ def p_tokens(ax, rows, st, seeds_used, panel="b"):
                     ax.bar(x, m, width=w * 0.92, bottom=bot, color=tint(col, 0.7), edgecolor=col, linewidth=0.6)
                 bot += m
             tots = [st[(s, c, a)]["total"] / 1e6 for s in seeds_used]
-            m, lo, hi = stat(tots)
-            ax.errorbar(x, m, yerr=[[m - lo], [hi - m]], color="k", lw=0.5, capsize=1)
     ax.set_xticks([0, 1.15])
     ax.set_xticklabels(["16", "32"])
     ax.set_xlabel("Number of devices", labelpad=1)
@@ -426,7 +452,6 @@ def p_hit(ax, st, seeds_used):
             x = gi + (ai - 1.5) * w
             m, lo, hi = stat([st[(s, c, a)]["hit"] for s in seeds_used])
             ax.bar(x, m, width=w * 0.92, color=COLOR[a], lw=0)
-            ax.errorbar(x, m, yerr=[[m - lo], [hi - m]], color="k", lw=0.5, capsize=1)
     ax.set_xticks([0, 1])
     ax.set_xticklabels(["16", "32"])
     ax.set_xlabel("Number of devices", labelpad=1)
@@ -442,13 +467,29 @@ def uw_data(seeds_used=(4, 5, 7)):
 
 
 # ---------------------------------------------------------------- figures
+def fig05_means(rows):
+    """Three-seed means table of panels (b) to (d), computed from the rows that are drawn."""
+    out = []
+    for panel, what, xname, fmt in (("b", "gain", "devices", "{:.1f}"), ("c", "median first-token time s", "devices", "{:.3f}"), ("d", "gain", "recall deadline s", "{:.1f}")):
+        got = {}
+        for r in rows.rows:
+            if r["panel"] == panel:
+                got.setdefault((r["series"], r["x"]), {})[r["seed"]] = r["value"]
+        for (series, x), v in got.items():
+            if sorted(v) != [4, 5, 7]:
+                raise RuntimeError(f"panel {panel} {series} {x}: seeds {sorted(v)}")
+            per = ", ".join(fmt.format(v[s]) if panel == "c" else f"{v[s]:g}" for s in (4, 5, 7))
+            out.append(f"means table panel ({panel}) {series} {xname} {x:g} {what}, seeds 4, 5, 7 = {per}, mean {fmt.format(sum(v.values()) / 3)}")
+    return out
+
+
 def row1(seeds, stem="Fig05_row_e2e_scale_deadline", H0=0):
     def build(H):
         fonts(True)
         W = DOUBLE
         lefts, ws = geometry(W, [0.62, 0.52, 0.62, 0.52], 0.05)
         w = ws[0]
-        h = 1.15
+        h = ROW_H
         bot, topm = 0.50, 0.36
         H = bot + h + topm
         S3 = [4, 5, 7]
@@ -460,6 +501,8 @@ def row1(seeds, stem="Fig05_row_e2e_scale_deadline", H0=0):
         neg = p_gain_fleet(b, S3, rows, "b")
         p_ttft_fleet(c, S3, rows, "c")
         p_deadline(d, S3, rows, "d")
+        row_fit(fg, axs)
+        means3 = fig05_means(rows)
         arm_handles_row(fg, 0.0, H, W, extra=[(Line2D([0], [0], color="#444", ls="--", lw=0.9), "1 s alert deadline"), (Line2D([0], [0], color="#444", ls=":", lw=0.9), "3 s recall deadline")])
         for ax, s, t in ((a, "(a)", "Fig05_a"), (b, "(b)", "Fig05_b"), (c, "(c)", "Fig05_c"), (d, "(d)", "Fig05_d")):
             letter(ax, s, t)
@@ -468,13 +511,13 @@ def row1(seeds, stem="Fig05_row_e2e_scale_deadline", H0=0):
                "Panel (a) shows the median first-token time of cloud requests in each minute on a 32-device fleet on a log axis with the 1 s alert and 3 s recall deadlines marked on the axis. "
                "Panel (b) shows the gain, the additional correct responses over device-only, as the fleet grows from 16 to 32 devices, with gains below the device-only configuration drawn at zero (LLF at " + who + " devices). "
                "Panel (c) shows the median first-token time against the fleet size with the same deadline lines. "
-               "Panel (d) shows the gain on 16 devices as the recall deadline is relaxed, with the deployed 3 s deadline dotted. Single seed.")
-        return F.save(fg, stem, cap, rows, S3, notes=["panel (a), the first-token time over a run, is seed 4 only; panels (b) to (d) are means over seeds 4, 5 and 7 with the per-seed minimum to maximum as whiskers (n16 seed 4 is the _qp_actionfix cell and the reused mooncake-v3 cell, seeds 5 and 7 are _qp_d356 and _d356 cells)", f"fleet sizes with a negative gain: {neg}", "panel (a) log axis; the confidence cascade line ends at minute 12.5 because no request submitted after that minute received a first token before the run ended", "y limits are the data range padded by 8 percent, panel (b) keeps 0 as its lower limit because LLF points are drawn at zero", f"data span fraction of the plot height: { {k: v for k, v in SPAN_LOG.items() if k.startswith('Fig05')} }", f"panel letter corners: { {k: v for k, v in LETTER_LOG.items() if k.startswith('Fig05')} }"])
+               "Panel (d) shows the gain on 16 devices as the recall deadline is relaxed, with the deployed 3 s deadline dotted. Panel (a) is a single seed and panels (b) to (d) are means over seeds 4, 5 and 7 without error bars.")
+        return F.save(fg, stem, cap, rows, S3, notes=means3 + ["panel (a), the first-token time over a run, is seed 4 only; panels (b) to (d) are the mean of seeds 4, 5, 7, means only without error bars (n16 seed 4 is the _qp_actionfix cell and the reused mooncake-v3 cell, seeds 5 and 7 are _qp_d356 and _d356 cells)", f"fleet sizes with a negative gain: {neg}", "panel (a) log axis; the confidence cascade line ends at minute 12.5 because no request submitted after that minute received a first token before the run ended", "y limits are the data range padded by 8 percent, panel (b) keeps 0 as its lower limit because LLF points are drawn at zero", f"data span fraction of the plot height: { {k: v for k, v in SPAN_LOG.items() if k.startswith('Fig05')} }", f"panel letter corners: { {k: v for k, v in LETTER_LOG.items() if k.startswith('Fig05')} }"])
     build.__name__ = stem
     return fit_height(build, 1.7)
 
 
-def row2(seeds=None, stem="Fig08_row_outage_efficiency_ablation", H0=0, ablation=False, allow_missing=False, abl_seeds=(4, 5, 7), abl_legend="none", box_aspect=1.8, topm_row=0.36, box_h=1.15, abl_encoding="variants", outage_bars=False, outage_seeds=(4, 7), abl_leg="auto"):
+def row2(seeds=None, stem="Fig08_row_outage_efficiency_ablation", H0=0, ablation=False, allow_missing=False, abl_seeds=(4, 5, 7), abl_legend="none", box_aspect=1.8, topm_row=0.36, box_h=ROW_H, abl_encoding="variants", outage_bars=False, outage_seeds=(4, 7), abl_leg="auto"):
     seeds4 = [4]
     sd = (4, 5, 7)
     st = uw_data(sd)
@@ -511,6 +554,7 @@ def row2(seeds=None, stem="Fig08_row_outage_efficiency_ablation", H0=0, ablation
             d.add_patch(matplotlib.patches.Rectangle((0.0, 0.0), 1.0, 1.0, fill=False, ec="#777", lw=0.8, ls="--"))
             d.text(0.5, 0.45, "Fig 10\nablation", ha="center", va="center", fontsize=FL, color="#555")
             d.axis("off")
+        row_fit(fg, [a, b, c, d])
         arm_handles_row(fg, 0.0, H, W, extra=list(ABL_ROW_EXTRA) or None)
         cat = [Stripes([COLOR[x] for x in LEG_ORDER]), Patch(facecolor=LATE_GREY), Patch(facecolor="#E3E3E3", edgecolor="#4D4D4D", linewidth=0.6)]
         if ablation and abl_legend == "row":
@@ -528,11 +572,11 @@ def row2(seeds=None, stem="Fig08_row_outage_efficiency_ablation", H0=0, ablation
         if not ablation:
             d.annotate("(d)", xy=(0.04, 0.96), xycoords="axes fraction", fontsize=FP, fontweight="bold", ha="left", va="top")
         cap = ("Outage, prefill efficiency and ablation. "
-               "Panel (a) shows the gain, the additional correct responses over device-only, in each 30 s window of the 20-device outage run, where 14 recall devices lose their link from 622 s to 922 s. "
-               "Panel (b) shows the prefill tokens offered to the engine on 16 and 32 devices as the mean over seeds 4, 5 and 7, with the per-seed range on the total, where the segments are on time, late or unused, and evidence preparation. "
+               "Panel (a) shows the gain, the additional correct responses over device-only, with 20 devices without and with an outage that disconnects 14 recall devices from 622 s to 922 s, as the mean of seeds 4 and 7. "
+               "Panel (b) shows the prefill tokens offered to the engine on 16 and 32 devices as the mean over seeds 4, 5 and 7, where the segments are on time, late or unused, and evidence preparation. "
                "Panel (c) shows the share of prompt tokens served from the cache. "
-               "Panel (d) is reserved for the ablation. The tokens are engine-reported and the confidence cascade exhausted its 1,200 GPU-second harness budget at 32 devices on every seed.")
-        return F.save(fg, stem, cap, rows, list(sd), notes=abl_notes + out_notes + ["panel (a) is seed 4 only; panels (b) and (c) use seeds 4, 5 and 7", "the segment categories of panel (b) are labelled directly in the bars (on time, late or unused, prep. with a leader line), group labels are the tick labels 16 and 32 under the x label Number of devices", f"data span fraction of the plot height: { {k: v for k, v in SPAN_LOG.items() if k.startswith('Fig08')} }", f"panel letter corners: { {k: v for k, v in LETTER_LOG.items() if k.startswith('Fig08')} }"])
+               "Panel (d) shows the gain on 32 devices for the ablation variants with full and half memory, as the mean of seeds 4, 5 and 7. The tokens are engine-reported and the confidence cascade exhausted its 1,200 GPU-second harness budget at 32 devices on every seed.")
+        return F.save(fg, stem, cap, rows, list(sd), notes=abl_notes + out_notes + ["panel (a) is the mean of seeds 4 and 7; panels (b), (c) and (d) are the mean of seeds 4, 5, 7, means only without error bars", "the segment categories of panel (b) are labelled directly in the bars (on time, late or unused, prep. with a leader line), group labels are the tick labels 16 and 32 under the x label Number of devices", f"data span fraction of the plot height: { {k: v for k, v in SPAN_LOG.items() if k.startswith('Fig08')} }", f"panel letter corners: { {k: v for k, v in LETTER_LOG.items() if k.startswith('Fig08')} }"])
     build.__name__ = stem
     return fit_height(build, 1.9)
 
@@ -656,9 +700,9 @@ def fig11(seeds=None, stem="Fig11_live", H0=0):
     def build(H):
         fonts(True)
         W = SINGLE
-        lefts, ws = geometry(W, [0.50, 0.55], 0.05)
+        lefts, ws = geometry(W, [0.46, 0.43], 0.005, widths=[1.2025, 1.2025])
         w = ws[0]
-        h = 1.15
+        h = ROW_H
         bot, topm = 0.50, 0.46
         H = bot + h + topm
         rows = Rows(stem, [4], sources=[])
@@ -689,6 +733,7 @@ def fig11(seeds=None, stem="Fig11_live", H0=0):
             ax.set_ylabel(yl, labelpad=3)
             fit_y(ax, tag)
             sty(ax)
+        row_fit(fg, [a1, a2])
         hs = [Line2D([0], [0], color=COLOR["covex"], lw=1.2, marker="o", ms=2.5), Line2D([0], [0], color=COLOR["mooncake-v3"], lw=1.2, marker="o", ms=2.5), Line2D([0], [0], color="#555", lw=1.0), Line2D([0], [0], color="#555", lw=1.0, ls="--")]
         legend_row(fg, hs, [OURS, "Mooncake", "Live", "Emulated"], 0.0, H, W, fs=FT)
         letter(a1, "(b)", "Fig11_b")
@@ -696,18 +741,18 @@ def fig11(seeds=None, stem="Fig11_live", H0=0):
         cap = ("Live testbed against the emulated network at three round-trip times on a 16-device fleet. "
                "For each system the solid line joins the live runs and the dashed line joins the emulated runs of the same cells, with one translucent band between them. "
                "Panel (b) shows the gain, the additional correct responses over device-only, and panel (c) shows alert attainment. Single seed.")
-        return F.save(fg, stem, cap, rows, [4], notes=["the 44.8 ms tick is labelled 45 for width", "y limits are the data range padded by 8 percent, the legend row is set at 9.5 pt to fit the column", f"data span fraction of the plot height: { {k: v for k, v in SPAN_LOG.items() if k.startswith('Fig11')} }", f"panel letter corners: { {k: v for k, v in LETTER_LOG.items() if k.startswith('Fig11')} }"])
+        return F.save(fg, stem, cap, rows, [4], notes=["panels (b) and (c) are not means over seeds 4, 5, 7: each point is one live testbed run or one emulated run of the same cell (seed 4, 16 devices) from the committed live latency sweep", "no error bars; the translucent band joins the live and the emulated value of one system and is not a spread over seeds", "the 44.8 ms tick is labelled 45 for width", "y limits are the data range padded by 8 percent, the legend row is set at 9.5 pt to fit the column", f"data span fraction of the plot height: { {k: v for k, v in SPAN_LOG.items() if k.startswith('Fig11')} }", f"panel letter corners: { {k: v for k, v in LETTER_LOG.items() if k.startswith('Fig11')} }"])
     build.__name__ = stem
     return fit_height(build, 1.7)
 
 
 def appb(stem="AppB_characterization", H0=0):
     def build(H):
-        fonts(False)
+        fonts(True)
         W = DOUBLE
-        lefts, ws = geometry(W, [0.52, 0.50, 0.50], 0.0, widths=[1.10, 1.15, 1.50])
+        lefts, ws = geometry(W, [0.55, 0.55, 0.50], 0.0, widths=[1.17, 1.20, 1.27])
         h = 1.30
-        bot, topm = 0.58, 0.40
+        bot, topm = 0.58, 0.72
         H = bot + h + topm
         rows = Rows(stem, [4], sources=[])
         fg = F.fig(W, H)
@@ -766,28 +811,16 @@ def appb(stem="AppB_characterization", H0=0):
         c.set_xticklabels([l for _, l in shapes])
         c.set_ylabel("Time (s)", labelpad=3)
         sty(c)
-        for ym in [0.95 + 0.05 * i for i in range(12)]:
-            a.set_ylim(0, ym)
-            a.set_yticks([0, 0.4, 0.8])
-            try:
-                legend_inside(fg, a, [Patch(facecolor="white", edgecolor="#555", hatch="///"), Patch(color="#555")], ["Recent window", "Full history"], "appb_a", locs=["upper right", "upper left"])
-                break
-            except NoFit:
-                continue
-        else:
-            raise NoFit("appb_a")
+        a.set_ylim(0, 0.9)
+        a.set_yticks([0, 0.4, 0.8])
+        top_kw = dict(loc="lower right", bbox_to_anchor=(1.0, 1.0), ncol=1, fontsize=FT, frameon=False, labelspacing=0.15, handlelength=1.0, handletextpad=0.3, borderpad=0.1, borderaxespad=0.1)
+        a.legend([Patch(facecolor="white", edgecolor="#555", hatch="///"), Patch(color="#555")], ["Recent window", "Full history"], **top_kw)
         hs = [Patch(color=DEV_C), Patch(color=CLOUD_C), Line2D([0], [0], marker="^", color="w", mfc="white", mec="#555", ms=5), Line2D([0], [0], marker="o", color="w", mfc="white", mec="#555", ms=5), Line2D([0], [0], marker="o", color="w", mfc="#555", mec="#555", ms=5)]
-        lb = b.legend(hs, ["Device", "Cloud", "Full history", "Recent window", "Warm (filled)"], loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=5, fontsize=FL, labelspacing=0.2, handlelength=1.2, handletextpad=0.3, columnspacing=0.8, borderpad=0.2, frameon=False, borderaxespad=0.1)
-        for yc in (16, 18, 20, 23, 26, 30, 34, 38, 44):
-            c.set_ylim(0, yc)
-            c.set_yticks([0, 5, 10, 15])
-            try:
-                legend_inside(fg, c, [Patch(color="#D55E00"), Patch(color="#4D4D4D")], ["Delay imposed on others", "Rebuild time"], "appb_c", hl=0.6, locs=["upper right", "upper left"])
-                break
-            except NoFit:
-                continue
-        else:
-            raise NoFit("appb_c")
+        fg.legend(hs, ["Device", "Cloud", "Full history", "Recent window", "Warm (filled)"], loc="lower center", bbox_to_anchor=(0.5, (bot + h + 0.37) / H), ncol=5, fontsize=FT, frameon=False, handlelength=1.2, handletextpad=0.3, columnspacing=0.8, borderpad=0.1, borderaxespad=0.0)
+        hi_c = max(own_[2] for own_ in list(imp.values()) + list(own.values()))
+        c.set_ylim(0, hi_c * 1.07)
+        c.set_yticks([0, 5, 10, 15])
+        c.legend([Patch(color="#D55E00"), Patch(color="#4D4D4D")], ["Delay imposed on others", "Rebuild time"], **top_kw)
         letter(a, "(a)", "AppB_a")
         letter(b, "(b)", "AppB_b")
         letter(c, "(c)", "AppB_c")
@@ -800,7 +833,7 @@ def appb(stem="AppB_characterization", H0=0):
     return fit_height(build, 1.9)
 
 
-TEASER_AXW = 1.518
+TEASER_AXW = 1.584
 
 
 def fig01(seeds, stem="Fig01_teaser", cond="n20", H0=0):
@@ -822,8 +855,8 @@ def fig01(seeds, stem="Fig01_teaser", cond="n20", H0=0):
                     raise RuntimeError(f"mean of {a} differs from the report")
         means = {a: sum(v) / len(v) for a, v in per.items()}
         order = ["covex"] + sorted([a for a in present if a != "covex"], key=lambda a: -means[a])
-        PITCH = 0.19
-        TOPROWS = 1.4
+        PITCH = 0.13
+        TOPROWS = 1.6
         bot, topm = 0.50, 0.06
         h = PITCH * (len(order) + TOPROWS)
         H = bot + h + topm
@@ -836,11 +869,12 @@ def fig01(seeds, stem="Fig01_teaser", cond="n20", H0=0):
             for s, v in zip(seeds, per[a]):
                 rows.add("a", A.PLAIN[a], y, v, cell=tc[s][a], seed=s, metric="gain over device-only", citation=A.CITE[a] if a != "covex" else None)
             m = means[a]
-            rows.add("summary", A.PLAIN[a], y, m, kind="mean", range_lo=min(per[a]), range_hi=max(per[a]), n=len(seeds), source="mean over seeds, the exact value, the bar label is rounded for display")
+            if len(seeds) > 1:
+                rows.add("summary", A.PLAIN[a], y, m, kind="mean", range_lo=min(per[a]), range_hi=max(per[a]), n=len(seeds), source="mean over seeds, the exact value, the bar label is rounded for display")
             ax.barh(y, m, color=col, height=0.72, lw=0)
             lab = f"{m:+.0f}"
-            ax.text(max(m, 0) + 1.5, y, lab, va="center", ha="left", fontsize=FL, fontweight="bold" if a == "covex" else "normal")
-            ax.text(-0.03, y, A.CITE[a], transform=ax.get_yaxis_transform(), ha="right", va="center", fontsize=FL)
+            ax.text(max(m, 0) + 1.5, y, lab, va="center", ha="left", fontsize=FT, fontweight="bold" if a == "covex" else "normal")
+            ax.text(-0.03, y, A.CITE[a], transform=ax.get_yaxis_transform(), ha="right", va="center", fontsize=FT)
         extras = [a for a in tc[seeds[0]] if a not in A.TEASER_ALL and all(a in tc[s] for s in seeds)]
         for a in extras:
             for s in seeds:
@@ -853,7 +887,7 @@ def fig01(seeds, stem="Fig01_teaser", cond="n20", H0=0):
         ya = -0.95
         ax.annotate("", xy=(means["covex"], ya), xytext=(means[best], ya), arrowprops=dict(arrowstyle="<->", color="#222", lw=0.8, shrinkA=0, shrinkB=0))
         ax.text((means["covex"] + means[best]) / 2, ya - 0.22, f"{ratio:.1f}$\\times$", fontsize=FP, fontweight="bold", ha="center", va="bottom")
-        top_tick = 25 * int(np.ceil(1.5 * means["covex"] / 25.0))
+        top_tick = 25 * int(np.ceil(1.4 * means["covex"] / 25.0))
         ax.set_xlim(-6, top_tick)
         ax.set_xticks(list(range(0, top_tick + 1, 25)))
         ax.set_xlabel("Gain over on-device (responses)", fontsize=FT, labelpad=1, loc="right")
@@ -863,7 +897,7 @@ def fig01(seeds, stem="Fig01_teaser", cond="n20", H0=0):
         hs = [Patch(color=F.COLOR["covex"]), Patch(color=A.GREY_STATEFUL), Patch(color=A.GREY_STATELESS)]
         legend_inside(fg, ax, hs, [OURS_PGF, "Stateful", "Stateless"], "Fig01_legend", fs=FT, ncol=1, hl=0.8, locs=["lower right"])
         missing = [A.PLAIN[a] for a in A.TEASER_ALL if a not in order]
-        return F.save(fg, stem, "x", rows, seeds, notes=[f"bars drawn: {len(order)} (the label list); missing arms at {cond} (not drawn, not zero): " + (", ".join(missing) or "none"), f"extra cells at the floor, in rows.json, not drawn: {extras}", "bars are the exact three-seed means, negative means are drawn as real bars left of zero, no error bars, the labels are rounded to whole numbers for display only", ("the arrow and the ratio use the mean of COVEX over the mean of the best baseline by mean, a ratio of means (at n20 the 95 percent intervals of COVEX and mooncake-v3 overlap, so it is not a separated difference)" if len(seeds) > 1 else "single seed"), f"cells used: { {s: tc[s] for s in seeds} }", "legend inside the axes at the lower right", f"x axis ends at {top_tick}, ticks every 25"])
+        return F.save(fg, stem, "x", rows, seeds, notes=[f"bars drawn: {len(order)} (the label list); missing arms at {cond} (not drawn, not zero): " + (", ".join(missing) or "none"), f"extra cells at the floor, in rows.json, not drawn: {extras}", ("bars are the exact three-seed means, negative means are drawn as real bars left of zero, no error bars, the labels are rounded to whole numbers for display only" if len(seeds) > 1 else f"bars are the seed {seeds[0]} gains, negative gains are drawn as real bars left of zero, no error bars; the arrow and the ratio use COVEX over the best baseline of that seed"), ("the arrow and the ratio use the mean of COVEX over the mean of the best baseline by mean, a ratio of means (at n20 the 95 percent intervals of COVEX and mooncake-v3 overlap, so it is not a separated difference)" if len(seeds) > 1 else f"seed {seeds[0]} only"), f"cells used: { {s: tc[s] for s in seeds} }", "legend inside the axes at the lower right", f"x axis ends at {top_tick}, ticks every 25"])
     build.__name__ = stem
     return build(0), 0
 
@@ -1271,15 +1305,13 @@ def p_ablation2(ax, rows, seeds, allow_missing=False, abl_leg="auto"):
                 nodata.append(f"{ABL_LABELS[arm]} {mem}")
                 continue
             m, lo, hi = float(np.mean(vals)), min(vals), max(vals)
-            rows.add("summary_d", ABL_LABELS[arm], mem, m, kind="mean", range_lo=lo, range_hi=hi, n=len(vals), source="mean over the available seeds, whiskers are the per-seed minimum and maximum")
-            md, lod, hid = max(m, 0), max(lo, 0), max(hi, 0)
+            rows.add("summary_d", ABL_LABELS[arm], mem, m, kind="mean", range_lo=lo, range_hi=hi, n=len(vals), source="mean over the available seeds, range_lo and range_hi are the per-seed minimum and maximum and are not drawn")
+            md = max(m, 0)
             if mem == "full":
                 ax.bar(x, md, width=w * 0.94, color=FULL_C, lw=0)
             else:
                 ax.bar(x, md, width=w * 0.94, color=HALF_C, edgecolor=FULL_C, linewidth=0.6, hatch="////")
-            if hid > lod:
-                ax.errorbar(x, md, yerr=[[md - lod], [hid - md]], color="k", lw=0.5, capsize=1)
-            tops.append(hid)
+            tops.append(md)
     for mem, lab, tag in ABL_MEM:
         mv = [data[(mem, "mooncake-v3", s)][0] for s in seeds if (mem, "mooncake-v3", s) in data]
         for s in seeds:
@@ -1318,7 +1350,7 @@ def p_ablation2(ax, rows, seeds, allow_missing=False, abl_leg="auto"):
         placed = "appended to the shared legend row (the in-panel legend overlaps the bars at y top 100)"
     PLACEMENT_LOG["Fig08_d_legend"] = placed
     return [f"ablation panel (d): cells missing on origin/main (draft, bars not drawn): {missing}" if missing else "ablation panel (d): all cells present",
-            "ablation bars are means over the available seeds with the per-seed minimum to maximum as whiskers (not a confidence interval); negative means are drawn at zero; x ticks are the variants Base, + Evidence (lowered one line) and COVEX (ours), two bars per variant (Full solid, Half light with hatch), Mooncake dashed lines at its full and half memory value", f"ablation bars without data: {nodata}"]
+            "ablation bars are means over the available seeds, no error bars; negative means are drawn at zero; x ticks are the variants Base, + Evidence (lowered one line) and COVEX (ours), two bars per variant (Full solid, Half light with hatch), Mooncake dashed lines at its full and half memory value", f"ablation bars without data: {nodata}"]
 
 
 OUT_ARMS = [("covex", "covex-v6-fair-final-cand-tl"), ("mooncake-v3", "mooncake-v3"), ("confidence-cascade", "confidence-cascade"), ("llf", "llf")]
@@ -1399,7 +1431,7 @@ def fig06_d(stem="Fig06_d_memory"):
     fonts(True)
     W = 0.55 + 1.2025 + 0.05
     bot = 0.55
-    h = 1.15
+    h = ROW_H
     H = bot + h + 0.2
     rows = Rows(stem, [4, 5, 7])
     fg = F.fig(W, H)
@@ -1411,21 +1443,22 @@ def fig06_d(stem="Fig06_d_memory"):
             for s in (4, 5, 7):
                 rows.add("a", NAME[arm], kind, g[(kind, arm, s)][0], cell=g[(kind, arm, s)][1], seed=s, metric="gain over device-only at n16")
             m, lo, hi = float(np.mean(vals)), min(vals), max(vals)
-            rows.add("summary", NAME[arm], kind, m, kind="mean", range_lo=lo, range_hi=hi, source="mean of seeds 4, 5 and 7, whiskers are the per-seed minimum and maximum")
+            rows.add("summary", NAME[arm], kind, m, kind="mean", range_lo=lo, range_hi=hi, source="mean of seeds 4, 5 and 7, range_lo and range_hi are the per-seed minimum and maximum and are not drawn")
             x = k + (ai - 1.5) * w
             ax.bar(x, m, width=w * 0.92, color=COLOR[arm], lw=0, hatch=None if k == 0 else "////", edgecolor="white" if k else None)
-            ax.errorbar(x, m, yerr=[[m - lo], [hi - m]], color="k", lw=0.6, capsize=1)
     ax.set_xticks([0, 1])
-    ax.set_xticklabels(["Full\nmemory", "Half\nmemory"])
+    ax.set_xticklabels(["Full", "Half"])
+    ax.set_xlabel("Cloud memory", labelpad=1)
     ax.set_ylabel("Gain (responses)", labelpad=3)
     ax.set_xlim(-0.55, 1.55)
     top = 75
     ax.set_ylim(0, top)
     ax.set_yticks([0, 25, 50])
     sty(ax)
+    row_fit(fg, [ax])
     t = ax.text(0.04, 0.96, "(d)", transform=ax.transAxes, fontsize=FP, fontweight="bold", ha="left", va="top", zorder=8, bbox=dict(fc="white", ec="none", pad=1.0, alpha=0.95))
     ax._letter_text = t
-    return F.save(fg, stem, "x", rows, [4, 5, 7], notes=["same data and cells as AppC1_half_memory (n16, seeds 4, 5 and 7, means with the per-seed minimum to maximum as whiskers)", "full memory solid, half memory hatched, plot box 1.20 x 1.15 in as in the Fig 8 panels, letter (d) in a white box"])
+    return F.save(fg, stem, "x", rows, [4, 5, 7], notes=["mean of seeds 4, 5, 7; means only, no error bars; same data and cells as AppC1_half_memory (n16)", "full memory solid, half memory hatched, plot box 1.20 x 0.95 in as in the Fig 8 panels, x ticks Full and Half under the label Cloud memory, letter (d) in a white box"])
 
 
 def fig06_d_job():
@@ -1444,13 +1477,13 @@ def appb_d(stem="AppB_d"):
     path = "reports/figures/early1_results.json"
     d = M.gj(path)
     hs_ = d["horizons"]
-    fonts(False)
-    W = 0.52 + 1.00 + 0.05
+    fonts(True)
+    W = 0.55 + 1.15 + 0.05
     bot, h = 0.58, 1.30
-    H = bot + h + 0.2
+    H = bot + h + V.APPB_TOP
     rows = Rows(stem, [4], sources=[])
     fg = F.fig(W, H)
-    ax = ax_in(fg, W, H, 0.52, bot, 1.00, h)
+    ax = ax_in(fg, W, H, 0.55, bot, 1.15, h)
     by = d["formats"]["epg-2fps (StudySH-EP)"]["splits"]["ALL"]["by_model"]
     for m, col, lab in (("32B", CLOUD_C, "Cloud model"), ("4B", DEV_C, "Device model")):
         ap = [by[m]["ap"][str(x)]["ap"] for x in hs_]

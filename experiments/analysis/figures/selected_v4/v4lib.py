@@ -104,14 +104,14 @@ _orig_save = F.save
 SHORT = {
     "Fig01_teaser": lambda rows: _fig01_short(rows),
     "Fig02_accuracy_ttft": "Accuracy by query type and first-token time against history length. The cloud model is more accurate than the device and a cold long history misses the 3 s deadline beyond about 12k tokens.",
-    "Fig05_row_e2e_scale_deadline": "End-to-end behaviour on 32 devices for one seed in panel (a), and scaling from 16 to 32 devices and the recall deadline sweep as means of three seeds with the per-seed range in panels (b) to (d), where gain counts the additional correct responses over device-only. COVEX keeps first-token time below one second and leads on gain at every size and deadline.",
+    "Fig05_row_e2e_scale_deadline": "End-to-end behaviour on 32 devices for one seed in panel (a), and scaling from 16 to 32 devices and the recall deadline sweep as means of three seeds in panels (b) to (d), where gain counts the additional correct responses over device-only. COVEX keeps first-token time below one second and leads on gain at every size and deadline.",
     "Fig08_row_outage_efficiency_ablation": "(a) Gain over device-only responses with 20 devices without and with an outage that disconnects 14 recall devices for 300 s, mean of two seeds, and (b) prefill tokens and (c) cache hit rate, where at 32 devices COVEX wastes far less prefill work on late responses than the baselines. (d) Gain with 32 devices as mechanisms are added, where evidence management adds warm-ahead materialization, deficit-weighted valuation and the counterfactual evidence planner, COVEX adds the residency belief with booking and predictive admission, and dashed lines mark Mooncake.",
     "Fig11_live": "Gain, the additional correct responses over device-only, and alert attainment on the live testbed and the emulator at three round-trip times. COVEX keeps its lead at every round-trip time.",
     "AppB_characterization": "Accuracy with recent and full history, accuracy against first-token time, and rebuild delay by shape. Full history raises accuracy but a cold rebuild imposes long delays on other jobs.",
     "AppB3_ap_time": "Alert average precision against the time before the event. The cloud model is ahead of the device model at every horizon.",
     "AppC1_half_memory": lambda rows: _appc1_short(rows),
     "AppB_d": "Alert average precision against the time before the event for the cloud and the device model, with 95 percent bootstrap bands.",
-    "Fig06_d_memory": "Gain in correct responses over device-only on a 16-device fleet with full and half memory, as the mean of three seeds with the per-seed range as whiskers.",
+    "Fig06_d_memory": "Gain in correct responses over device-only on a 16-device fleet with full and half memory, as the mean of three seeds.",
     "AppC_all_baselines": "Gain over device-only on 32 devices as the mean of three seeds with 95 percent Student-t intervals, COVEX against the 12 distinct baselines, with negative means drawn at zero and labelled. Baselines at the same gain on every seed have zero-width intervals because they sit at the device-only floor on all three seeds, not because the gain is known exactly.",
     "AppC2_policy_timeline": lambda rows: _appc2_short(rows),
 }
@@ -163,7 +163,7 @@ def tighten(fig, stem=None, pad=PAD_IN):
     W, H = fig.get_size_inches()
     y1 = bb.y1
     if stem in TOPFIX_STEMS:
-        y1 = max(bb.y1, fig.axes[0].get_position().y1 * H + TOP_T)
+        y1 = top_line(stem, bb.y1, fig.axes[0].get_position().y1 * H)
         pt = 0.0
     nW, nH = bb.width + pl + pr, (y1 - bb.y0) + pb + pt
     sx, sy = bb.x0 - pl, bb.y0 - pb
@@ -211,9 +211,22 @@ def record_box(name, ax, nH, nW):
 
 
 TOP_T = 0.12
+TIGHT_TOP = 0.02
+APPB_TOP = 0.34
+ROW_PANELS = {"Fig05_a", "Fig05_b", "Fig05_c", "Fig05_d", "Fig08_a", "Fig08_b", "Fig08_c", "Fig08_d", "Fig06_d_memory", "Fig11_b", "Fig11_c"}
+APPB_PANELS = {"AppB_a", "AppB_b", "AppB_c", "AppB_d"}
 
 
-def _crop_box(fig, pads, top_axes=None):
+def top_line(name, bbox_y1, axes_top):
+    """Upper crop line in inches. Row panels: 0.02 above the plot box, which no artist passes. Appendix B panels: a common legend band above equal boxes."""
+    if name in ROW_PANELS:
+        return axes_top + TIGHT_TOP
+    if name in APPB_PANELS:
+        return axes_top + APPB_TOP
+    return max(bbox_y1 + PAD_IN, axes_top + TOP_T)
+
+
+def _crop_box(fig, pads, top_axes=None, name=None):
     fig.canvas.draw()
     rend = fig.canvas.get_renderer()
     bb = fig.get_tightbbox(rend)
@@ -221,7 +234,7 @@ def _crop_box(fig, pads, top_axes=None):
     pl, pr, pb, pt = pads
     y1 = bb.y1
     if top_axes is not None:
-        y1 = max(bb.y1 + PAD_IN, top_axes.get_position().y1 * H + TOP_T)
+        y1 = top_line(name, bb.y1, top_axes.get_position().y1 * H)
         pt = 0.0
     nW, nH = bb.width + pl + pr, (y1 - bb.y0) + pb + pt
     sx, sy = bb.x0 - pl, bb.y0 - pb
@@ -269,7 +282,7 @@ def export_panels(fig, stem):
         if name in HIDE_LEGEND and i is not None and axes[i].get_legend() is not None:
             hl = axes[i].get_legend()
             hl.set_visible(False)
-        sx, sy, nW, nH = _crop_box(fig, pads, axes[i] if i is not None else None)
+        sx, sy, nW, nH = _crop_box(fig, pads, axes[i] if i is not None else None, name)
         base = os.path.join(pdir, name)
         if i is not None:
             record_box(name, axes[i], nH, nW)

@@ -1,7 +1,7 @@
 {
  "panel_file": "Fig08_b",
  "figure": "Fig08_row_outage_efficiency_ablation",
- "origin_main_sha": "4fee9a26336a0244effdae9b63ac8a45052ee9b0",
+ "origin_main_sha": "b06fa222de7372c5d38aadf935df491929e0871e",
  "seeds": [
   4,
   5,
@@ -37,16 +37,17 @@
   "request.jsonl.gz prompt_tokens - cached_tokens (engine reported), split by opportunity link and the late set of outcomes.jsonl and cell.json rows"
  ],
  "notes": [
+  "mean of seeds 4, 5, 7; means only, no error bars",
   "ablation panel (d): all cells present",
-  "ablation bars are means over the available seeds with the per-seed minimum to maximum as whiskers (not a confidence interval); negative means are drawn at zero; x ticks are the variants Base, + Evidence (lowered one line) and COVEX (ours), two bars per variant (Full solid, Half light with hatch), Mooncake dashed lines at its full and half memory value",
+  "ablation bars are means over the available seeds, no error bars; negative means are drawn at zero; x ticks are the variants Base, + Evidence (lowered one line) and COVEX (ours), two bars per variant (Full solid, Half light with hatch), Mooncake dashed lines at its full and half memory value",
   "ablation bars without data: []",
   "outage panel (a): all cells present",
   "bars are the mean over seeds 4 and 7 (per-seed values are in the rows), solid is the no-outage cell and hatched the outage cell of the same seed and trace, both in the system colour",
-  "panel (a) is seed 4 only; panels (b) and (c) use seeds 4, 5 and 7",
+  "panel (a) is the mean of seeds 4 and 7; panels (b), (c) and (d) are the mean of seeds 4, 5, 7, means only without error bars",
   "the segment categories of panel (b) are labelled directly in the bars (on time, late or unused, prep. with a leader line), group labels are the tick labels 16 and 32 under the x label Number of devices",
   "data span fraction of the plot height: {}",
   "panel letter corners: {'Fig08_a': 'top-left', 'Fig08_b': 'top-left', 'Fig08_c': 'top-left', 'Fig08_d': 'top-left'}",
-  "method caption: Outage, prefill efficiency and ablation. Panel (a) shows the gain, the additional correct responses over device-only, in each 30 s window of the 20-device outage run, where 14 recall devices lose their link from 622 s to 922 s. Panel (b) shows the prefill tokens offered to the engine on 16 and 32 devices as the mean over seeds 4, 5 and 7, with the per-seed range on the total, where the segments are on time, late or unused, and evidence preparation. Panel (c) shows the share of prompt tokens served from the cache. Panel (d) is reserved for the ablation. The tokens are engine-reported and the confidence cascade exhausted its 1,200 GPU-second harness budget at 32 devices on every seed."
+  "method caption: Outage, prefill efficiency and ablation. Panel (a) shows the gain, the additional correct responses over device-only, with 20 devices without and with an outage that disconnects 14 recall devices from 622 s to 922 s, as the mean of seeds 4 and 7. Panel (b) shows the prefill tokens offered to the engine on 16 and 32 devices as the mean over seeds 4, 5 and 7, where the segments are on time, late or unused, and evidence preparation. Panel (c) shows the share of prompt tokens served from the cache. Panel (d) shows the gain on 32 devices for the ablation variants with full and half memory, as the mean of seeds 4, 5 and 7. The tokens are engine-reported and the confidence cascade exhausted its 1,200 GPU-second harness budget at 32 devices on every seed."
  ],
  "rows": [
   {
