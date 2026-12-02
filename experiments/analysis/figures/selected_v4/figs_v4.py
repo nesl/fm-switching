@@ -1172,9 +1172,18 @@ def p_ablation(ax, rows, seeds, allow_missing=False):
             "ablation bars are means over the available seeds with the per-seed minimum to maximum as whiskers (not a confidence interval); negative means are drawn at zero", f"ablation bars without data: {nodata}"]
 
 
+ABL_EXPECT = {("full", "covex-v6-base"): {4: 39, 5: 54, 7: 37}, ("full", "covex-v6-fair-final"): {4: 89, 5: 73, 7: 64}, ("full", "covex-v6-fair-final-cand-tl"): {4: 91, 5: 93, 7: 69}, ("full", "mooncake-v3"): {4: 7, 5: 1, 7: 9},
+              ("half", "covex-v6-base"): {4: 34, 5: 40, 7: 45}, ("half", "covex-v6-fair-final"): {4: 49, 5: 42, 7: 35}, ("half", "covex-v6-fair-final-cand-tl"): {4: 62, 5: 52, 7: 47}, ("half", "mooncake-v3"): {4: -1, 5: 6, 7: 13}}
+
+
 def p_ablation2(ax, rows, seeds, allow_missing=False):
     """Fig 8 (d), variants on the x axis (Base, + Evidence, COVEX), two bars per variant (Full solid, Half light with hatch), Mooncake as two dashed lines (full and half memory value)."""
     data, missing = abl_data(seeds, allow_missing)
+    if not allow_missing:
+        for (mem, arm), exp in ABL_EXPECT.items():
+            got = {s: data[(mem, arm, s)][0] for s in seeds}
+            if got != {s: exp[s] for s in seeds}:
+                raise RuntimeError(f"per-seed gains of {arm} at {mem} memory differ from the confirmation values: {got} against {exp}")
     w = 0.38
     FULL_C, HALF_C = "#2a6fdb", "#C9D9F5"
     tops, nodata = [], []
