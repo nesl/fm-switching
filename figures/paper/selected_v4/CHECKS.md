@@ -16,7 +16,7 @@
 | App B (b) vs v3 AppB2 | 5 | 5 | 0 |
 | App B (c) vs v3 AppB4 | 6 | 6 | 0 |
 | App B.2 vs v3 AppB3 | 12 | 12 | 0 |
-| Fig 1 vs v3 | 13 | 3 | 0 |
+| Fig 1 vs v3 | 39 | 4 | 0 |
 | App C.3 timeline vs the held version (queries, tier, admission, planner, first token) | 170 | 170 | 0 (held rows missing: 0) |
 | Fig 2 (a) recall and assistance vs v3 Fig02a | 4 | 4 | 0 |
 | Fig 2 (b) curves vs v3 Fig02b | 18 | 18 | 0 |

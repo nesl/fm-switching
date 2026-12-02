@@ -91,11 +91,12 @@ Other files: LAYOUT.md (heights with captions), CHECKS.md, GALLERY.pdf and test/
 - Legends are compact horizontal rows above the panels. Fig08 has a second row with the categories of panel (b), so the in-bar labels are gone. The group labels of Fig08 (b) and (c) are the tick labels 16 and 32 under the x label Number of devices. The y labels are single line. Fig05 (a) and (c) tick labels are 1s, 10s and 100s, and the 1 s and 3 s deadlines are in the legend row. Fig02 (b) tick labels carry s, so the 3s tick marks the deadline.
 - Fig 11 legend row is set at 9.5 pt to fit the column. The gain label is Gain (responses) and the captions define it.
 
-## Fig 1 (n20 teaser, seed 4)
+## Fig 1 (n20 teaser, seeds 4, 5 and 7)
 
-- 13 bars from the label list, each from one committed cell (cells in `cells_extra/b3a_n20.cells.txt` and `cells_extra/teaser_n20.cells.txt`, gains from `figdata.cell_core`, 15 cells scored through the guard, all valid). COVEX gains 67 and the best baseline Mooncake 25, so the arrow reads 2.7 times.
-- Negative gains are drawn at zero with their true values as labels and in rows.json, and the caption says so. Two extra cells at the floor, mooncake (D356 original port, -2) and mooncake-v2-dedup (-2), are not in the label list and are not drawn, they are in rows.json as panel extra.
-- Bar pitch 0.19 in. Legend as one row under the x axis. For seeds 4, 5 and 7 run `build_v4.py --seeds 4,5,7 --only Fig01_teaser` once all 13 label arms exist for seeds 5 and 7 on origin.
+- 13 bars from the label list (Mooncake is mooncake-v3), bar = mean over seeds 4, 5 and 7 of the gain over device-only, whisker = the per-seed minimum to maximum (not a confidence interval). Each gain is from one committed n20 cell per seed and arm (the five B3 cells and the ten teaser cells, listed per seed in the rows.json notes and in `cells_extra/b3a_n20.cells.txt` and `cells_extra/teaser_n20.cells.txt`), scored with `figdata.cell_core` through the guard, all 45 cells valid. The build fails if any per-seed gain differs from `research/d356_reports/n20_teaser_3seed.md` by one unit or any mean by more than 0.05. They all equal it (COVEX +67, +34, +59, mean +53.3; Mooncake +25, +22, +18, mean +21.7; Confidence cascade +17, +1, +30, mean +16.0; AttentionStore -1, -1, 0; LLF -3, -2, -1; the other nine baselines -2 on every seed).
+- The arrow reads 2.5 times, the ratio of the three-seed means 53.3 / 21.7 = 2.46 (COVEX over the best baseline by mean). It is a ratio of means. At n20 the 95 percent intervals of COVEX [+10.6, +96.1] and mooncake-v3 [+12.9, +30.4] overlap, so the caption claims only the largest mean gain and not a separated difference.
+- Negative or zero means are drawn at zero with the true values as labels and in rows.json (panel a holds the per-seed gains, the summary is the mean). The two extra cells at the floor, mooncake (D356 original port) and mooncake-v2-dedup (-2 on every seed), are not in the label list and are not drawn, they are in rows.json as panel extra.
+- The bars are sorted by the three-seed mean. Bar pitch 0.19 in, legend as one row under the x axis. The earlier seed-4-only version (2.7 times, 67 against 25) is kept as `extras/Fig01_teaser_seed4`.
 
 ## Appendix figures (v4.9)
 

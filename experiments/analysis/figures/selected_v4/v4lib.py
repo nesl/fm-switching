@@ -131,14 +131,22 @@ def _appc2_short(rows):
 
 
 def _fig01_short(rows):
-    vals = {}
+    per = {}
+    seeds = set()
     for r in rows.rows:
         if r.get("panel") == "a":
-            vals[r["series"]] = r["value"]
-    cov = vals.get("COVEX (ours)")
-    best = max(v for k, v in vals.items() if k != "COVEX (ours)")
-    zero = ", with negative gains drawn at zero and labelled" if any(v < 0 for k, v in vals.items()) else ""
-    return f"Additional correct responses over the on-device model on a 20-device fleet{zero}. COVEX gains {cov / best:.1f} times more than the best baseline."
+            per.setdefault(r["series"], []).append(r["value"])
+            seeds.add(r.get("seed"))
+    mean = {k: sum(v) / len(v) for k, v in per.items()}
+    cov = mean.get("COVEX (ours)")
+    best = max(v for k, v in mean.items() if k != "COVEX (ours)")
+    multi = len(seeds) > 1
+    base = "Additional correct responses over the on-device model on a 20-device fleet" + (f", as the mean of {({2: "two", 3: "three"}).get(len(seeds), len(seeds))} seeds with whiskers from the per-seed minimum to maximum" if multi else "")
+    zero = ", with negative gains drawn at zero and labelled" if any(v < 0 for v in mean.values()) else ""
+    if multi:
+        zero = ", with negative means drawn at zero and labelled" if any(v < 0 for v in mean.values()) else ""
+    tail = f"COVEX has the largest mean gain, {cov / best:.1f} times that of the best baseline." if multi else f"COVEX gains {cov / best:.1f} times more than the best baseline."
+    return f"{base}{zero}. {tail}"
 
 
 PAD_IN = 0.03
