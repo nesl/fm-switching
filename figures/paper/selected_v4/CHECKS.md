@@ -43,9 +43,9 @@ Check 2: PASS
 - AppB_characterization: 8.5 pt, clipped []
 - AppC1_half_memory: 7.0 pt, clipped []
 - Fig01_teaser: 8.5 pt, clipped []
-- Fig02_accuracy_ttft: 8.5 pt, clipped []
-- Fig05_row_e2e_scale_deadline: 8.5 pt, clipped []
-- Fig08_row_outage_efficiency_ablation: 8.5 pt, clipped []
+- Fig02_accuracy_ttft: 9.5 pt, clipped []
+- Fig05_row_e2e_scale_deadline: 9.5 pt, clipped []
+- Fig08_row_outage_efficiency_ablation: 9.5 pt, clipped []
 - Fig11_live: 8.5 pt, clipped []
 
 Captions are placeholders of at most two sentences. Check 3: PASS
