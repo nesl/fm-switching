@@ -1,0 +1,41 @@
+"""Measures the empty margin (inches) between the ink and the box of each .pgf, by compiling the figure alone on a page of exactly its size."""
+import json
+import os
+import subprocess
+import sys
+import tempfile
+
+from PIL import Image
+import numpy as np
+
+OUT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../figures/paper/selected_v4"))
+STEMS = ["Fig01_teaser", "Fig02_accuracy_ttft", "Fig05_row_e2e_scale_deadline", "Fig08_row_outage_efficiency_ablation", "Fig11_live", "AppB_characterization", "AppB3_ap_time", "AppC1_half_memory"]
+PRE = r"\usepackage[T1]{fontenc}\usepackage{libertine}\usepackage[libertine]{newtxmath}\renewcommand{\cite}[1]{[00]}\providecommand\mathdefault[1]{#1}"
+
+
+def gaps(stem):
+    w, h = json.load(open(f"{OUT}/{stem}.rows.json"))["size_in"]
+    d = tempfile.mkdtemp()
+    open(f"{d}/m.tex", "w").write("\\documentclass{article}\n\\usepackage{pgf}\n" + PRE + "\n\\usepackage[paperwidth=%.4fin,paperheight=%.4fin,margin=0pt]{geometry}\n\\pagestyle{empty}\\setlength{\\parindent}{0pt}\\begin{document}\\input{%s/%s.pgf}\\end{document}\n" % (w, h, OUT, stem))
+    subprocess.run(["pdflatex", "-interaction=batchmode", "-output-directory", d, f"{d}/m.tex"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, cwd=d)
+    subprocess.run(["pdftoppm", "-r", "200", "-png", f"{d}/m.pdf", f"{d}/m"], check=True)
+    f = [x for x in os.listdir(d) if x.endswith(".png")][0]
+    a = np.array(Image.open(f"{d}/{f}").convert("L"))
+    ys, xs = np.where(a < 250)
+    H, W = a.shape
+    return dict(size=(w, h), left=xs.min() / 200, right=(W - 1 - xs.max()) / 200, top=ys.min() / 200, bottom=(H - 1 - ys.max()) / 200)
+
+
+if __name__ == "__main__":
+    res = {s: gaps(s) for s in STEMS}
+    for s, g in res.items():
+        print(s, {k: (round(v, 3) if not isinstance(v, tuple) else v) for k, v in g.items()})
+    json.dump({s: {k: (list(v) if isinstance(v, tuple) else float(v)) for k, v in r.items()} for s, r in res.items()}, open(f"{OUT}/_gaps.json", "w"), indent=1)
+    if "--update" in sys.argv:
+        pf = f"{OUT}/_pads.json"
+        pads = json.load(open(pf)) if os.path.exists(pf) else {}
+        for s, r in res.items():
+            old = pads.get(s, [0.03] * 4)
+            new = [old[0] - (r["left"] - 0.03), old[1] - (r["right"] - 0.03), old[2] - (r["bottom"] - 0.03), old[3] - (r["top"] - 0.03)]
+            pads[s] = [round(float(x), 4) for x in new]
+        json.dump(pads, open(pf, "w"), indent=1)

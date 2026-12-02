@@ -29,7 +29,7 @@ Check 1: PASS
 - AppB3_ap_time: inside (overlaps 0)
 - AppB_characterization: inside (overlaps 0), inside (overlaps 0), inside (overlaps 0)
 - AppC1_half_memory: inside (overlaps 0)
-- Fig01_teaser: inside (overlaps 0)
+- Fig01_teaser: shared row above the panels (overlaps 0)
 - Fig02_accuracy_ttft: inside (overlaps 0), inside (overlaps 0)
 - Fig05_row_e2e_scale_deadline: shared row above the panels (overlaps 0)
 - Fig08_row_outage_efficiency_ablation: shared row above the panels (overlaps 0)
@@ -42,11 +42,11 @@ Check 2: PASS
 - AppB3_ap_time: 7.0 pt, clipped []
 - AppB_characterization: 8.5 pt, clipped []
 - AppC1_half_memory: 7.0 pt, clipped []
-- Fig01_teaser: 8.5 pt, clipped []
+- Fig01_teaser: 9.5 pt, clipped []
 - Fig02_accuracy_ttft: 9.5 pt, clipped []
 - Fig05_row_e2e_scale_deadline: 9.5 pt, clipped []
 - Fig08_row_outage_efficiency_ablation: 9.5 pt, clipped []
-- Fig11_live: 8.5 pt, clipped []
+- Fig11_live: 9.5 pt, clipped []
 
 Captions are placeholders of at most two sentences. Check 3: PASS
 
