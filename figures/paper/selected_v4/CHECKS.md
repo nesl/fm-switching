@@ -40,13 +40,13 @@ Check 2: PASS
 ## Check 3: smallest text at final size
 
 - AppB3_ap_time: 7.0 pt, clipped []
-- AppB_characterization: 7.0 pt, clipped []
+- AppB_characterization: 8.5 pt, clipped []
 - AppC1_half_memory: 7.0 pt, clipped []
-- Fig01_teaser: 7.0 pt, clipped []
-- Fig02_accuracy_ttft: 7.0 pt, clipped []
-- Fig05_row_e2e_scale_deadline: 7.0 pt, clipped []
-- Fig08_row_outage_efficiency_ablation: 7.0 pt, clipped []
-- Fig11_live: 7.0 pt, clipped []
+- Fig01_teaser: 8.5 pt, clipped []
+- Fig02_accuracy_ttft: 8.5 pt, clipped []
+- Fig05_row_e2e_scale_deadline: 8.5 pt, clipped []
+- Fig08_row_outage_efficiency_ablation: 8.5 pt, clipped []
+- Fig11_live: 8.5 pt, clipped []
 
 Captions are placeholders of at most two sentences. Check 3: PASS
 

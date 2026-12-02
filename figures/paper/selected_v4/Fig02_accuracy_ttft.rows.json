@@ -1,23 +1,32 @@
 {
  "figure": "Fig02_accuracy_ttft",
- "origin_main_sha": "534819aa6c23044691e75c0692e9fa39627100d1",
+ "origin_main_sha": "01ea6525adb29359aaaeaaa61791d15e97362d01",
  "seeds": [
   4
  ],
  "size_in": [
   3.33,
-  1.6
+  2.05
  ],
  "font": "Libertinus Serif",
  "notes": [
-  "method caption: Why history and warm state matter. Panel (a) shows accuracy for recall with the device's recent window against the cloud's full history on 69 long-history questions, and for assistance on the 730 evaluation questions of the workload. Panel (b) shows the first-token time against the history length for a cold prefix that must be rebuilt, a prefix held warm in GPU memory, and one restore from host memory at 11k tokens, with the 3 s recall deadline marked. These are committed measurements and not system runs."
+  "the three groups of panel (a) come from three different studies (recall from the long-history device and cloud runs, alert from StudyEARLY1, assistance from the oracle table); the alert bars have 95 percent bootstrap intervals in early1_results.json",
+  "method caption: Why history and warm state matter. Panel (a) shows accuracy for recall with the device's recent window against the cloud's full history on 69 long-history questions, for alert as average precision at 0.5 s before the event, and for assistance on the 730 evaluation questions of the workload. Panel (b) shows the first-token time against the history length for a cold prefix that must be rebuilt, a prefix held warm in GPU memory, and one restore from host memory at 11k tokens, with the 3 s recall deadline marked. These are committed measurements and not system runs."
  ],
  "texts": [
+  ".16",
+  ".54",
+  ".62",
+  ".72",
+  ".62",
+  ".71",
   "(a)",
   "Recall",
   "Recall",
-  "Assistance",
-  "Assistance",
+  "Alert",
+  "Alert",
+  "Assist.",
+  "Assist.",
   "Accuracy",
   "0.0",
   "0.0",
@@ -25,9 +34,8 @@
   "0.5",
   "1.0",
   "1.0",
-  "Device (4B)",
-  "Cloud (32B)",
-  "3 s",
+  "Device VLM (4B)",
+  "Cloud VLM (32B)",
   "(b)",
   "History length (k tokens)",
   "0",
@@ -38,15 +46,15 @@
   "20",
   "30",
   "30",
-  "40",
-  "40",
-  "First-token time (s)",
+  "First-token\ntime (s)",
   "0",
   "0",
-  "4",
-  "4",
-  "8",
-  "8",
+  "5",
+  "5",
+  "10",
+  "10",
+  "15",
+  "15",
   "Cold (rebuilt)",
   "Warm in GPU",
   "Host offload\n(11k tokens)"
@@ -76,8 +84,30 @@
   },
   {
    "panel": "a",
-   "series": "Assistance device",
+   "series": "Alert (AP) device",
    "x": 1,
+   "value": 0.6231251920248713,
+   "cell": null,
+   "source": "reports/figures/early1_results.json epg-2fps ALL, AP at 0.5 s before the event, 95 percent bootstrap interval; a different study (StudyEARLY1) from the other two groups",
+   "seed": null,
+   "ci_lo": 0.5621910476877867,
+   "ci_hi": 0.6886066055620624
+  },
+  {
+   "panel": "a",
+   "series": "Alert (AP) cloud",
+   "x": 1,
+   "value": 0.7196253727680781,
+   "cell": null,
+   "source": "reports/figures/early1_results.json epg-2fps ALL, AP at 0.5 s before the event, 95 percent bootstrap interval; a different study (StudyEARLY1) from the other two groups",
+   "seed": null,
+   "ci_lo": 0.6576369615221549,
+   "ci_hi": 0.7826022856063702
+  },
+  {
+   "panel": "a",
+   "series": "Assistance device",
+   "x": 2,
    "value": 0.6150684931506849,
    "cell": null,
    "source": "oracle_fair_table_v2.json _v2_source.per_part.eval, 730 EVAL items of the ss2 workload",
@@ -88,7 +118,7 @@
   {
    "panel": "a",
    "series": "Assistance cloud",
-   "x": 1,
+   "x": 2,
    "value": 0.7123287671232876,
    "cell": null,
    "source": "oracle_fair_table_v2.json _v2_source.per_part.eval, 730 EVAL items of the ss2 workload",
