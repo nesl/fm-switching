@@ -48,7 +48,7 @@ Check 2: PASS
 - Fig08_row_outage_efficiency_ablation: 7.0 pt, clipped []
 - Fig11_live: 7.0 pt, clipped []
 
-Check 3: PASS
+Captions are placeholders of at most two sentences. Check 3: PASS
 
 ## Check 4: test document
 

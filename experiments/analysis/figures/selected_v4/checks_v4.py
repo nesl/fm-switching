@@ -80,15 +80,18 @@ for stem in STEMS:
     cap = open(f"{OUT}/{stem}.caption.txt").read()
     bad = [t for t in R[stem]["texts"] if F.FORBIDDEN.search(t)] + ([cap] if F.FORBIDDEN.search(cap) else [])
     bad += [s for s in re.split(r"(?<=\.)\s+", cap) if F.SENT_BAD.search(s)]
+    nsent = len([s for s in re.split(r"(?<=\.)\s+", cap.strip()) if s])
+    if nsent > 2:
+        bad.append(f"{nsent} sentences")
     p3 &= not bad
     if bad:
         L.append(f"- {stem}: wording FAIL {bad}")
-L.append(f"\nCheck 3: {'PASS' if p3 else 'FAIL'}\n")
+L.append(f"\nCaptions are placeholders of at most two sentences. Check 3: {'PASS' if p3 else 'FAIL'}\n")
 rep = open(f"{OUT}/test/compile_report.txt").read()
 p4 = "errors: []" in rep and "overfull boxes: []" in rep and "undefined citations: []" in rep and all(os.path.exists(f"{OUT}/{s}.{e}") for s in STEMS for e in ("pgf", "pdf", "png"))
 L.append("## Check 4: test document\n\n```\n" + rep + "```\nGALLERY.pdf is the compiled acmart sigconf 10pt document with lorem ipsum body text.\n\nCheck 4: " + ("PASS" if p4 else "FAIL") + "\n")
 # layout
-stated = {"Fig01_teaser": 2.5, "Fig02_accuracy_ttft": 1.6, "Fig05_row_e2e_scale_deadline": 1.6, "Fig08_row_outage_efficiency_ablation": 1.6, "Fig11_live": 1.6, "AppB_characterization": 1.8, "AppB3_ap_time": 2.5, "AppC1_half_memory": 2.5}
+stated = {"Fig01_teaser": 2.0, "Fig02_accuracy_ttft": 1.6, "Fig05_row_e2e_scale_deadline": 1.6, "Fig08_row_outage_efficiency_ablation": 1.6, "Fig11_live": 1.6, "AppB_characterization": 1.8, "AppB3_ap_time": 2.5, "AppC1_half_memory": 2.5}
 width = {"Fig01_teaser": 3.33, "Fig02_accuracy_ttft": 3.33, "Fig05_row_e2e_scale_deadline": 7.0, "Fig08_row_outage_efficiency_ablation": 7.0, "Fig11_live": 3.33, "AppB_characterization": 7.0, "AppB3_ap_time": 3.33, "AppC1_half_memory": 3.33}
 LY = ["# LAYOUT (heights in inches)\n", "Figure height is the drawn figure. Total height is the figure plus its caption at its column width in acmart sigconf 10pt, measured in LaTeX (`test/heights_in.json`, caption font and spacing of the class).\n",
       "| figure | width | stated height | drawn height | total with caption |", "|---|---|---|---|---|"]

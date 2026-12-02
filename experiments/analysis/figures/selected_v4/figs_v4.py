@@ -129,7 +129,7 @@ def p_ttft_fleet(ax, seeds, rows, panel="c"):
     ax.set_xlim(14.5, 33.5)
     for L, ls in ((1, "--"), (3, ":")):
         ax.axhline(L, color="#444", lw=0.6, ls=ls)
-        ax.text(33.8, L, f"{L} s", fontsize=7, color="#444", va="center", clip_on=False)
+        ax.text(14.8, L * 1.05, f"{L} s", fontsize=7, color="#444", va="bottom", ha="left")
     ax.set_xticks([16, 20, 24, 32])
     ax.set_xlabel("Devices", labelpad=1)
     ax.set_ylabel("First-token\ntime (s)", labelpad=1)
@@ -144,6 +144,7 @@ def p_deadline(ax, seeds, rows, panel="d"):
     ax.set_xlabel("Recall deadline (s)", labelpad=1)
     ax.set_ylabel("Gain over\ndevice-only", labelpad=1)
     ax.set_xticks([1.5, 3, 5])
+    ax.set_ylim(0, None)
     sty(ax)
 
 
@@ -162,6 +163,7 @@ def p_outage(ax, seeds, rows, panel="a"):
         if len(seeds) > 1:
             ax.fill_between(xs, np.min(g, 0), np.max(g, 0), color=COLOR[arm], alpha=0.18, lw=0)
     ax.axhline(0, color=F.INK, lw=0.4)
+    ax.yaxis.set_major_locator(matplotlib.ticker.MaxNLocator(integer=True))
     ax.set_xlim(0, 1200)
     ax.set_xlabel("Time (s)", labelpad=1)
     ax.set_ylabel("Gain over\ndevice-only", labelpad=1)
@@ -178,7 +180,7 @@ def p_tokens(ax, rows, st, seeds_used, panel="b"):
     w = 0.2
     for gi, c in enumerate((16, 32)):
         for ai, a in enumerate(LEG_ORDER):
-            x = gi + (ai - 1.5) * w
+            x = gi * 1.15 + (ai - 1.5) * w
             bot = 0.0
             for key, kind in (("ontime", "solid"), ("late", "hatch"), ("prep", "tint")):
                 m = np.mean([st[(s, c, a)][key] for s in seeds_used]) / 1e6
@@ -188,18 +190,27 @@ def p_tokens(ax, rows, st, seeds_used, panel="b"):
                 elif kind == "hatch":
                     ax.bar(x, m, width=w * 0.92, bottom=bot, color=col, lw=0, hatch="////", edgecolor="white")
                 else:
-                    ax.bar(x, m, width=w * 0.92, bottom=bot, color=tint(col), lw=0)
+                    ax.bar(x, m, width=w * 0.92, bottom=bot, color=tint(col, 0.35), edgecolor=col, linewidth=0.6)
                 bot += m
             tots = [st[(s, c, a)]["total"] / 1e6 for s in seeds_used]
             m, lo, hi = stat(tots)
             ax.errorbar(x, m, yerr=[[m - lo], [hi - m]], color="k", lw=0.5, capsize=1)
-    ax.set_xticks([0, 1])
-    ax.set_xticklabels(["16 devices", "32 devices"])
+    ax.set_xticks([0, 1.15])
+    ax.set_xticklabels(["16\ndevices", "32\ndevices"])
     ax.set_ylabel("Prefill tokens (M)", labelpad=1)
-    ax.set_ylim(0, 11)
+    ax.set_xlim(-0.5, 3.1)
     sty(ax)
-    key = [Patch(facecolor="#777777"), Patch(facecolor="#777777", hatch="////", edgecolor="white"), Patch(facecolor=tint("#777777"))]
-    legend_inside(ax.figure, ax, key, ["On-time used", "Late or unused", "Preparation"], "tokens_key", locs=["upper left", "upper right", "center left"])
+    key = [Patch(facecolor="#777777"), Patch(facecolor="#777777", hatch="////", edgecolor="white"), Patch(facecolor=tint("#777777", 0.35), edgecolor="#777777", linewidth=0.6)]
+    for ym in [7.5 + 0.1 * i for i in range(20)]:
+        ax.set_ylim(0, ym)
+        ax.set_yticks([0, 2, 4, 6])
+        try:
+            legend_inside(ax.figure, ax, key, ["On time", "Late", "Prep."], "tokens_key", ncol=1, hl=1.0, cs=0.5, locs=["center right", "upper right"])
+            HEIGHT_LOG["Fig08_tokens_ymax"] = (7.5, round(ym, 1))
+            return
+        except NoFit:
+            continue
+    raise NoFit("tokens_key")
 
 
 def p_hit(ax, st, seeds_used):
@@ -318,16 +329,15 @@ def fig02(stem="Fig02_accuracy_ttft", H0=1.6):
                 x = gi + (k - 0.5) * w
                 a.bar(x, v, width=w * 0.95, color=DEV_C if k == 0 else CLOUD_C)
                 a.errorbar(x, v, yerr=[[v - lo], [hi - v]], color="k", lw=0.5, capsize=1)
-                a.text(x, hi + 0.02, f"{v:.2f}", ha="center", fontsize=7)
                 rows.add("a", f"{g} {'device' if k == 0 else 'cloud'}", gi, v, source=src, ci_lo=lo, ci_hi=hi)
         a.set_xticks(range(2))
         a.set_xticklabels(["Recall", "Assistance"])
         a.set_ylabel("Accuracy", labelpad=1)
-        a.set_ylim(0, 1.35)
+        a.set_ylim(0, 1.15)
         a.set_yticks([0, 0.5, 1.0])
         a.set_xlim(-0.6, 1.6)
         sty(a)
-        legend_inside(fg, a, [Patch(color=DEV_C), Patch(color=CLOUD_C)], ["Device (4B)", "Cloud (32B)"], "fig02a", locs=["upper left", "upper right"])
+        legend_inside(fg, a, [Patch(color=DEV_C), Patch(color=CLOUD_C)], ["Device (4B)", "Cloud (32B)"], "fig02a", locs=["upper left", "upper right", "center left"])
         cold, warm, conf = M._m2_data()
         edges = np.arange(0, 31000, 1500)
         hs, ls_ = [], []
@@ -345,17 +355,25 @@ def fig02(stem="Fig02_accuracy_ttft", H0=1.6):
         m_, lo, hi = float(np.median([r["ttft_s"] for r in v])), float(np.percentile([r["ttft_s"] for r in v], 10)), float(np.percentile([r["ttft_s"] for r in v], 90))
         b.errorbar(x, m_, yerr=[[m_ - lo], [hi - m_]], color="#0072B2", marker="D", ms=3.5, mfc="white", lw=0.7, capsize=1.5, ls="none")
         hs.append(Line2D([0], [0], color="#0072B2", marker="D", ms=3.5, mfc="white", ls="none"))
-        ls_.append("Host offload (11k tokens)")
+        ls_.append("Host offload\n(11k tokens)")
         rows.add("b", "Host offload (11k tokens)", x, m_, source=f"{M.ENG1[3]} kind=query conc=1 state=host, n={len(v)}, 10th to 90th percentile {lo:.3f} to {hi:.3f}")
         b.axhline(3.0, color="#444", ls="--", lw=0.7)
         b.text(30.5, 3.15, "3 s", ha="right", fontsize=7, color="#444")
         b.set_xlabel("History length (k tokens)", labelpad=1)
         b.set_ylabel("First-token time (s)", labelpad=1)
         b.set_xlim(0, 31)
-        b.set_ylim(0, 14)
-        b.set_yticks([0, 4, 8])
         sty(b)
-        legend_inside(fg, b, hs, ls_, "fig02b", locs=["upper left"])
+        for ym, ticks in ((7.5, [0, 4]), (7.8, [0, 4]), (8.0, [0, 4, 8]), (8.5, [0, 4, 8]), (9.0, [0, 4, 8]), (10.0, [0, 4, 8]), (12.0, [0, 4, 8]), (14.0, [0, 4, 8])):
+            b.set_ylim(0, ym)
+            b.set_yticks(ticks)
+            try:
+                legend_inside(fg, b, hs, ls_, "fig02b", lsp=0.0, locs=["upper left", "lower right", "center right"])
+                HEIGHT_LOG["Fig02_b_ymax_" + str(H)] = (8.0, ym)
+                break
+            except NoFit:
+                continue
+        else:
+            raise NoFit("fig02b")
         plabel(a, "(a)", 26)
         plabel(b, "(b)", 34)
         cap = ("Why history and warm state matter. "
@@ -403,10 +421,10 @@ def fig11(seeds=None, stem="Fig11_live", H0=1.6):
             ax.set_ylabel(yl, labelpad=1)
             sty(ax)
         a1.set_ylim(0, 70)
-        a2.set_ylim(0, 1.4)
+        a2.set_ylim(0, 1.0)
         a2.set_yticks([0, 0.2, 0.4, 0.6, 0.8, 1.0])
         hs = [Line2D([0], [0], color=COLOR["covex"], lw=1.2, marker="o", ms=2.5), Line2D([0], [0], color=COLOR["mooncake-v3"], lw=1.2, marker="o", ms=2.5), Line2D([0], [0], color="#555", lw=1.0), Line2D([0], [0], color="#555", lw=1.0, ls="--")]
-        legend_inside(fg, a2, hs, [OURS, "Mooncake", "Live", "Emulated"], "fig11", ncol=2, hl=0.9, cs=0.4, locs=["upper right", "upper left"])
+        legend_inside(fg, a2, hs, [OURS, "Mooncake", "Live", "Emulated"], "fig11", ncol=2, hl=0.9, cs=0.4, locs=["lower right", "lower left"])
         plabel(a1, "(b)", 31)
         plabel(a2, "(c)", 34)
         cap = ("Live testbed against the emulated network at three round-trip times on a 16-device fleet. "
@@ -497,5 +515,49 @@ def appb(stem="AppB_characterization", H0=1.8):
                f"Panel (b) shows accuracy against first-token time, where a cold device pays {dd['ttft']:.2f} s with full history against the 3 s recall deadline and a warm recent window responds in {dw['ttft']:.2f} s. "
                f"Panel (c) shows the delay a rebuild imposes on other jobs, a median of {imp['mono'][0]:.1f} s for a monolithic prefill against {imp['piece1024'][0]:.1f} s for 1024-token pieces. These are committed measurements.")
         return F.save(fg, stem, cap, rows, [4])
+    build.__name__ = stem
+    return fit_height(build, H0)
+
+
+def fig01(seeds, stem="Fig01_teaser", cond="n20", H0=2.0):
+    tc = {s: A.teaser_cells(s) for s in seeds}
+
+    def build(H):
+        W = SINGLE
+        rows = Rows(stem, seeds)
+        fg = F.fig(W, H)
+        bot, top = 0.46, H - 0.06
+        ax = ax_in(fg, W, H, 1.30, bot, 1.95, top - bot)
+        present = [a for a in A.TEASER_ALL if all(a in tc[s] for s in seeds)]
+        gains = {a: stat([fdata.score(tc[s][a])["gain"] for s in seeds])[0] for a in present}
+        order = ["covex"] + sorted([a for a in present if a != "covex"], key=lambda a: -gains[a])
+        for y, a in enumerate(order):
+            col = F.COLOR["covex"] if a == "covex" else (A.GREY_STATEFUL if a in A.STATEFUL else A.GREY_STATELESS)
+            vals = [fdata.score(tc[s][a])["gain"] for s in seeds]
+            for s, v in zip(seeds, vals):
+                rows.add("a", A.PLAIN[a], y, v, cell=tc[s][a], seed=s, metric="gain over device-only", citation=A.CITE[a] if a != "covex" else None)
+            m, lo, hi = stat(vals)
+            ax.barh(y, m, color=col, height=0.72, lw=0)
+            if hi - lo > 0:
+                ax.errorbar(m, y, xerr=[[m - lo], [hi - m]], color="k", lw=0.5, capsize=1.2)
+            ax.text(m + (1.5 if m >= 0 else -1.5), y, f"{m:+.0f}" if len(seeds) == 1 else f"{m:+.1f}", va="center", ha="left" if m >= 0 else "right", fontsize=7)
+            ax.text(-0.03, y, A.CITE[a], transform=ax.get_yaxis_transform(), ha="right", va="center", fontsize=7)
+        ax.set_yticks([])
+        ax.invert_yaxis()
+        ax.axvline(0, color=F.INK, lw=0.5)
+        best = max((a for a in order if a != "covex"), key=lambda a: gains[a])
+        ratio = gains["covex"] / gains[best]
+        yb = order.index(best)
+        ax.annotate("", xy=(gains["covex"] - 0.5, 0.0), xytext=(gains[best], yb), arrowprops=dict(arrowstyle="->", color="#222", lw=0.8, connectionstyle="arc3,rad=-0.35"))
+        ax.text((gains["covex"] + gains[best]) / 2 + 4, yb / 2 + 0.3, f"{ratio:.1f}$\\times$", fontsize=8, fontweight="bold", ha="center", va="center")
+        ax.set_xlim(-8, gains["covex"] * 1.12)
+        ax.set_xlabel("Additional correct responses\nover the on-device model", fontsize=7, labelpad=1)
+        sty(ax, ygrid=False)
+        ax.xaxis.grid(True, color=F.GRID, lw=0.4)
+        ax.spines["left"].set_visible(False)
+        hs = [Patch(color=F.COLOR["covex"]), Patch(color=A.GREY_STATEFUL), Patch(color=A.GREY_STATELESS)]
+        legend_inside(fg, ax, hs, [r"\textbf{COVEX (ours)}", "Stateful baseline", "Stateless baseline"], "fig01", locs=["lower right"])
+        missing = [A.PLAIN[a] for a in A.TEASER_ALL if a not in order]
+        return F.save(fg, stem, "x", rows, seeds, notes=[f"missing arms at {cond} (not drawn, not zero): " + ", ".join(missing), "five arms exist at n20: " + ", ".join(A.PLAIN[a] for a in order)])
     build.__name__ = stem
     return fit_height(build, H0)

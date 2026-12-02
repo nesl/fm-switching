@@ -16,7 +16,7 @@ ap.add_argument("--only", default="")
 a = ap.parse_args()
 sd = [int(x) for x in a.seeds.split(",")]
 only = set(x for x in a.only.split(",") if x)
-JOBS = [("Fig01_teaser", lambda: A3.fig01(sd)), ("Fig02_accuracy_ttft", lambda: G.fig02()), ("Fig05_row_e2e_scale_deadline", lambda: G.row1(sd)),
+JOBS = [("Fig01_teaser", lambda: G.fig01(sd)), ("Fig02_accuracy_ttft", lambda: G.fig02()), ("Fig05_row_e2e_scale_deadline", lambda: G.row1(sd)),
         ("Fig08_row_outage_efficiency_ablation", lambda: G.row2()), ("Fig11_live", lambda: G.fig11()), ("AppB_characterization", lambda: G.appb()),
         ("AppB3_ap_time", lambda: B3.appb3()), ("AppC1_half_memory", lambda: B3.appc1(sd))]
 fails = []

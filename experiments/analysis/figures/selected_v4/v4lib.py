@@ -101,7 +101,32 @@ LEGEND_RESULTS = _jj.load(open(_LC)) if os.path.exists(_LC) else {}
 _orig_save = F.save
 
 
+SHORT = {
+    "Fig01_teaser": lambda rows: _fig01_short(rows),
+    "Fig02_accuracy_ttft": "Accuracy by query type and first-token time against history length. The cloud model is more accurate than the device and a cold long history misses the 3 s deadline beyond about 12k tokens.",
+    "Fig05_row_e2e_scale_deadline": "End-to-end behaviour on 32 devices, scaling from 16 to 32 devices, and the recall deadline sweep. COVEX keeps first-token time below one second and leads on gain at every size and deadline.",
+    "Fig08_row_outage_efficiency_ablation": "Outage gain over time, prefill tokens and cache hit rate, with the ablation panel reserved. At 32 devices COVEX wastes far less prefill work on late responses than the baselines.",
+    "Fig11_live": "Gain and alert attainment on the live testbed and the emulator at three round-trip times. COVEX keeps its lead at every round-trip time.",
+    "AppB_characterization": "Accuracy with recent and full history, accuracy against first-token time, and rebuild delay by shape. Full history raises accuracy but a cold rebuild imposes long delays on other jobs.",
+    "AppB3_ap_time": "Alert average precision against the time before the event. The cloud model is ahead of the device model at every horizon.",
+    "AppC1_half_memory": "Gain over device-only with full and with half memory. Halving memory costs COVEX 18 responses but it keeps its lead.",
+}
+
+
+def _fig01_short(rows):
+    vals = {}
+    for r in rows.rows:
+        vals[r["series"]] = r["value"]
+    cov = vals.get("COVEX (ours)")
+    best = max(v for k, v in vals.items() if k != "COVEX (ours)")
+    return f"Additional correct responses over the on-device model on a 20-device fleet. COVEX gains {cov / best:.1f} times more than the best baseline."
+
+
 def _checked_save(fig, stem, caption, rows, seeds, **kw):
+    if stem in SHORT:
+        short = SHORT[stem](rows) if callable(SHORT[stem]) else SHORT[stem]
+        kw["notes"] = list(kw.get("notes") or []) + ["method caption: " + caption]
+        caption = short
     fig.canvas.draw()
     rend = fig.canvas.get_renderer()
     res = {"legends": [], "min_fontsize": None, "clipped_texts": [], "bold_ours_ok": True, "ours_texts": 0}
@@ -218,14 +243,14 @@ LEGEND_PLACED = {}
 LEGEND_DIAG = {}
 
 
-def legend_in(fg, ax, handles, labels, fs=None, locs=None, tag=None, row_fallback=True, ncol=1, hl=1.5, cs=1.0):
+def legend_in(fg, ax, handles, labels, fs=None, locs=None, tag=None, row_fallback=True, ncol=1, hl=1.5, cs=1.0, lsp=0.25):
     """Legend inside ax in the first right-hand position with zero overlap with plotted artists. If none exists the legend goes
     above the axes as one row. Returns (legend, where, overlap)."""
     fs = fs or F.FS_T - 0.5
     fg.canvas.draw()
     rend = fg.canvas.get_renderer()
     for loc in (locs or RIGHT_LOCS):
-        lg = ax.legend(handles, labels, loc=loc, fontsize=fs, frameon=False, labelspacing=0.25, handlelength=hl, borderaxespad=0.2, ncol=ncol, columnspacing=cs, handletextpad=0.4)
+        lg = ax.legend(handles, labels, loc=loc, fontsize=fs, frameon=False, labelspacing=lsp, handlelength=hl, borderaxespad=0.2, ncol=ncol, columnspacing=cs, handletextpad=0.4)
         bold_ours(lg.get_texts())
         fg.canvas.draw()
         n, inside = legend_overlap(ax, lg, rend)
