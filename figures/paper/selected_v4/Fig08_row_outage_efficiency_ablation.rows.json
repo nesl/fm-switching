@@ -1,6 +1,6 @@
 {
  "figure": "Fig08_row_outage_efficiency_ablation",
- "origin_main_sha": "f772cfc3458cf876856aabaf4ad0a46db12eaedd",
+ "origin_main_sha": "596584260a5e60f0aae8bd44e27ae40f51db4ded",
  "seeds": [
   4,
   5,
@@ -8,12 +8,12 @@
  ],
  "size_in": [
   6.82,
-  1.863
+  1.856
  ],
  "font": "Libertinus Serif",
  "notes": [
   "panel (a) is seed 4 only; panels (b) and (c) use seeds 4, 5 and 7",
-  "the segment categories of panel (b) are a second line of the shared legend row, group labels are the tick labels 16 and 32 under the x label Number of devices",
+  "the segment categories of panel (b) are labelled directly in the bars (on time, late or unused, prep. with a leader line), group labels are the tick labels 16 and 32 under the x label Number of devices",
   "data span fraction of the plot height: {'Fig08_a': 0.862}",
   "panel letter corners: {'Fig08_a': 'top-left', 'Fig08_b': 'top-left', 'Fig08_c': 'top-left'}",
   "method caption: Outage, prefill efficiency and ablation. Panel (a) shows the gain, the additional correct responses over device-only, in each 30 s window of the 20-device outage run, where 14 recall devices lose their link from 622 s to 922 s. Panel (b) shows the prefill tokens offered to the engine on 16 and 32 devices as the mean over seeds 4, 5 and 7, with the per-seed range on the total, where the segments are on time, late or unused, and evidence preparation. Panel (c) shows the share of prompt tokens served from the cache. Panel (d) is reserved for the ablation. The tokens are engine-reported and the confidence cascade exhausted its 1,200 GPU-second harness budget at 32 devices on every seed."
@@ -37,6 +37,9 @@
   "3",
   "6",
   "6",
+  "on time",
+  "late or unused",
+  "prep.",
   "(b)",
   "Number of devices",
   "16",
@@ -68,10 +71,7 @@
   "\\textbf{COVEX (ours)}",
   "Mooncake",
   "Confidence cascade",
-  "LLF",
-  "On time (system colour)",
-  "Late or unused",
-  "Preparation"
+  "LLF"
  ],
  "rows": [
   {
