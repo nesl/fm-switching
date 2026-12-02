@@ -30,7 +30,7 @@ Check 1: PASS
 - AppB_characterization: inside (overlaps 0), inside (overlaps 0), inside (overlaps 0)
 - AppC1_half_memory: inside (overlaps 0)
 - Fig01_teaser: inside (overlaps 0)
-- Fig02_accuracy_ttft: inside (overlaps 0), inside (overlaps 0)
+- Fig02_accuracy_ttft: inside (overlaps 0)
 - Fig05_row_e2e_scale_deadline: shared row above the panels (overlaps 0)
 - Fig08_row_outage_efficiency_ablation: inside (overlaps 0), shared row above the panels (overlaps 0)
 - Fig11_live: inside (overlaps 0)

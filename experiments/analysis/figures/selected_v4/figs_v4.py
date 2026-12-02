@@ -5,6 +5,8 @@ import os
 import re
 
 import numpy as np
+import matplotlib.legend
+import matplotlib.legend_handler
 
 from v4lib import *  # noqa: F401,F403
 import v4lib as V
@@ -22,6 +24,20 @@ LEG_ORDER = ["covex", "mooncake-v3", "confidence-cascade", "llf"]
 DEV_C, CLOUD_C = F.COLOR["device-only"], "#4D4D4D"
 LATE_GREY = "#9A9A9A"
 HEIGHT_LOG = {}
+
+
+class Stripes:
+    def __init__(self, cols):
+        self.cols = cols
+
+
+class StripesHandler(matplotlib.legend_handler.HandlerBase):
+    def create_artists(self, legend, orig, xd, yd, w, h, fs, trans):
+        n = len(orig.cols)
+        return [matplotlib.patches.Rectangle((xd + i * w / n, yd), w / n, h, facecolor=c, lw=0, transform=trans) for i, c in enumerate(orig.cols)]
+
+
+matplotlib.legend.Legend.update_default_handler_map({Stripes: StripesHandler()})
 
 
 class NoFit(Exception):
@@ -150,7 +166,7 @@ def p_deadline(ax, seeds, rows, panel="d"):
         g = [K.metric(seeds, c, arm, K.gain, rows, panel, L, arm, "gain over device-only") for L, c in A.DEADLINES]
         F.band(ax, [L for L, _ in A.DEADLINES], g, COLOR[arm], ms=2.2, lw=1.1)
     ax.axvline(3, color="#444", ls=":", lw=0.8)
-    ax.set_xlabel("Deadline (s)", labelpad=1)
+    ax.set_xlabel("Recall deadline (s)", labelpad=1)
     ax.set_ylabel("Gain over\ndevice-only", labelpad=1)
     ax.set_xticks([1.5, 3, 5])
     ax.set_ylim(0, None)
@@ -208,14 +224,14 @@ def p_tokens(ax, rows, st, seeds_used, panel="b"):
     ax.set_xticks([0, 1.15])
     ax.set_xticklabels(["16\ndevices", "32\ndevices"])
     ax.set_ylabel("Prefill\ntokens (M)", labelpad=1)
-    ax.set_xlim(-0.5, 3.5)
+    ax.set_xlim(-0.5, 1.65)
     sty(ax)
-    key = [Patch(facecolor="#4D4D4D"), Patch(facecolor=LATE_GREY), Patch(facecolor="#E3E3E3", edgecolor="#4D4D4D", linewidth=0.6)]
-    for ym in [7.5 + 0.1 * i for i in range(30)]:
+    key = [Stripes([COLOR[a] for a in LEG_ORDER]), Patch(facecolor=LATE_GREY), Patch(facecolor="#E3E3E3", edgecolor="#4D4D4D", linewidth=0.6)]
+    for ym in [7.5 + 0.25 * i for i in range(30)]:
         ax.set_ylim(0, ym)
         ax.set_yticks([0, 2, 4, 6])
         try:
-            legend_inside(ax.figure, ax, key, ["On time", "Late", "Prep."], "tokens_key", ncol=1, hl=1.0, cs=0.5, locs=["center right", "upper right"])
+            legend_inside(ax.figure, ax, key, ["On time (system colour)", "Late or unused", "Preparation"], "tokens_key", ncol=1, hl=1.0, cs=0.5, locs=["upper left", "upper right"])
             HEIGHT_LOG["Fig08_tokens_ymax"] = (7.5, round(ym, 1))
             return
         except NoFit:
@@ -255,7 +271,7 @@ def row1(seeds, stem="Fig05_row_e2e_scale_deadline", H0=2.0):
         a = ax_in(fg, W, H, 0.75, bot, 1.55, h)
         b = ax_in(fg, W, H, 3.00, bot, 0.85, h)
         c = ax_in(fg, W, H, 4.55, bot, 0.85, h)
-        d = ax_in(fg, W, H, 6.20, bot, 0.72, h)
+        d = ax_in(fg, W, H, 6.12, bot, 0.62, h)
         p_ttft_time(a, seeds, rows, "a")
         neg = p_gain_fleet(b, seeds, rows, "b")
         p_ttft_fleet(c, seeds, rows, "c")
@@ -269,7 +285,7 @@ def row1(seeds, stem="Fig05_row_e2e_scale_deadline", H0=2.0):
                "Panel (b) shows the gain over device-only as the fleet grows from 16 to 32 devices, with gains below the device-only configuration drawn at zero (LLF at " + who + " devices). "
                "Panel (c) shows the median first-token time against the fleet size with the same deadline lines. "
                "Panel (d) shows the gain over device-only on 16 devices as the recall deadline is relaxed, with the deployed 3 s deadline dotted. Single seed.")
-        return F.save(fg, stem, cap, rows, seeds, notes=[f"fleet sizes with a negative gain: {neg}", "panel (a) log axis; the confidence cascade line ends at minute 12.5 because no request submitted after that minute received a first token before the run ended", "panel (d) x label is shortened to Deadline (s) for width, it is the recall deadline"])
+        return F.save(fg, stem, cap, rows, seeds, notes=[f"fleet sizes with a negative gain: {neg}", "panel (a) log axis; the confidence cascade line ends at minute 12.5 because no request submitted after that minute received a first token before the run ended", "panel (d) x label is Recall deadline (s)"])
     build.__name__ = stem
     return fit_height(build, H0)
 
@@ -324,7 +340,7 @@ def _alert_early1():
     return (d["4B"]["ap"]["0.5"]["ap"],) + tuple(d["4B"]["ap"]["0.5"]["ci"]), (d["32B"]["ap"]["0.5"]["ap"],) + tuple(d["32B"]["ap"]["0.5"]["ci"])
 
 
-def fig02(stem="Fig02_accuracy_ttft", H0=2.05):
+def fig02(stem="Fig02_accuracy_ttft", H0=2.35):
     def build(H):
         W = SINGLE
         rows = Rows(stem, [4], sources=[])
@@ -385,8 +401,8 @@ def fig02(stem="Fig02_accuracy_ttft", H0=2.05):
             bb = M._binned(pts, edges)
             b.fill_between(bb[:, 0] / 1000, bb[:, 2], bb[:, 3], color=col, alpha=0.15, lw=0)
             b.plot(bb[:, 0] / 1000, bb[:, 1], color=col, ls=st_, marker="o", ms=1.8, lw=1.0)
-            hs.append(Line2D([0], [0], color=col, ls=st_, marker="o", ms=2.5))
-            ls_.append(lab)
+            if lab.startswith("Cold"):
+                cold_end = float(bb[-1, 1])
             for r in bb:
                 rows.add("b", lab, float(r[0]), float(r[1]), source=f"{' '.join(M.ENG1)} binned median, 25th to 75th percentile {r[2]:.3f} to {r[3]:.3f}")
         drows = [r for r in M.gl(M.ENG1[3]) if r.get("kind") == "query" and r.get("conc") == 1 and r.get("role") is None and r.get("ttft_s")]
@@ -395,28 +411,20 @@ def fig02(stem="Fig02_accuracy_ttft", H0=2.05):
         m_, lo, hi = float(np.median([r["ttft_s"] for r in v])), float(np.percentile([r["ttft_s"] for r in v], 10)), float(np.percentile([r["ttft_s"] for r in v], 90))
         b.errorbar(x, m_, yerr=[[m_ - lo], [hi - m_]], color="#0072B2", lw=0.7, capsize=1.5, ls="none", zorder=4)
         b.plot([x], [m_], marker="D", ms=6.5, color="#0072B2", mec="white", mew=0.8, ls="none", zorder=5)
-        hs.append(Line2D([0], [0], color="#0072B2", marker="D", ms=6, mec="white", mew=0.6, ls="none"))
-        ls_.append("Host offload\n(11k tokens)")
         rows.add("b", "Host offload (11k tokens)", x, m_, source=f"{M.ENG1[3]} kind=query conc=1 state=host, n={len(v)}, 10th to 90th percentile {lo:.3f} to {hi:.3f}")
         b.axhline(3.0, color="#444", ls="--", lw=0.7)
+        b.text(0.6, 3.15, "3s", fontsize=FL, va="bottom", ha="left", color="#444")
+        b.text(26.5, cold_end + 0.35, "Cold (rebuilt)", fontsize=FL, ha="right", va="bottom", color="#D55E00")
+        b.text(30.5, 0.8, "Warm in GPU", fontsize=FL, ha="right", va="bottom", color="#009E73")
+        b.text(30.5, 1.65, "Host offload,\n11k tokens", fontsize=FL, ha="right", va="bottom", color="#0072B2", linespacing=0.9)
         b.set_xlabel("History length (k tokens)", labelpad=1, loc="right")
         b.set_ylabel("First-token\ntime (s)", labelpad=1)
         b.set_xlim(0, 31)
         b.set_xticks([0, 10, 20, 30])
         sty(b)
-        placed_ok = False
-        for ym, ticks in ((8.0, [0, 3, 6]), (8.5, [0, 3, 6]), (9.0, [0, 3, 6]), (10.0, [0, 3, 6]), (12.0, [0, 3, 6, 9]), (14.0, [0, 3, 6, 9, 12]), (16.0, [0, 4, 8, 12]), (18.0, [0, 5, 10, 15])):
-            b.set_ylim(0, ym)
-            b.set_yticks(ticks)
-            try:
-                legend_inside(fg, b, hs, ls_, "fig02b", fs=8.5, lsp=0.1, locs=["upper left", "lower right", "center right"])
-                HEIGHT_LOG["Fig02_b_ymax"] = (8.0, ym)
-                placed_ok = True
-                break
-            except NoFit:
-                continue
-        if not placed_ok:
-            raise NoFit("fig02b")
+        b.set_ylim(0, 8.0)
+        b.set_yticks([0, 3, 6])
+        HEIGHT_LOG["Fig02_b_ymax"] = (8.0, 8.0)
         plabel(a, "(a)", 33)
         plabel(b, "(b)", 36)
         cap = ("Why history and warm state matter. "
@@ -486,8 +494,8 @@ def appb(stem="AppB_characterization", H0=2.4):
         bot, top = 0.62, H - 0.28
         h = top - bot
         a = ax_in(fg, W, H, 0.66, bot, 1.35, h)
-        b = ax_in(fg, W, H, 2.60, bot, 2.25, h)
-        c = ax_in(fg, W, H, 5.65, bot, 1.30, h)
+        b = ax_in(fg, W, H, 2.50, bot, 2.15, h)
+        c = ax_in(fg, W, H, 5.30, bot, 1.65, h)
         cells = M._m1_cells()
         bw = 0.4
         for gi, t in enumerate(("Device", "Cloud")):
@@ -554,10 +562,18 @@ def appb(stem="AppB_characterization", H0=2.4):
         c.set_xticks(range(3))
         c.set_xticklabels([l for _, l in shapes])
         c.set_ylabel("Time (s)", labelpad=1)
-        c.set_ylim(0, 22)
-        c.set_yticks([0, 5, 10, 15])
         sty(c)
-        legend_inside(fg, c, [Patch(color="#D55E00"), Patch(color="#4D4D4D")], ["Delay to others", "Rebuild's own"], "appb_c", locs=["upper right", "upper left"])
+        for yc in (22, 26, 30, 34, 38, 44):
+            c.set_ylim(0, yc)
+            c.set_yticks([0, 5, 10, 15])
+            try:
+                legend_inside(fg, c, [Patch(color="#D55E00"), Patch(color="#4D4D4D")], ["Delay imposed on others", "Rebuild time"], "appb_c", locs=["upper right", "upper left"])
+                HEIGHT_LOG["AppB_c_ymax"] = (22, yc)
+                break
+            except NoFit:
+                continue
+        else:
+            raise NoFit("appb_c")
         plabel(a, "(a)", 40)
         plabel(b, "(b)", 48)
         plabel(c, "(c)", 36)
@@ -565,7 +581,7 @@ def appb(stem="AppB_characterization", H0=2.4):
                f"Panel (a) shows accuracy on 69 long-history questions with the recent window and with full history, rising from {cells['Device']['recent']['p'] * 100:.0f}% to {cells['Device']['full']['p'] * 100:.0f}% on the device and from {cells['Cloud']['recent']['p'] * 100:.0f}% to {cells['Cloud']['full']['p'] * 100:.0f}% on the cloud. "
                f"Panel (b) shows accuracy against first-token time, where a cold device pays {dd['ttft']:.2f} s with full history against the 3 s recall deadline and a warm recent window responds in {dw['ttft']:.2f} s. "
                f"Panel (c) shows the delay a rebuild imposes on other jobs, a median of {imp['mono'][0]:.1f} s for a monolithic prefill against {imp['piece1024'][0]:.1f} s for 1024-token pieces. These are committed measurements.")
-        return F.save(fg, stem, cap, rows, [4], notes=["panel (c) legend text is shortened to Delay to others and Rebuild's own for width; panel (b) 3 s line is the recall deadline"])
+        return F.save(fg, stem, cap, rows, [4], notes=["panel (c) legend reads Delay imposed on others and Rebuild time (series names in rows.json are the v3 names); panel (b) 3 s line is the recall deadline"])
     build.__name__ = stem
     return fit_height(build, H0)
 
