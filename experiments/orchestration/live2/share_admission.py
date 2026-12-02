@@ -80,6 +80,7 @@ def is_background(kind: str) -> bool:
     return str(kind) in BACKGROUND_KINDS
 
 
+_ITEMS_RETRIES = 16
 class WTracker:
     """W per type: submitted, not yet at first token. One instance per coordinator.
 
@@ -96,6 +97,7 @@ class WTracker:
         # flight. Caught by the interface's own smoke test before anything was built on it.
         self._per_request: Dict[str, Tuple[str, int, bool]] = {}
         self._bg: Dict[str, int] = {t: 0 for t in TYPES}
+        self.items_retries = 0
 
     def on_submit(self, request_id: str, qtype: str, uncached: int, *, background: bool) -> None:
         if qtype not in self._w or not request_id:
@@ -145,7 +147,16 @@ class WTracker:
         second count derived somewhere else; two similar numbers under one name is how an
         in-flight total drifts, which `on_submit`'s comment records.
         """
-        return tuple((rid, v[0], int(v[1]), bool(v[2])) for rid, v in list(self._per_request.items()))
+        for _ in range(_ITEMS_RETRIES):
+            try:
+                snap = list(self._per_request.items())
+            except RuntimeError:
+                # the dict changed size under the copy (three eco-llm-slo n32 coordinator crashes,
+                # D356); the copy is read-only, so retrying returns the same snapshot semantics
+                self.items_retries += 1
+                continue
+            return tuple((rid, v[0], int(v[1]), bool(v[2])) for rid, v in snap)
+        raise RuntimeError("WTracker.items: _per_request kept changing size across %d copies" % _ITEMS_RETRIES)
 
 
 def allowed(*, qtype: str, uncached: int, kind: str, tracker: WTracker,
