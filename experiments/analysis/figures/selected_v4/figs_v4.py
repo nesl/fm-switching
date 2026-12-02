@@ -36,6 +36,7 @@ DEV_C, CLOUD_C = F.COLOR["device-only"], "#4D4D4D"
 LATE_GREY = "#9A9A9A"
 HEIGHT_LOG = {}
 SPAN_LOG = {}
+PLACEMENT_LOG = {}
 LETTER_LOG = {}
 LEG = dict(labelspacing=0.2, handlelength=1.2, handletextpad=0.3, columnspacing=0.8, borderpad=0.2, frameon=False, borderaxespad=0.0)
 
@@ -417,7 +418,7 @@ def row1(seeds, stem="Fig05_row_e2e_scale_deadline", H0=0):
     return fit_height(build, 1.7)
 
 
-def row2(seeds=None, stem="Fig08_row_outage_efficiency_ablation", H0=0, ablation=False, allow_missing=False, abl_seeds=(4, 5, 7), abl_legend="none", box_aspect=1.8, topm_row=0.36, box_h=1.15, abl_encoding="variants"):
+def row2(seeds=None, stem="Fig08_row_outage_efficiency_ablation", H0=0, ablation=False, allow_missing=False, abl_seeds=(4, 5, 7), abl_legend="none", box_aspect=1.8, topm_row=0.36, box_h=1.15, abl_encoding="variants", outage_bars=False, outage_seeds=(4, 7), abl_leg="auto"):
     seeds4 = [4]
     sd = (4, 5, 7)
     st = uw_data(sd)
@@ -437,14 +438,16 @@ def row2(seeds=None, stem="Fig08_row_outage_efficiency_ablation", H0=0, ablation
         rows = Rows(stem, list(sd))
         fg = F.fig(W, H)
         a, b, c, d = [ax_in(fg, W, H, l, bot, w, h) for l in lefts]
-        p_outage(a, seeds4, rows, "a")
+        out_notes = p_outage_bars(a, rows, outage_seeds, allow_missing) if outage_bars else []
+        if not outage_bars:
+            p_outage(a, seeds4, rows, "a")
         p_tokens(b, rows, st, sd)
         p_hit(c, st, sd)
         for (s, c_, a_), v in st.items():
             rows.add("b", a_, f"n{c_}", v["total"] / 1e6, cell=v["cell"], seed=s, ontime_tokens=v["ontime"], late_or_unused_tokens=v["late"], preparation_tokens=v["prep"], cache_hit_rate=v["hit"], budget_spent_gpu_s=v["gpu_spent"], budget_limit_gpu_s=v["gpu_limit"],
                      source="request.jsonl.gz prompt_tokens - cached_tokens (engine reported), split by opportunity link and the late set of outcomes.jsonl and cell.json rows")
         if ablation:
-            abl_notes = (p_ablation2 if abl_encoding == "variants" else p_ablation)(d, rows, abl_seeds, allow_missing)
+            abl_notes = (p_ablation2 if abl_encoding == "variants" else p_ablation)(d, rows, abl_seeds, allow_missing, abl_leg) if abl_encoding == "variants" else p_ablation(d, rows, abl_seeds, allow_missing)
         else:
             abl_notes = []
             d.set_xlim(0, 1)
@@ -452,7 +455,7 @@ def row2(seeds=None, stem="Fig08_row_outage_efficiency_ablation", H0=0, ablation
             d.add_patch(matplotlib.patches.Rectangle((0.0, 0.0), 1.0, 1.0, fill=False, ec="#777", lw=0.8, ls="--"))
             d.text(0.5, 0.45, "Fig 10\nablation", ha="center", va="center", fontsize=FL, color="#555")
             d.axis("off")
-        arm_handles_row(fg, 0.0, H, W)
+        arm_handles_row(fg, 0.0, H, W, extra=list(ABL_ROW_EXTRA) or None)
         cat = [Stripes([COLOR[x] for x in LEG_ORDER]), Patch(facecolor=LATE_GREY), Patch(facecolor="#E3E3E3", edgecolor="#4D4D4D", linewidth=0.6)]
         if ablation and abl_legend == "row":
             cat = [Patch(facecolor=ABL_COL[k], edgecolor=ABL_EDGE[k], linewidth=0.6, hatch=ABL_HATCH[k]) for k in ABL_ORDER]
@@ -473,7 +476,7 @@ def row2(seeds=None, stem="Fig08_row_outage_efficiency_ablation", H0=0, ablation
                "Panel (b) shows the prefill tokens offered to the engine on 16 and 32 devices as the mean over seeds 4, 5 and 7, with the per-seed range on the total, where the segments are on time, late or unused, and evidence preparation. "
                "Panel (c) shows the share of prompt tokens served from the cache. "
                "Panel (d) is reserved for the ablation. The tokens are engine-reported and the confidence cascade exhausted its 1,200 GPU-second harness budget at 32 devices on every seed.")
-        return F.save(fg, stem, cap, rows, list(sd), notes=abl_notes + ["panel (a) is seed 4 only; panels (b) and (c) use seeds 4, 5 and 7", "the segment categories of panel (b) are labelled directly in the bars (on time, late or unused, prep. with a leader line), group labels are the tick labels 16 and 32 under the x label Number of devices", f"data span fraction of the plot height: { {k: v for k, v in SPAN_LOG.items() if k.startswith('Fig08')} }", f"panel letter corners: { {k: v for k, v in LETTER_LOG.items() if k.startswith('Fig08')} }"])
+        return F.save(fg, stem, cap, rows, list(sd), notes=abl_notes + out_notes + ["panel (a) is seed 4 only; panels (b) and (c) use seeds 4, 5 and 7", "the segment categories of panel (b) are labelled directly in the bars (on time, late or unused, prep. with a leader line), group labels are the tick labels 16 and 32 under the x label Number of devices", f"data span fraction of the plot height: { {k: v for k, v in SPAN_LOG.items() if k.startswith('Fig08')} }", f"panel letter corners: { {k: v for k, v in LETTER_LOG.items() if k.startswith('Fig08')} }"])
     build.__name__ = stem
     return fit_height(build, 1.9)
 
@@ -1101,6 +1104,7 @@ ABL_MEM = [("full", "Full", "L3"), ("half", "Half", "kv0.5r_h0.5_L3")]
 ABL_CAPTION_DEFAULT = "Evidence management comprises warm-ahead materialization, the residency belief, deficit-weighted valuation and the counterfactual evidence planner."
 ABL_CAPTION_ALT = "The middle bar adds warm-ahead materialization with its pricing, deficit-weighted ordering and the counterfactual evidence planner, and the COVEX bar adds the residency belief with booking, load-aware admission and the touch latch."
 ABL_CAPTION = ABL_CAPTION_DEFAULT
+ABL_ROW_EXTRA = []
 
 
 def abl_cell(arm, seed, mem_tag):
@@ -1169,14 +1173,14 @@ def p_ablation(ax, rows, seeds, allow_missing=False):
     ax.set_yticks(nice_ticks(0, top)[:4])
     sty(ax)
     return [f"ablation panel (d): cells missing on origin/main (draft, bars not drawn): {missing}" if missing else "ablation panel (d): all cells present",
-            "ablation bars are means over the available seeds with the per-seed minimum to maximum as whiskers (not a confidence interval); negative means are drawn at zero", f"ablation bars without data: {nodata}"]
+            "ablation bars are means over the available seeds with the per-seed minimum to maximum as whiskers (not a confidence interval); negative means are drawn at zero", f"ablation bars without data: {nodata}", f"Full and Half legend (neutral grey): {PLACEMENT_LOG.get('Fig08_d_legend')}"]
 
 
 ABL_EXPECT = {("full", "covex-v6-base"): {4: 39, 5: 54, 7: 37}, ("full", "covex-v6-fair-final"): {4: 89, 5: 73, 7: 64}, ("full", "covex-v6-fair-final-cand-tl"): {4: 91, 5: 93, 7: 69}, ("full", "mooncake-v3"): {4: 7, 5: 1, 7: 9},
               ("half", "covex-v6-base"): {4: 34, 5: 40, 7: 45}, ("half", "covex-v6-fair-final"): {4: 49, 5: 42, 7: 35}, ("half", "covex-v6-fair-final-cand-tl"): {4: 62, 5: 52, 7: 47}, ("half", "mooncake-v3"): {4: -1, 5: 6, 7: 13}}
 
 
-def p_ablation2(ax, rows, seeds, allow_missing=False):
+def p_ablation2(ax, rows, seeds, allow_missing=False, abl_leg="auto"):
     """Fig 8 (d), variants on the x axis (Base, + Evidence, COVEX), two bars per variant (Full solid, Half light with hatch), Mooncake as two dashed lines (full and half memory value)."""
     data, missing = abl_data(seeds, allow_missing)
     if not allow_missing:
@@ -1184,7 +1188,7 @@ def p_ablation2(ax, rows, seeds, allow_missing=False):
             got = {s: data[(mem, arm, s)][0] for s in seeds}
             if got != {s: exp[s] for s in seeds}:
                 raise RuntimeError(f"per-seed gains of {arm} at {mem} memory differ from the confirmation values: {got} against {exp}")
-    w = 0.38
+    w = 0.30
     FULL_C, HALF_C = "#2a6fdb", "#C9D9F5"
     tops, nodata = [], []
     bar_x = {"full": [], "half": []}
@@ -1217,28 +1221,95 @@ def p_ablation2(ax, rows, seeds, allow_missing=False):
         if mv:
             mm = float(np.mean(mv))
             rows.add("summary_d", "Mooncake", mem, mm, kind="mean", n=len(mv), source="mean of the mooncake-v3 n32 cells of this memory setting")
-            ax.hlines(mm, min(bar_x[mem]) - w * 0.47, max(bar_x[mem]) + w * 0.47, color=COLOR["mooncake-v3"], ls="--", lw=1.2, zorder=5)
+            ax.hlines(mm, min(bar_x[mem]) - w * 0.47, max(bar_x[mem]) + w * 0.47, color=COLOR["mooncake-v3"], ls="--", lw=1.5, zorder=5)
             tops.append(mm)
         else:
             nodata.append(f"Mooncake {mem}")
-    ax.set_xlim(-0.55, 2.55)
+    ax.set_xlim(-0.36, 2.36)
     ax.set_xticks([0, 1, 2])
-    ax.set_xticklabels(["Base", "\n+ Evidence", "COVEX"])
+    ax.set_xticklabels(["Base", "+Evid.", "COVEX"])
     ax.get_xticklabels()[2].set_fontweight("bold")
     ax.set_ylabel("Gain (responses)", labelpad=3)
     sty(ax)
-    top0 = max(tops) * 1.12 if tops else 1.0
-    hs = [Patch(facecolor=FULL_C, linewidth=0), Patch(facecolor=HALF_C, edgecolor=FULL_C, linewidth=0.6, hatch="////")]
-    for k in range(0, 40):
-        top = top0 * (1 + 0.05 * k)
-        ax.set_ylim(0, top)
-        ax.set_yticks(nice_ticks(0, top)[:4])
+    GREY, GREY_L = "#6E6E6E", "#D6D6D6"
+    hs = [Patch(facecolor=GREY, linewidth=0), Patch(facecolor=GREY_L, edgecolor=GREY, linewidth=0.6, hatch="////")]
+    labs = ["Full memory", "Half memory"]
+    ax.set_ylim(0, 100)
+    ax.set_yticks([0, 50, 100])
+    placed = "none"
+    if abl_leg in ("auto", "inside"):
         try:
-            legend_inside(ax.figure, ax, hs, ["Full", "Half"], "Fig08_d_legend", ncol=1, hl=1.0, locs=["upper left"])
+            legend_inside(ax.figure, ax, hs, labs, "Fig08_d_legend", ncol=1, hl=1.0, locs=["upper left"])
+            placed = "inside the panel, top left, y top 100"
+        except NoFit:
+            placed = "row"
+    else:
+        placed = "row"
+    if placed == "row":
+        ABL_ROW_EXTRA.clear()
+        ABL_ROW_EXTRA.extend(zip(hs, labs))
+        placed = "appended to the shared legend row (the in-panel legend overlaps the bars at y top 100)"
+    PLACEMENT_LOG["Fig08_d_legend"] = placed
+    return [f"ablation panel (d): cells missing on origin/main (draft, bars not drawn): {missing}" if missing else "ablation panel (d): all cells present",
+            "ablation bars are means over the available seeds with the per-seed minimum to maximum as whiskers (not a confidence interval); negative means are drawn at zero; x ticks are the variants Base, + Evidence (lowered one line) and COVEX (ours), two bars per variant (Full solid, Half light with hatch), Mooncake dashed lines at its full and half memory value", f"ablation bars without data: {nodata}"]
+
+
+OUT_ARMS = [("covex", "covex-v6-fair-final-cand-tl"), ("mooncake-v3", "mooncake-v3"), ("confidence-cascade", "confidence-cascade"), ("llf", "llf")]
+OUT_EVID = {4: "t6220", 7: "t7410"}
+
+
+def outage_cell(arm, seed, outage):
+    base = f"{arm}_n20_s{seed}_1200s_h27_3t_c3-11-2_L3_epg_rq30"
+    sfx = "_qp_d356" if arm == "covex-v6-fair-final-cand-tl" else "_d356"
+    if outage:
+        return base + f"_out-k14-d300_evid-{OUT_EVID[seed]}_link" + sfx
+    return base + sfx
+
+
+def p_outage_bars(ax, rows, seeds, allow_missing=False):
+    """Fig 8 (a): paired bars per system, No outage (light tint) and Outage (full colour), bar = mean over the available seeds, per-seed values as dots."""
+    load_extra("outage_n20.cells.txt")
+    w = 0.38
+    missing, tops = [], []
+    for si, (key, arm) in enumerate(OUT_ARMS):
+        for oi, outage in enumerate((False, True)):
+            vals = []
+            for s in seeds:
+                name = outage_cell(arm, s, outage)
+                try:
+                    v = fdata.score(name)["gain"]
+                except FileNotFoundError:
+                    missing.append(name)
+                    continue
+                vals.append((s, v))
+                rows.add("a", NAME[key], "outage" if outage else "no outage", v, cell=name, seed=s, metric="gain over device-only at n20 (pooled correct by deadline minus the device-only floor of the same seed)")
+            x = si + (oi - 0.5) * w
+            if not vals:
+                continue
+            m = float(np.mean([v for _, v in vals]))
+            rows.add("summary_a", NAME[key], "outage" if outage else "no outage", m, kind="mean", n=len(vals), source="mean of the available seeds")
+            md = max(m, 0)
+            col = COLOR[key]
+            ax.bar(x, md, width=w * 0.94, color=col if outage else tint(col, 0.6), lw=0)
+            ax.scatter([x] * len(vals), [max(v, 0) for _, v in vals], s=7, color="k", zorder=6, lw=0)
+            tops.append(max(max(v for _, v in vals), md))
+    if missing and not allow_missing:
+        raise RuntimeError("outage cells missing on origin/main: " + ", ".join(missing))
+    ax.set_xlim(-0.6, 3.6)
+    ax.set_xticks([])
+    ax.set_ylabel("Gain (responses)", labelpad=3)
+    sty(ax)
+    top = max(tops) * 1.3 if tops else 1.0
+    GREY, GREY_L = "#6E6E6E", "#D6D6D6"
+    hs = [Patch(facecolor=GREY_L, linewidth=0), Patch(facecolor=GREY, linewidth=0)]
+    for k in range(0, 40):
+        ax.set_ylim(0, top * (1 + 0.05 * k))
+        ax.set_yticks(nice_ticks(0, top * (1 + 0.05 * k))[:4])
+        try:
+            legend_inside(ax.figure, ax, hs, ["No outage", "Outage"], "Fig08_a_legend", ncol=1, hl=1.0, locs=["upper right", "upper left"])
             break
         except NoFit:
             continue
     else:
-        raise NoFit("Fig08_d_legend")
-    return [f"ablation panel (d): cells missing on origin/main (draft, bars not drawn): {missing}" if missing else "ablation panel (d): all cells present",
-            "ablation bars are means over the available seeds with the per-seed minimum to maximum as whiskers (not a confidence interval); negative means are drawn at zero; x ticks are the variants Base, + Evidence (lowered one line) and COVEX (ours), two bars per variant (Full solid, Half light with hatch), Mooncake dashed lines at its full and half memory value", f"ablation bars without data: {nodata}"]
+        raise NoFit("Fig08_a_legend")
+    return [f"outage panel (a): cells missing on origin/main (draft): {missing}" if missing else "outage panel (a): all cells present", "bars are the mean over the seeds with the per-seed values as dots, light tint is the no-outage cell and full colour the outage cell of the same seed and trace"]

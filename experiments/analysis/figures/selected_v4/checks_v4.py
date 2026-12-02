@@ -36,7 +36,7 @@ def cmp(v4stem, p4, v3stem, p3, label, rename=None):
 
 pairs = [cmp("Fig05_row_e2e_scale_deadline", "a", "Fig05_e2e", "a", "Row 1 (a) vs v3 Fig05(a)"), cmp("Fig05_row_e2e_scale_deadline", "b", "Fig06_fleet", "a", "Row 1 (b) vs v3 Fig06(a)"),
          cmp("Fig05_row_e2e_scale_deadline", "c", "Fig06_fleet", "b", "Row 1 (c) vs v3 Fig06(b)"), cmp("Fig05_row_e2e_scale_deadline", "d", "Fig07_deadline", "a", "Row 1 (d) vs v3 Fig07"),
-         cmp("Fig08_row_outage_efficiency_ablation", "a", "Fig08_outage", "a", "Row 2 (a) vs v3 Fig08(a)"), cmp("Fig08_row_outage_efficiency_ablation", "b", "Fig09_useful_work", "a", "Row 2 (b) vs v3 Fig09(a)"),
+         cmp("Fig08_row_outage_efficiency_ablation", "b", "Fig09_useful_work", "a", "Row 2 (b) vs v3 Fig09(a)"),
          cmp("Fig11_live", "(b)", "Fig11_live", "(b)", "Fig 11 (b) vs v3"), cmp("Fig11_live", "(c)", "Fig11_live", "(c)", "Fig 11 (c) vs v3"),
          cmp("AppB_characterization", "a", "AppB1_history", "a", "App B (a) vs v3 AppB1"), cmp("AppB_characterization", "b", "AppB2_accuracy_latency", "a", "App B (b) vs v3 AppB2"),
          cmp("AppB_characterization", "c", "AppB4_rebuild_shape", "a", "App B (c) vs v3 AppB4"), cmp("AppB3_ap_time", "a", "AppB3_ap_time", "a", "App B.2 vs v3 AppB3"),

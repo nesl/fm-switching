@@ -8,7 +8,6 @@
 | Row 1 (b) vs v3 Fig06(a) | 16 | 16 | 0 |
 | Row 1 (c) vs v3 Fig06(b) | 16 | 16 | 0 |
 | Row 1 (d) vs v3 Fig07 | 20 | 20 | 0 |
-| Row 2 (a) vs v3 Fig08(a) | 160 | 160 | 0 |
 | Row 2 (b) vs v3 Fig09(a) | 24 | 24 | 0 |
 | Fig 11 (b) vs v3 | 12 | 12 | 0 |
 | Fig 11 (c) vs v3 | 12 | 12 | 0 |
