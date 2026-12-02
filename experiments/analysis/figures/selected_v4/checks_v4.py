@@ -71,9 +71,10 @@ for k, v in sorted(lc.items()):
     L.append(f"- {k}: " + ", ".join(("shared row above the panels" if l.get("shared") else ("inside" if l["inside_axes"] else "above")) + f" (overlaps {l['overlaps']})" for l in v["legends"]))
 L.append(f"\nCheck 2: {'PASS' if p2 else 'FAIL'}\n")
 L.append("## Check 3: smallest text at final size\n")
+FLOOR = {"AppB3_ap_time": 7, "AppC1_half_memory": 7, "Fig02_accuracy_ttft": 9.5, "Fig05_row_e2e_scale_deadline": 9.5, "Fig08_row_outage_efficiency_ablation": 9.5}
 p3 = True
 for k, v in sorted(lc.items()):
-    ok = v["min_fontsize"] is not None and v["min_fontsize"] >= 7 and not v["clipped_texts"] and v["bold_ours_ok"]
+    ok = v["min_fontsize"] is not None and v["min_fontsize"] >= FLOOR.get(k, 8.5) and not v["clipped_texts"] and v["bold_ours_ok"]
     p3 &= ok
     L.append(f"- {k}: {v['min_fontsize']} pt, clipped {v['clipped_texts']}")
 for stem in STEMS:

@@ -18,6 +18,12 @@ FT, FL, FP = 8.5, 9.0, 10.0
 RC_NEW = {"xtick.labelsize": FT, "ytick.labelsize": FT, "axes.labelsize": FL, "legend.fontsize": FL, "font.size": FL, "axes.titlesize": FL}
 RC_OLD = {"xtick.labelsize": 7, "ytick.labelsize": 7, "axes.labelsize": 7, "legend.fontsize": 7, "font.size": 7, "axes.titlesize": 7}
 matplotlib.rcParams.update(RC_NEW)
+
+
+def fonts(big):
+    global FT, FL, FP
+    FT, FL, FP = (9.5, 10.0, 10.0) if big else (8.5, 9.0, 10.0)
+    matplotlib.rcParams.update({"xtick.labelsize": FT, "ytick.labelsize": FT, "axes.labelsize": FL, "legend.fontsize": FL, "font.size": FL, "axes.titlesize": FL})
 SINGLE, DOUBLE = 3.33, 7.0
 ARMS = A.ORDER_A
 LEG_ORDER = ["covex", "mooncake-v3", "confidence-cascade", "llf"]
@@ -123,7 +129,7 @@ def p_ttft_time(ax, seeds, rows, panel="a"):
     logs_ticks(ax)
     ax.set_xlim(0, 20)
     ax.set_xlabel("Time (min)", labelpad=1)
-    ax.set_ylabel("First-token\ntime", labelpad=1)
+    ax.set_ylabel("First-token time", labelpad=5)
     sty(ax)
 
 
@@ -139,7 +145,7 @@ def p_gain_fleet(ax, seeds, rows, panel="b"):
     ax.set_ylim(0, None)
     ax.set_xlim(14.5, 33.5)
     ax.set_xticks([16, 24, 32])
-    ax.set_xlabel("Devices", labelpad=1)
+    ax.set_xlabel("Number of devices", labelpad=1)
     ax.set_ylabel("Gain over\ndevice-only", labelpad=1)
     sty(ax)
     return sorted(neg)
@@ -156,8 +162,8 @@ def p_ttft_fleet(ax, seeds, rows, panel="c"):
         ax.axhline(L, color="#444", lw=0.6, ls=ls)
     logs_ticks(ax)
     ax.set_xticks([16, 24, 32])
-    ax.set_xlabel("Devices", labelpad=1)
-    ax.set_ylabel("First-token\ntime", labelpad=1)
+    ax.set_xlabel("Number of devices", labelpad=1)
+    ax.set_ylabel("First-token time", labelpad=5)
     sty(ax)
 
 
@@ -222,8 +228,8 @@ def p_tokens(ax, rows, st, seeds_used, panel="b"):
             m, lo, hi = stat(tots)
             ax.errorbar(x, m, yerr=[[m - lo], [hi - m]], color="k", lw=0.5, capsize=1)
     ax.set_xticks([0, 1.15])
-    ax.set_xticklabels(["16\ndevices", "32\ndevices"])
-    ax.set_ylabel("Prefill\ntokens (M)", labelpad=1)
+    ax.set_xticklabels(["16 devices", "32 devices"])
+    ax.set_ylabel("Prefill tokens (M)", labelpad=1)
     ax.set_xlim(-0.5, 1.65)
     ax.set_ylim(0, 7.5)
     ax.set_yticks([0, 2, 4, 6])
@@ -257,10 +263,11 @@ def p_hit(ax, st, seeds_used):
             ax.bar(x, m, width=w * 0.92, color=COLOR[a], lw=0)
             ax.errorbar(x, m, yerr=[[m - lo], [hi - m]], color="k", lw=0.5, capsize=1)
     ax.set_xticks([0, 1])
-    ax.set_xticklabels(["16\ndevices", "32\ndevices"])
-    ax.set_xlim(-0.55, 1.55)
-    ax.set_ylabel("Cache hit\nrate", labelpad=1)
+    ax.set_xticklabels(["16 devices", "32 devices"])
+    ax.set_xlim(-0.45, 1.45)
+    ax.set_ylabel("Cache hit rate", labelpad=2)
     ax.set_ylim(0, 1)
+    ax.set_yticks([0, 0.5, 1.0])
     sty(ax)
 
 
@@ -269,18 +276,19 @@ def uw_data(seeds_used=(4, 5, 7)):
 
 
 # ---------------------------------------------------------------- figures
-def row1(seeds, stem="Fig05_row_e2e_scale_deadline", H0=2.0):
+def row1(seeds, stem="Fig05_row_e2e_scale_deadline", H0=2.3):
     def build(H):
+        fonts(True)
         W = DOUBLE
         rows = Rows(stem, seeds)
         fg = F.fig(W, H)
-        bot = 0.55
-        top = H - 0.47
+        bot = 0.54
+        top = H - 0.50
         h = top - bot
-        a = ax_in(fg, W, H, 0.75, bot, 1.55, h)
+        a = ax_in(fg, W, H, 1.04, bot, 1.26, h)
         b = ax_in(fg, W, H, 3.00, bot, 0.85, h)
-        c = ax_in(fg, W, H, 4.55, bot, 0.85, h)
-        d = ax_in(fg, W, H, 6.12, bot, 0.62, h)
+        c = ax_in(fg, W, H, 4.74, bot, 0.78, h)
+        d = ax_in(fg, W, H, 6.05, bot, 0.66, h)
         p_ttft_time(a, seeds, rows, "a")
         neg = p_gain_fleet(b, seeds, rows, "b")
         p_ttft_fleet(c, seeds, rows, "c")
@@ -299,7 +307,7 @@ def row1(seeds, stem="Fig05_row_e2e_scale_deadline", H0=2.0):
     return fit_height(build, H0)
 
 
-def row2(seeds=None, stem="Fig08_row_outage_efficiency_ablation", H0=2.0):
+def row2(seeds=None, stem="Fig08_row_outage_efficiency_ablation", H0=2.3):
     seeds4 = [4]
     sd = (4, 5, 7)
     st = uw_data(sd)
@@ -309,16 +317,17 @@ def row2(seeds=None, stem="Fig08_row_outage_efficiency_ablation", H0=2.0):
             raise RuntimeError(f"confidence cascade did not exhaust its GPU budget on seed {s}")
 
     def build(H):
+        fonts(True)
         W = DOUBLE
         rows = Rows(stem, list(sd))
         fg = F.fig(W, H)
-        bot = 0.62
-        top = H - 0.47
+        bot = 0.54
+        top = H - 0.50
         h = top - bot
-        a = ax_in(fg, W, H, 0.78, bot, 1.35, h)
-        b = ax_in(fg, W, H, 2.85, bot, 1.7, h)
-        c = ax_in(fg, W, H, 5.15, bot, 0.95, h)
-        d = ax_in(fg, W, H, 6.30, bot, 0.65, h)
+        a = ax_in(fg, W, H, 0.78, bot, 1.15, h)
+        b = ax_in(fg, W, H, 2.62, bot, 1.50, h)
+        c = ax_in(fg, W, H, 4.85, bot, 1.50, h)
+        d = ax_in(fg, W, H, 6.46, bot, 0.52, h)
         p_outage(a, seeds4, rows, "a")
         p_tokens(b, rows, st, sd)
         p_hit(c, st, sd)
@@ -328,7 +337,7 @@ def row2(seeds=None, stem="Fig08_row_outage_efficiency_ablation", H0=2.0):
         d.set_xlim(0, 1)
         d.set_ylim(0, 1)
         d.add_patch(matplotlib.patches.Rectangle((0.02, 0.0), 0.96, 1.0, fill=False, ec="#777", lw=0.8, ls="--"))
-        d.text(0.5, 0.5, "Fig 10\nablation\n(being\ndesigned)", ha="center", va="center", fontsize=FL, color="#555")
+        d.text(0.5, 0.5, "Fig 10\nablation", ha="center", va="center", fontsize=FL, color="#555")
         d.axis("off")
         for ax, s, dx in ((a, "(a)", 56), (b, "(b)", 52), (c, "(c)", 56)):
             plabel(ax, s, dx)
@@ -349,15 +358,16 @@ def _alert_early1():
     return (d["4B"]["ap"]["0.5"]["ap"],) + tuple(d["4B"]["ap"]["0.5"]["ci"]), (d["32B"]["ap"]["0.5"]["ap"],) + tuple(d["32B"]["ap"]["0.5"]["ci"])
 
 
-def fig02(stem="Fig02_accuracy_ttft", H0=2.35):
+def fig02(stem="Fig02_accuracy_ttft", H0=2.4):
     def build(H):
+        fonts(True)
         W = SINGLE
         rows = Rows(stem, [4], sources=[])
         fg = F.fig(W, H)
-        bot, top = 0.50, H - 0.28
+        bot, top = 0.54, H - 0.30
         h = top - bot
-        a = ax_in(fg, W, H, 0.46, bot, 1.28, h)
-        b = ax_in(fg, W, H, 2.17, bot, 1.12, h)
+        a = ax_in(fg, W, H, 0.46, bot, 1.30, h)
+        b = ax_in(fg, W, H, 2.12, bot, 1.12, h)
         ids = set(x.lower() for x in M.gj(M.LH_DEF)["lh_req_question_ids"])
         d_rec = M._acc(M.gl(M.DEV), "RECENT", ids)
         c_full = M._acc(M.gl(M.CLOUD), "D2", ids)
@@ -369,9 +379,9 @@ def fig02(stem="Fig02_accuracy_ttft", H0=2.35):
         w = 0.36
         ymax = 1.0
         # label stacking in inches
-        lab_w = 0.19
+        lab_w = 0.21
         lab_h = FT * 1.25 / 72
-        ppu_x = 1.28 / 3.1
+        ppu_x = 1.30 / 3.1
         ppu_y = h / ymax
         placed = []
         for gi, (g, dv, cv, src) in enumerate(groups):
@@ -396,7 +406,7 @@ def fig02(stem="Fig02_accuracy_ttft", H0=2.35):
             a.set_ylim(0, ym)
             a.set_yticks([0, 0.5, 1.0])
             try:
-                legend_inside(fg, a, [Patch(color=DEV_C), Patch(color=CLOUD_C)], ["Device VLM (4B)", "Cloud VLM (32B)"], "fig02a", fs=8.5, locs=["upper left", "upper right"])
+                legend_inside(fg, a, [Patch(color=DEV_C), Patch(color=CLOUD_C)], ["Device VLM (4B)", "Cloud VLM (32B)"], "fig02a", hl=0.8, locs=["upper left", "upper right"])
                 HEIGHT_LOG["Fig02_a_ymax"] = (1.0, round(ym, 2))
                 break
             except NoFit:
@@ -422,20 +432,20 @@ def fig02(stem="Fig02_accuracy_ttft", H0=2.35):
         b.plot([x], [m_], marker="D", ms=6.5, color="#0072B2", mec="white", mew=0.8, ls="none", zorder=5)
         rows.add("b", "Host offload (11k tokens)", x, m_, source=f"{M.ENG1[3]} kind=query conc=1 state=host, n={len(v)}, 10th to 90th percentile {lo:.3f} to {hi:.3f}")
         b.axhline(3.0, color="#444", ls="--", lw=0.7)
-        b.text(0.6, 3.15, "3s", fontsize=FL, va="bottom", ha="left", color="#444")
-        b.text(19.8, 5.45, "Cold (rebuilt)", fontsize=FL, ha="right", va="bottom", color="#D55E00")
+        b.text(30.8, 3.1, "3s", fontsize=FL, va="bottom", ha="right", color="#444")
+        b.text(19.0, 5.3, "Cold\n(rebuilt)", fontsize=FL, ha="right", va="bottom", color="#D55E00", linespacing=0.95)
         b.text(30.5, 0.8, "Warm in GPU", fontsize=FL, ha="right", va="bottom", color="#009E73")
-        b.set_xlabel("History length (k tokens)", labelpad=1, loc="right")
-        b.set_ylabel("First-token\ntime (s)", labelpad=1)
+        b.set_xlabel("History (k tokens)", labelpad=1, loc="right")
+        b.set_ylabel("First-token time (s)", labelpad=1)
         b.set_xlim(0, 31)
         b.set_xticks([0, 10, 20, 30])
         sty(b)
         hostleg = [Line2D([0], [0], color="#0072B2", marker="D", ms=6.5, mec="white", mew=0.8, ls="none")]
-        for ym in (8.0, 8.3, 8.6, 9.0):
+        for ym in (8.0, 8.15, 8.3, 8.45, 8.6, 8.8, 9.0, 9.5, 10.0):
             b.set_ylim(0, ym)
             b.set_yticks([0, 3, 6])
             try:
-                legend_inside(fg, b, hostleg, ["Host offload,\n11k tokens"], "fig02b", hl=0.15, locs=["upper left"])
+                legend_inside(fg, b, hostleg, ["Host offload\n(11k tokens)"], "fig02b", fs=FT, hl=0.15, locs=["upper left"])
                 HEIGHT_LOG["Fig02_b_ymax"] = (8.0, ym)
                 break
             except NoFit:
@@ -458,6 +468,7 @@ def fig11(seeds=None, stem="Fig11_live", H0=2.1):
     data = list(csv.DictReader(fdata.git("show", f"{fdata.sha()}:{path}").stdout.splitlines()))
 
     def build(H):
+        fonts(False)
         W = SINGLE
         rows = Rows(stem, [4], sources=[])
         fg = F.fig(W, H)
@@ -505,6 +516,7 @@ def fig11(seeds=None, stem="Fig11_live", H0=2.1):
 
 def appb(stem="AppB_characterization", H0=2.4):
     def build(H):
+        fonts(False)
         W = DOUBLE
         rows = Rows(stem, [4], sources=[])
         fg = F.fig(W, H)
@@ -607,6 +619,7 @@ def fig01(seeds, stem="Fig01_teaser", cond="n20", H0=2.0):
     tc = {s: A.teaser_cells(s) for s in seeds}
 
     def build(H):
+        fonts(False)
         W = SINGLE
         rows = Rows(stem, seeds)
         fg = F.fig(W, H)
