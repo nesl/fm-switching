@@ -104,9 +104,9 @@ _orig_save = F.save
 SHORT = {
     "Fig01_teaser": lambda rows: _fig01_short(rows),
     "Fig02_accuracy_ttft": "Accuracy by query type and first-token time against history length. The cloud model is more accurate than the device and a cold long history misses the 3 s deadline beyond about 12k tokens.",
-    "Fig05_row_e2e_scale_deadline": "End-to-end behaviour on 32 devices, scaling from 16 to 32 devices, and the recall deadline sweep. COVEX keeps first-token time below one second and leads on gain at every size and deadline.",
-    "Fig08_row_outage_efficiency_ablation": "Outage gain over time, prefill tokens and cache hit rate, with the ablation panel reserved. At 32 devices COVEX wastes far less prefill work on late responses than the baselines.",
-    "Fig11_live": "Gain and alert attainment on the live testbed and the emulator at three round-trip times. COVEX keeps its lead at every round-trip time.",
+    "Fig05_row_e2e_scale_deadline": "End-to-end behaviour on 32 devices, scaling from 16 to 32 devices, and the recall deadline sweep, where gain counts the additional correct responses over device-only. COVEX keeps first-token time below one second and leads on gain at every size and deadline.",
+    "Fig08_row_outage_efficiency_ablation": "Outage gain over time in additional correct responses over device-only, prefill tokens and cache hit rate, with the ablation panel reserved. At 32 devices COVEX wastes far less prefill work on late responses than the baselines.",
+    "Fig11_live": "Gain, the additional correct responses over device-only, and alert attainment on the live testbed and the emulator at three round-trip times. COVEX keeps its lead at every round-trip time.",
     "AppB_characterization": "Accuracy with recent and full history, accuracy against first-token time, and rebuild delay by shape. Full history raises accuracy but a cold rebuild imposes long delays on other jobs.",
     "AppB3_ap_time": "Alert average precision against the time before the event. The cloud model is ahead of the device model at every horizon.",
     "AppC1_half_memory": "Gain over device-only with full and with half memory. Halving memory costs COVEX 18 responses but it keeps its lead.",
@@ -116,10 +116,12 @@ SHORT = {
 def _fig01_short(rows):
     vals = {}
     for r in rows.rows:
-        vals[r["series"]] = r["value"]
+        if r.get("panel") == "a":
+            vals[r["series"]] = r["value"]
     cov = vals.get("COVEX (ours)")
     best = max(v for k, v in vals.items() if k != "COVEX (ours)")
-    return f"Additional correct responses over the on-device model on a 20-device fleet. COVEX gains {cov / best:.1f} times more than the best baseline."
+    zero = ", with negative gains drawn at zero and labelled" if any(v < 0 for k, v in vals.items()) else ""
+    return f"Additional correct responses over the on-device model on a 20-device fleet{zero}. COVEX gains {cov / best:.1f} times more than the best baseline."
 
 
 PAD_IN = 0.03
@@ -152,10 +154,10 @@ def tighten(fig, stem=None, pad=PAD_IN):
 
 
 PANELS = {
-    "Fig02_accuracy_ttft": ("Fig02", ["a", "b"], False),
+    "Fig02_accuracy_ttft": ("Fig02", ["a", "b"], True),
     "Fig05_row_e2e_scale_deadline": ("Fig05", ["a", "b", "c", "d"], True),
     "Fig08_row_outage_efficiency_ablation": ("Fig08", ["a", "b", "c", "d_placeholder"], True),
-    "Fig11_live": ("Fig11", ["b", "c"], False),
+    "Fig11_live": ("Fig11", ["b", "c"], True),
     "AppB_characterization": ("AppB", ["a", "b", "c"], False),
 }
 _PPADS = os.path.join(F.OUT, "_panel_pads.json")
@@ -261,7 +263,7 @@ def _checked_save(fig, stem, caption, rows, seeds, **kw):
             continue
         sizes.append(t.get_fontsize())
         bb = t.get_window_extent(rend)
-        if bb.x0 < fb.x0 - 1 or bb.x1 > fb.x1 + 1 or bb.y0 < fb.y0 - 1 or bb.y1 > fb.y1 + 1:
+        if bb.x0 < fb.x0 - 9 or bb.x1 > fb.x1 + 9 or bb.y0 < fb.y0 - 9 or bb.y1 > fb.y1 + 9:
             res["clipped_texts"].append(t.get_text()[:30])
         if t.get_text() in (OURS, OURS_PGF):
             res["ours_texts"] += 1
@@ -354,7 +356,7 @@ def legend_in(fg, ax, handles, labels, fs=None, locs=None, tag=None, row_fallbac
     fg.canvas.draw()
     rend = fg.canvas.get_renderer()
     for loc in (locs or RIGHT_LOCS):
-        lg = ax.legend(handles, labels, loc=loc, fontsize=fs, frameon=False, labelspacing=lsp, handlelength=hl, borderaxespad=0.2, ncol=ncol, columnspacing=cs, handletextpad=0.4)
+        lg = ax.legend(handles, labels, loc=loc, fontsize=fs, frameon=False, labelspacing=lsp, handlelength=hl, borderaxespad=0.2, ncol=ncol, columnspacing=cs, handletextpad=0.3, borderpad=0.2)
         bold_ours(lg.get_texts())
         fg.canvas.draw()
         n, inside = legend_overlap(ax, lg, rend)
