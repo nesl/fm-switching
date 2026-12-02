@@ -1612,3 +1612,10 @@ E-id: **StudyD258-DEVLAT** (research/EXPERIMENTS.md). Commits 6dfbb8c4 (rescore)
 |---|---|
 | result files | `results/orchestration/live2/oracle/dashcam_reporting.json`; `results/orchestration/live2/oracle/oracle_results.json` (scope + robot/single-shot pooled block); scripts `dashcam_reporting.py`, `bound_scope.py` |
 | headline | Every arm's challenge-mAP difference from device-only (0.627985) is underpowered at 300 clips (all CIs include zero; MDD 0.025 to 0.15). Attainment: rung 3 mean 0.718 (0.877 of episodes at or above 0.25); simplestream 0.949. Bound pooled share recomputed over robot and single-shot only; no arm above 1. |
+
+## E40 ablation screen, seed 4 (44 cells, 6 conditions, exploratory; 2026-12-01 to 2026-12-02, H100)
+| field | value |
+|---|---|
+| result files | `results/orchestration/live2/frozen_test/runs/*_s4_*_d356*` (the 44 screen cells, tree c6fdb88403b1; four reused n32 full-memory cells on tree 0acf14d44fc3); `research/d356_reports/ablation_screen_s4.md`; `research/d356_reports/ablation_screen_s4_mechanism.md`; lists `research/d356_lists/abl_s4_c1..c6_*.txt` |
+| headline | 44 of 44 cells valid on the first try (20 full memory, 24 half memory). Gain over device-only per ladder step, six conditions: the planner step passes 3 times the A/A difference only in condition 1 (+12 against 6) with unstable sign elsewhere; B alone is -10 in condition 1 (wrong sign); 0b, tl and qp inside the bar everywhere; tl unexercised at full memory; qp firing not established; noplan and p0b identical at n20 full memory (diff not run); the half-memory `--max-model-len` honoured value is unverified. Single seed, no paper claim. |
+
