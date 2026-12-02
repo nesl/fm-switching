@@ -13,7 +13,7 @@ for stem, d in lay.items():
 L.append("\nFig08_d_placeholder is the empty dashed box of the reserved ablation panel (Fig 10), exported as a placeholder.\n")
 L.append("## Rebuilding a row from its panels\n")
 L.append("Place each panel in a `picture` of the row size with `\\put(x,y){\\makebox(0,0)[bl]{\\input{panels/<name>.pgf}}}` and `\\setlength{\\unitlength}{1in}`, where (x,y) is the lower-left corner of the panel box in the row frame (inches, from the lower-left of the row). The boxes overlap slightly because each panel keeps its own tick and axis labels. The offsets come from `panels/_layout.json`, which is also the machine-readable form.\n")
-for stem in ("Fig05_row_e2e_scale_deadline", "Fig08_row_outage_efficiency_ablation", "Fig02_accuracy_ttft", "Fig11_live", "AppB_characterization"):
+for stem in ("Fig05_row_e2e_scale_deadline", "Fig08_row_outage_efficiency_ablation", "Fig02_accuracy_ttft", "Fig11_live", "AppB_characterization", "AppC2_policy_timeline"):
     d = lay[stem]
     L.append(f"**{stem}** (row box {d['row_size'][0]:.3f} x {d['row_size'][1]:.3f} in)\n")
     L.append("| panel | x | y | width | height |")

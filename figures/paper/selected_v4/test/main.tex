@@ -23,7 +23,9 @@
 \measfig{Fig11_live}{(\S{}5.7) Gain, the additional correct responses over device-only, and alert attainment on the live testbed and the emulator at three round-trip times. COVEX keeps its lead at every round-trip time.}{\columnwidth}
 \measfig{AppB_characterization}{(Appendix B) Accuracy with recent and full history, accuracy against first-token time, and rebuild delay by shape. Full history raises accuracy but a cold rebuild imposes long delays on other jobs.}{\textwidth}
 \measfig{AppB3_ap_time}{(Appendix B) Alert average precision against the time before the event. The cloud model is ahead of the device model at every horizon.}{\columnwidth}
-\measfig{AppC1_half_memory}{(Appendix C) Gain over device-only with full and with half memory. Halving memory costs COVEX 18 responses but it keeps its lead.}{\columnwidth}
+\measfig{AppC_all_baselines}{(Appendix C) Gain over device-only on 32 devices as the mean of three seeds with 95 percent Student-t intervals, COVEX against the 12 distinct baselines, with negative means drawn at zero and labelled. Baselines at the same gain on every seed have zero-width intervals because they sit at the device-only floor on all three seeds, not because the gain is known exactly.}{\columnwidth}
+\measfig{AppC1_half_memory}{(Appendix C) Gain in correct responses over device-only on a 16-device fleet with the full memory and with half of it, as the mean of seeds 4, 5 and 7 with the per-seed range as whiskers. COVEX leads at half memory with 35 against 24 for the best baseline, after 43 against 24 at full memory.}{\columnwidth}
+\measfig{AppC2_policy_timeline}{(Appendix C) Policy timeline of COVEX on a 32-device fleet in a 180 s window of the seed-4 run, with the recall queries of one device, where COVEX believes its evidence is, the fleet admission decisions, the planner warms and the median first-token time against the dashed 3 s deadline. The planner starts warming at 726 s, admission starts rejecting at 792 s and the first-token time peaks at 2.6 s, within the deadline.}{\textwidth}
 \renewcommand\thefigure{\arabic{figure}}\setcounter{figure}{0}
 \lipsum[1-2]
 \begin{figure}[!t]\centering\input{../Fig01_teaser.pgf}\caption{(\S{}1) Additional correct responses over the on-device model on a 20-device fleet, with negative gains drawn at zero and labelled. COVEX gains 2.7 times more than the best baseline.}\end{figure}
@@ -41,18 +43,24 @@
 \begin{figure}[!t]\centering\input{../Fig11_live.pgf}\caption{(\S{}5.7) Gain, the additional correct responses over device-only, and alert attainment on the live testbed and the emulator at three round-trip times. COVEX keeps its lead at every round-trip time.}\end{figure}
 \clearpage\appendix\section{Appendix}
 \renewcommand\thefigure{B.\arabic{figure}}\setcounter{figure}{0}
-\lipsum[11-12]
 \begin{figure*}[!t]\centering\input{../AppB_characterization.pgf}\caption{(Appendix B) Accuracy with recent and full history, accuracy against first-token time, and rebuild delay by shape. Full history raises accuracy but a cold rebuild imposes long delays on other jobs.}\end{figure*}
 \clearpage
 \renewcommand\thefigure{B.\arabic{figure}}\setcounter{figure}{1}
-\lipsum[13-14]
+\lipsum[13]
 \begin{figure}[!t]\centering\input{../AppB3_ap_time.pgf}\caption{(Appendix B) Alert average precision against the time before the event. The cloud model is ahead of the device model at every horizon.}\end{figure}
 \clearpage
 \renewcommand\thefigure{C.\arabic{figure}}\setcounter{figure}{0}
-\lipsum[15-16]
-\begin{figure}[!t]\centering\input{../AppC1_half_memory.pgf}\caption{(Appendix C) Gain over device-only with full and with half memory. Halving memory costs COVEX 18 responses but it keeps its lead.}\end{figure}
+\lipsum[15]
+\begin{figure}[!t]\centering\input{../AppC_all_baselines.pgf}\caption{(Appendix C) Gain over device-only on 32 devices as the mean of three seeds with 95 percent Student-t intervals, COVEX against the 12 distinct baselines, with negative means drawn at zero and labelled. Baselines at the same gain on every seed have zero-width intervals because they sit at the device-only floor on all three seeds, not because the gain is known exactly.}\end{figure}
 \clearpage
-\lipsum[17-18]
+\renewcommand\thefigure{C.\arabic{figure}}\setcounter{figure}{1}
+\lipsum[17]
+\begin{figure}[!t]\centering\input{../AppC1_half_memory.pgf}\caption{(Appendix C) Gain in correct responses over device-only on a 16-device fleet with the full memory and with half of it, as the mean of seeds 4, 5 and 7 with the per-seed range as whiskers. COVEX leads at half memory with 35 against 24 for the best baseline, after 43 against 24 at full memory.}\end{figure}
+\clearpage
+\renewcommand\thefigure{C.\arabic{figure}}\setcounter{figure}{2}
+\begin{figure*}[!t]\centering\input{../AppC2_policy_timeline.pgf}\caption{(Appendix C) Policy timeline of COVEX on a 32-device fleet in a 180 s window of the seed-4 run, with the recall queries of one device, where COVEX believes its evidence is, the fleet admission decisions, the planner warms and the median first-token time against the dashed 3 s deadline. The planner starts warming at 726 s, admission starts rejecting at 792 s and the first-token time peaks at 2.6 s, within the deadline.}\end{figure*}
+\clearpage
+\lipsum[21]
 \nocite{qin2025mooncake,patidar2025ecollm,chen2024frugalgpt,aggarwal2024automix,shen2026simplestream,zhang2026streamscout,mok1983llf,liu1973edf,liu2025lmcache,pan2025kvflow,gao2024cachedattention}
 \bibliographystyle{ACM-Reference-Format}
 \bibliography{refs}

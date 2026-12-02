@@ -15,9 +15,9 @@
 | App B (a) vs v3 AppB1 | 4 | 4 | 0 |
 | App B (b) vs v3 AppB2 | 5 | 5 | 0 |
 | App B (c) vs v3 AppB4 | 6 | 6 | 0 |
-| App C.1 vs v3 | 8 | 8 | 0 |
 | App B.2 vs v3 AppB3 | 12 | 12 | 0 |
 | Fig 1 vs v3 | 13 | 3 | 0 |
+| App C.3 timeline vs the held version (queries, tier, admission, planner, first token) | 170 | 170 | 0 (held rows missing: 0) |
 | Fig 2 (a) recall and assistance vs v3 Fig02a | 4 | 4 | 0 |
 | Fig 2 (b) curves vs v3 Fig02b | 18 | 18 | 0 |
 | Fig 2 (b) host point vs v3 host restore | 1 | 1 | 0 (0.167 s) |
@@ -28,7 +28,9 @@ Check 1: PASS
 
 - AppB3_ap_time: inside (overlaps 0)
 - AppB_characterization: inside (overlaps 0), above (overlaps 0), inside (overlaps 0)
-- AppC1_half_memory: inside (overlaps 0)
+- AppC1_half_memory: shared row above the panels (overlaps 0)
+- AppC2_policy_timeline: inside (overlaps 0), inside (overlaps 0), inside (overlaps 0)
+- AppC_all_baselines: shared row above the panels (overlaps 0)
 - Fig01_teaser: shared row above the panels (overlaps 0)
 - Fig02_accuracy_ttft: shared row above the panels (overlaps 0), shared row above the panels (overlaps 0)
 - Fig05_row_e2e_scale_deadline: shared row above the panels (overlaps 0)
@@ -41,7 +43,9 @@ Check 2: PASS
 
 - AppB3_ap_time: 7.0 pt, clipped []
 - AppB_characterization: 8.5 pt, clipped []
-- AppC1_half_memory: 7.0 pt, clipped []
+- AppC1_half_memory: 9.5 pt, clipped []
+- AppC2_policy_timeline: 9.5 pt, clipped []
+- AppC_all_baselines: 9.5 pt, clipped []
 - Fig01_teaser: 9.5 pt, clipped []
 - Fig02_accuracy_ttft: 9.5 pt, clipped []
 - Fig05_row_e2e_scale_deadline: 9.5 pt, clipped []

@@ -747,3 +747,295 @@ def fig01(seeds, stem="Fig01_teaser", cond="n20", H0=0):
         return F.save(fg, stem, "x", rows, seeds, notes=[f"bars drawn: {len(order)} (the label list); missing arms at {cond} (not drawn, not zero): " + (", ".join(missing) or "none"), f"extra cells at the floor, in rows.json, not drawn: {extras}", f"negative gains drawn at zero, true values in rows.json: {zero_drawn}", "bar pitch 0.19 in so that 13 bars of 10 pt text fit", "legend is a single row under the x axis (Stateful and Stateless baseline), so it cannot meet any value label for any number of arms"])
     build.__name__ = stem
     return build(0), 0
+
+
+# ---------------------------------------------------------------- appendix figures (v4.9)
+T975 = {2: 12.706, 3: 4.303, 4: 3.182, 5: 2.776}
+
+
+def load_extra(fn):
+    for line in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "cells_extra", fn)):
+        line = line.split("#", 1)[0].strip()
+        if line:
+            fdata.allowed().add(re.sub(r"_s\d+_", "_sN_", line.split("|")[2].strip()))
+
+
+def t_interval(vals):
+    """Mean and two-sided 95 percent Student-t interval over seeds (the n32_main_3seed.md method)."""
+    v = np.asarray(vals, float)
+    n = len(v)
+    m = float(v.mean())
+    s = float(v.std(ddof=1)) if n > 1 else 0.0
+    hw = T975[n] * s / np.sqrt(n)
+    return m, m - hw, m + hw, hw
+
+
+def n32_cell(arm, seed):
+    if arm == "eco-llm-slo":
+        name = "eco-llm-slo_n32_s4_1200s_h27_3t_L3_epg_rq30_d356"
+        return fdata.for_seed(name, seed) + ("_rerun" if seed == 5 else "")
+    for lab, name, role in fdata.read_cells("n32main_s4.cells.txt"):
+        if conds_arm(name) == arm:
+            return fdata.for_seed(name, seed)
+    raise KeyError(arm)
+
+
+def conds_arm(name):
+    a = name.split("_n")[0]
+    return "covex" if a == "covex-v6-fair-final-cand-tl" else a
+
+
+def report_3seed():
+    txt = fdata.git("show", f"{fdata.sha()}:research/d356_reports/n32_main_3seed.md").stdout
+    out = {}
+    for line in txt.splitlines():
+        m = re.match(r"^\| ([\w\-]+)(?: \(COVEX\))? \| ([+\-]?\d+) \| ([+\-]?\d+) \| ([+\-]?\d+) \| ([+\-]?[\d.]+) \| (.*?) \|", line)
+        if m:
+            arm = "covex" if m.group(1) == "cand-tl" else m.group(1)
+            ci = re.findall(r"[+\-][\d.]+", m.group(6))
+            out[arm] = dict(seeds=[int(m.group(2)), int(m.group(3)), int(m.group(4))], mean=float(m.group(5)), ci=[float(x) for x in ci] if len(ci) == 2 else None)
+    return out
+
+
+def appc_all(stem="AppC_all_baselines", seeds=(4, 5, 7)):
+    load_extra("n32_eco_s4.cells.txt")
+    load_extra("n32_eco_rerun.cells.txt")
+    rep = report_3seed()
+    arms = [a for a in A.TEASER_ALL]
+    extra_arms = ["mooncake", "mooncake-v2-dedup"]
+    per = {a: [fdata.score(n32_cell(a, s))["gain"] for s in seeds] for a in arms + extra_arms}
+    for a, v in per.items():
+        if v != rep[a]["seeds"]:
+            raise RuntimeError(f"per-seed gains of {a} differ from n32_main_3seed.md: {v} against {rep[a]['seeds']}")
+    stats = {a: t_interval(per[a]) for a in per}
+    for a, (m, lo, hi, hw) in stats.items():
+        r = rep[a]
+        if abs(m - r["mean"]) > 0.051 or (r["ci"] and (abs(lo - r["ci"][0]) > 0.051 or abs(hi - r["ci"][1]) > 0.051)) or (not r["ci"] and hw != 0):
+            raise RuntimeError(f"mean or interval of {a} differs from the report: {(m, lo, hi)} against {r}")
+    fonts(True)
+    W = SINGLE
+    order = ["covex"] + sorted([a for a in arms if a != "covex"], key=lambda a: -stats[a][0])
+    PITCH = 0.19
+    bot, topm = 0.50, 0.06
+    h = PITCH * len(order)
+    H = bot + h + topm
+    rows = Rows(stem, list(seeds))
+    fg = F.fig(W, H)
+    ax = ax_in(fg, W, H, 1.95, bot, W - 1.95 - 0.10, h)
+    zero_drawn = []
+    for y, a in enumerate(order):
+        col = F.COLOR["covex"] if a == "covex" else (A.GREY_STATEFUL if a in A.STATEFUL else A.GREY_STATELESS)
+        m, lo, hi, hw = stats[a]
+        for s, v in zip(seeds, per[a]):
+            rows.add("a", A.PLAIN[a], y, v, cell=n32_cell(a, s), seed=s, metric="gain over device-only at n32 (true value; the bar is drawn at zero when the mean is negative)", citation=A.CITE[a] if a != "covex" else None)
+        rows.add("summary", A.PLAIN[a], y, m, kind="mean", ci_lo=lo, ci_hi=hi, half_width=hw, n=len(seeds), method="two-sided Student-t, t=4.303, half-width t*s/sqrt(3) over the three seed gains", source="n32_main_3seed.md and figdata.cell_core of the n32 main cells")
+        md, lod, hid = max(m, 0.0), max(lo, 0.0), max(hi, 0.0)
+        if m < 0:
+            zero_drawn.append(A.PLAIN[a])
+        ax.barh(y, md, color=col, height=0.72, lw=0)
+        if hw > 0:
+            ax.errorbar(md, y, xerr=[[md - lod], [hid - md]], color="k", lw=0.5, capsize=1.2)
+        ax.text(max(md, hid) + 1.5, y, f"{m:+.1f}", va="center", ha="left", fontsize=FL)
+        ax.text(-0.03, y, A.CITE[a], transform=ax.get_yaxis_transform(), ha="right", va="center", fontsize=FL)
+    for a in extra_arms:
+        m, lo, hi, hw = stats[a]
+        for s, v in zip(seeds, per[a]):
+            rows.add("extra", a, -1, v, cell=n32_cell(a, s), seed=s, metric="gain over device-only at n32", note="older Mooncake port, not drawn (as in Fig 1)")
+    ax.set_yticks([])
+    ax.set_ylim(len(order) - 0.5, -0.5)
+    ax.axvline(0, color=F.INK, lw=0.5)
+    ax.set_xlim(-8, max(stats[a][2] for a in order) * 1.5)
+    ax.set_xticks([0, 50, 100])
+    ax.set_xlabel("Gain (responses)", fontsize=FL, labelpad=1)
+    sty(ax, ygrid=False)
+    ax.xaxis.grid(True, color=F.GRID, lw=0.4)
+    ax.spines["left"].set_visible(False)
+    fg.canvas.draw()
+    low = min(t.get_window_extent(fg.canvas.get_renderer()).y0 for t in [ax.xaxis.label])
+    hs = [Patch(color=F.COLOR["covex"]), Patch(color=A.GREY_STATEFUL), Patch(color=A.GREY_STATELESS)]
+    fg.legend(hs, [OURS_PGF, "Stateful", "Stateless"], loc="upper center", ncol=3, bbox_to_anchor=(0.5, low / (H * 72) - 0.05 / H), **LEG, fontsize=FL)
+    return F.save(fg, stem, "x", rows, list(seeds), notes=["gain at 32 devices over the device-only floor of each seed, mean of seeds 4, 5 and 7 with the two-sided 95 percent Student-t interval of research/d356_reports/n32_main_3seed.md (t = 4.303, half-width t*s/sqrt(3))", "the per-seed gains and the mean and interval were recomputed from the committed cells with figdata.cell_core and equal the report to the unit", "baselines at exactly the same gain on all three seeds have zero-width intervals because they sit at the device-only floor on every seed, which is not an exact measurement of their effect", f"negative means drawn at zero, true values in rows.json: {zero_drawn}", "the two older Mooncake ports (mooncake, mooncake-v2-dedup, -1 on every seed) are in rows.json as panel extra and are not drawn, as in Fig 1", "eco-llm-slo cells: seed 4 is the re-run on the fixed harness tree, seed 5 is the _rerun cell (the first seed-5 cell crashed), seed 7 is the single cell", "bar pitch 0.19 in for 13 bars at 10 pt"]), H
+
+
+def half_cells(arm, seed, kind):
+    """Cell names of the n16 half-memory (B4) and full-memory (B1) cells of the three seeds, chosen by matching the s4, s5 and s7 B4 and B1 report gains."""
+    load_extra("appc1_s57.cells.txt")
+    full_s4 = {conds_arm(n): n for lab, n, r in fdata.read_cells("b1_seed4_full.cells.txt")}
+    half_s4 = {conds_arm(n): n for lab, n, r in fdata.read_cells("b4_s4.cells.txt")}
+    if seed == 4:
+        return (full_s4 if kind == "full" else half_s4)[arm]
+    tag = "kv0.5r_h0.5_L3" if kind == "half" else "L3"
+    base = {"covex": "covex-v6-fair-final-cand-tl", "mooncake-v3": "mooncake-v3", "llf": "llf", "confidence-cascade": "confidence-cascade"}[arm]
+    name = f"{base}_n16_s{seed}_1200s_h27_3t_{tag}_epg_rq30"
+    if arm == "covex":
+        return name + ("_qp" if (kind == "half" and seed == 7) else "_qp_d356")
+    return name + "_d356"
+
+
+APPC1_REPORT = {"half": {4: {"covex": 36, "mooncake-v3": 22, "llf": 11, "confidence-cascade": 10}, 5: {"covex": 35, "mooncake-v3": 24, "llf": 18, "confidence-cascade": 1}, 7: {"covex": 35, "mooncake-v3": 25, "llf": 11, "confidence-cascade": 11}},
+                "full": {4: {"covex": 54, "mooncake-v3": 25, "llf": 9, "confidence-cascade": 17}, 5: {"covex": 33, "mooncake-v3": 21, "llf": 13, "confidence-cascade": -1}, 7: {"covex": 43, "mooncake-v3": 25, "llf": 18, "confidence-cascade": 15}}}
+
+
+def appc1(seeds=(4, 5, 7), stem="AppC1_half_memory"):
+    seeds = [4, 5, 7]
+    arms4 = ["covex", "mooncake-v3", "confidence-cascade", "llf"]
+    g = {}
+    for kind in ("full", "half"):
+        for a in arms4:
+            for s in seeds:
+                c = half_cells(a, s, kind)
+                v = fdata.score(c)["gain"]
+                if v != APPC1_REPORT[kind][s][a]:
+                    raise RuntimeError(f"{kind} {a} seed {s}: cell_core gain {v} differs from the block report {APPC1_REPORT[kind][s][a]} ({c})")
+                g[(kind, a, s)] = (v, c)
+    fonts(True)
+    W = SINGLE
+    ml, wax, h = 0.55, 2.65, 1.45
+    bot, topm = 0.50, 0.48
+    H = bot + h + topm
+    rows = Rows(stem, seeds)
+    fg = F.fig(W, H)
+    ax = ax_in(fg, W, H, ml, bot, wax, h)
+    w = 0.21
+    half_mean = {a: np.mean([g[("half", a, s)][0] for s in seeds]) for a in arms4}
+    order = sorted(arms4, key=lambda a: -half_mean[a])
+    for ai, arm in enumerate(order):
+        for k, kind in enumerate(("full", "half")):
+            vals = [g[(kind, arm, s)][0] for s in seeds]
+            for s in seeds:
+                rows.add("a", NAME[arm] if arm in NAME else arm, kind, g[(kind, arm, s)][0], cell=g[(kind, arm, s)][1], seed=s, metric="gain over device-only at n16")
+            m, lo, hi = float(np.mean(vals)), min(vals), max(vals)
+            rows.add("summary", NAME[arm] if arm in NAME else arm, kind, m, kind="mean", range_lo=lo, range_hi=hi, source="mean of seeds 4, 5 and 7, whiskers are the per-seed minimum and maximum")
+            x = k + (ai - 1.5) * w
+            ax.bar(x, m, width=w * 0.92, color=COLOR[arm], lw=0, hatch=None if k == 0 else "///", edgecolor="white" if k else None)
+            ax.errorbar(x, m, yerr=[[m - lo], [hi - m]], color="k", lw=0.6, capsize=1)
+            ax.text(x, hi + 1.5, f"{m:.0f}", ha="center", va="bottom", fontsize=FT)
+    ax.set_xticks([0, 1])
+    ax.set_xticklabels(["Full memory", "Half memory"])
+    ax.set_ylabel("Gain (responses)", labelpad=3)
+    ax.set_xlim(-0.55, 1.55)
+    top = max(max(g[(k, a, s)][0] for s in seeds) for k in ("full", "half") for a in arms4)
+    ax.set_ylim(0, top * 1.25)
+    ax.set_yticks([0, 20, 40])
+    sty(ax)
+    hs, ls = V.arm_handles(order, kind="bar")
+    legend_row(fg, hs, ls, 0.0, H, W, ncol=2)
+    letter(ax, "(a)", "AppC1_a")
+    return F.save(fg, stem, "x", rows, seeds, notes=["mean of seeds 4, 5 and 7 with the per-seed minimum to maximum range as whiskers", "per-seed gains recomputed with figdata.cell_core from the n16 half-memory (B4) and full-memory (B1) cells and equal the s4, s5 and s7 B4 and B1 reports to the unit", "half memory means a 31,488 token KV pool and a 13.5 GiB host tier; the full-memory bars are the n16 1x cells of the same three seeds from B1", "cell choice: seed-7 half-memory cand-tl cell has no _d356 suffix; the full-memory COVEX cell of seed 4 is the _qp_actionfix cell, of seeds 5 and 7 the _qp_d356 cells; mooncake-v3 of seed 4 is the reused cell"]), H
+
+
+def appc2(seeds=(4,), stem="AppC2_policy_timeline", win=(700.0, 880.0)):
+    seed = seeds[0]
+    cell = K.cell(seed, "n32", "covex")
+    rows = Rows(stem, [seed])
+    t0, t1 = win
+    tb = [r for r in dlog.opp_table(cell) if r["type"] == "recall" and r["t"] is not None and t0 <= r["t"] < t1]
+    units = {u[1]: u[3] for u in dlog.units_timed(cell, False) if u[0] == "R"}
+    cnt, notok = {}, {}
+    for r in tb:
+        cnt[r["dev"]] = cnt.get(r["dev"], 0) + 1
+        notok[r["dev"]] = notok.get(r["dev"], 0) + (0 if r["source"] == "cloud" else 1)
+    dev = sorted(cnt, key=lambda d: (-notok[d], -cnt[d], d))[0]
+    dec = fdata.jl(cell, "decision.jsonl.gz")
+    Wb = 5.0
+    nb = int((t1 - t0) / Wb)
+    xs = t0 + np.arange(nb) * Wb + Wb / 2
+    fonts(True)
+    W = 7.0
+    ml, wax, lane_h, gap, nl = 1.85, 7.0 - 1.85 - 0.08, 0.50, 0.13, 5
+    bot, topm = 0.55, 0.62
+    H = bot + nl * lane_h + (nl - 1) * gap + topm
+    fg = F.fig(W, H)
+    axs = [ax_in(fg, W, H, ml, bot + (nl - 1 - i) * (lane_h + gap), wax, lane_h) for i in range(nl)]
+
+    def lane_label(ax, text):
+        ax.set_ylabel(text, rotation=0, ha="right", va="center", labelpad=5)
+
+    OUTC = {"ok": "#009E73", "wrong": "#F0E442", "late": "#E69F00", "rej": "#999999"}
+    a = axs[0]
+    for r in dlog.opp_table(cell):
+        if r["type"] == "recall" and r["dev"] == dev and r["t"] is not None and t0 <= r["t"] < t1:
+            if r["source"] == "cloud":
+                o = "ok" if units.get(r["opp"]) else "wrong"
+            else:
+                o = "late" if r["sent"] else "rej"
+            a.scatter(r["t"], 0.5, s=30, color=OUTC[o], edgecolor="k", lw=0.3, zorder=3)
+            rows.add("queries", dev, r["t"], o, cell=cell, seed=seed, opp=r["opp"], source="cell.json robot_rows and request.jsonl link")
+    a.set_ylim(0, 1.9)
+    a.set_yticks([])
+    lane_label(a, "Recall queries")
+    a = axs[1]
+    res = sorted([r for r in fdata.jl(cell, "residency.jsonl") if r["device_id"] == dev], key=lambda r: r["t"])
+    cols = {"gpu": "#2a6fdb", "host": "#9DB4CE", "cold": "#D9D9D9"}
+    for i, r in enumerate(res):
+        e = res[i + 1]["t"] if i + 1 < len(res) else 1200
+        if e >= t0 and r["t"] <= t1:
+            a.axvspan(max(r["t"], t0), min(e, t1), ymax=0.4, color=cols[r["believed_tier"]], lw=0)
+            rows.add("tier", r["believed_tier"], r["t"], e, cell=cell, seed=seed, source="residency.jsonl")
+    a.set_ylim(0, 1)
+    a.set_yticks([])
+    lane_label(a, "Evidence tier")
+    a = axs[2]
+    bt = np.zeros(nb)
+    for k, nm, c in (("release_recall", "Admit", "#009E73"), ("defer", "Defer", "#E8A200"), ("decline", "Reject", "#CC3311")):
+        v = np.array(dlog.windows([(r["t"] - t0, 1) for r in dec if r["kind"] == k and t0 <= r["t"] < t1], Wb, run_s=t1 - t0))
+        a.bar(xs, v, width=Wb, bottom=bt, color=c, lw=0, label=nm)
+        bt += v
+        for x, y in zip(xs, v):
+            rows.add("admission", nm, float(x), float(y), cell=cell, seed=seed, source="decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s")
+    adm_top = float(bt.max())
+    lane_label(a, "Admissions per 5 s")
+    a = axs[3]
+    wv = np.array(dlog.windows([(r["t"] - t0, 1) for r in dec if r["kind"] == "touch" and t0 <= r["t"] < t1], Wb, run_s=t1 - t0))
+    a.bar(xs, wv, width=Wb, color="#2a6fdb", lw=0)
+    for x, y in zip(xs, wv):
+        rows.add("planner", "warm", float(x), float(y), cell=cell, seed=seed, source="decision.jsonl.gz kind touch (keep-warm), fleet wide per 5 s")
+    a.set_ylim(0, float(wv.max()) * 1.08)
+    a.set_yticks(nice_ticks(0, float(wv.max()) * 1.08)[:4])
+    lane_label(a, "Planner warms per 5 s")
+    a = axs[4]
+    ts = dlog.ttft_by_minute(cell, width=10)
+    pts = [(t[0], t[1]) for t in ts if t[1] is not None and t0 <= t[0] < t1]
+    a.plot([p[0] for p in pts], [p[1] for p in pts], color=F.COLOR["covex"], lw=1.3, marker="o", ms=2.5)
+    for p in pts:
+        rows.add("first token", "median per 10 s", p[0], p[1], cell=cell, seed=seed, source="request.jsonl.gz t_first_token - t_submit by submit window of 10 s")
+    a.axhline(3.0, color="#444", ls="--", lw=0.8)
+    span = fit_y(a, "AppC2_e", include=(3.0,))
+    a.set_yticks([1, 2, 3])
+    a.set_yticklabels(["1s", "2s", "3s"])
+    lane_label(a, "First-token time")
+    a.set_xlabel("Time into run (s)", labelpad=1)
+    for ax in axs:
+        ax.set_xlim(t0, t1)
+        ax.set_xticks([700, 760, 820, 880])
+        sty(ax, ygrid=False)
+    for ax in axs[:-1]:
+        ax.set_xticklabels([])
+    for ax in (axs[2], axs[3]):
+        ax.yaxis.grid(True, color=F.GRID, lw=0.4)
+    first_warm = min(r["t"] for r in dec if r["kind"] == "touch" and r["t"] >= t0)
+    rejs = [r["t"] for r in dec if r["kind"] == "decline" and t0 <= r["t"] < t1]
+    ttp = max(pts, key=lambda p: p[1])
+    ev = [(first_warm, "planner warms"), (min(rejs), "admission rejects"), (ttp[0], "burst peaks")]
+    for x, lab in ev:
+        rows.add("events", lab, float(x), float(x), kind="event", cell=cell, seed=seed, source="decision.jsonl.gz and request.jsonl.gz")
+        for li, ax in enumerate(axs):
+            ax.axvline(x, color="#777", ls=":", lw=0.8, ymax=0.42 if li < 3 else 1.0)
+    for k, (x, lab) in enumerate(sorted(ev)):
+        axs[0].text(x, 1.05 + 0.40 * (k % 2), lab, transform=axs[0].get_xaxis_transform(), fontsize=FL, ha="center", va="bottom", clip_on=False)
+    h1 = [Line2D([0], [0], marker="o", color="w", mfc=OUTC[k], mec="k", ms=5) for k in ("ok", "wrong", "late", "rej")]
+    legend_inside(fg, axs[0], h1, ["On time, correct", "On time, wrong", "Late", "Rejected"], "AppC2a", ncol=4, locs=["upper right", "upper left"])
+    legend_inside(fg, axs[1], [Patch(color=cols["gpu"]), Patch(color=cols["host"]), Patch(color=cols["cold"])], ["GPU-resident", "Host", "Cold"], "AppC2b", ncol=3, locs=["upper right", "upper left"])
+    for top in [adm_top * (1.08 + 0.1 * i) for i in range(25)]:
+        axs[2].set_ylim(0, top)
+        axs[2].set_yticks(nice_ticks(0, top)[:4])
+        try:
+            legend_inside(fg, axs[2], [Patch(color=c) for c in ("#009E73", "#E8A200", "#CC3311")], ["Admit", "Defer", "Reject"], "AppC2c", ncol=3, locs=["upper right", "upper left"])
+            break
+        except NoFit:
+            continue
+    else:
+        raise NoFit("AppC2c")
+    for ax, s, t in zip(axs, "abcde", ["AppC2_" + x for x in "abcde"]):
+        letter(ax, f"({s})", t)
+    return F.save(fg, stem, "x", rows, [seed], notes=[f"device {dev} has the most recall queries ({cnt[dev]}) in the window", "window 700 s to 880 s of the seed-4 n32 COVEX cell, chosen because it holds the largest first-token peak of the run and contains the first keep-warm actions and a cluster of admission rejects (unchanged from the held version)", "lanes are separate axes of equal height, labels are single line", "the late and rejected queries are answered by the device; hold actions are not logged individually so they are not shown; the dashed line is the 3 s recall deadline", f"data span fraction of the plot height, lane (e): {span:.3f}", f"first-token peak {ttp[1]:.2f} s at {ttp[0]:.0f} s", f"events: planner warms at {first_warm:.0f} s, admission rejects at {min(rejs):.0f} s"]), H

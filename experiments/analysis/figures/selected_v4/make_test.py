@@ -17,7 +17,7 @@ os.makedirs(TEST, exist_ok=True)
 # stem, label, section text, env
 ITEMS = [("Fig01_teaser", "1", "§1", "figure"), ("Fig02_accuracy_ttft", "2", "§2.2", "figure"), ("Fig05_row_e2e_scale_deadline", "5", "§5.2 to §5.4", "figure*"),
          ("Fig08_row_outage_efficiency_ablation", "8", "§5.5 and §5.3", "figure*"), ("Fig11_live", "11", "§5.7", "figure"),
-         ("AppB_characterization", "B.1", "Appendix B", "figure*"), ("AppB3_ap_time", "B.2", "Appendix B", "figure"), ("AppC1_half_memory", "C.1", "Appendix C", "figure")]
+         ("AppB_characterization", "B.1", "Appendix B", "figure*"), ("AppB3_ap_time", "B.2", "Appendix B", "figure"), ("AppC_all_baselines", "C.1", "Appendix C", "figure"), ("AppC1_half_memory", "C.2", "Appendix C", "figure"), ("AppC2_policy_timeline", "C.3", "Appendix C", "figure*")]
 KEYS = "qin2025mooncake patidar2025ecollm chen2024frugalgpt aggarwal2024automix shen2026simplestream zhang2026streamscout mok1983llf liu1973edf liu2025lmcache pan2025kvflow gao2024cachedattention".split()
 MAIN_TEXT = ["Fig01_teaser", "Fig02_accuracy_ttft", "Fig05_row_e2e_scale_deadline", "Fig08_row_outage_efficiency_ablation", "Fig11_live"]
 
@@ -44,14 +44,15 @@ for stem, lab, sec, env in ITEMS:
         body.append(r"\renewcommand\thefigure{%s.\arabic{figure}}\setcounter{figure}{%d}" % (lab[0], int(lab.split(".")[1]) - 1))
     else:
         body.append(r"\renewcommand\thefigure{\arabic{figure}}\setcounter{figure}{%d}" % (int(lab) - 1))
-    body.append(r"\lipsum[%d-%d]" % (lip, lip + 1))
+    if not (app and env == "figure*"):
+        body.append((r"\lipsum[%d]" % lip) if app else (r"\lipsum[%d-%d]" % (lip, lip + 1)))
     lip += 2
     body.append(r"\begin{%s}[!t]\centering\input{../%s.pgf}\caption{%s}\end{%s}" % (env, stem, cap_of(stem, sec), env))
     if app:
         body.append(r"\clearpage")
     width = r"\textwidth" if env == "figure*" else r"\columnwidth"
     meas.append(r"\measfig{%s}{%s}{%s}" % (stem, cap_of(stem, sec), width))
-body.append(r"\lipsum[%d-%d]" % (lip, lip + 1))
+body.append(r"\lipsum[%d]" % lip)
 tex = r"""\documentclass[sigconf,10pt]{acmart}
 \usepackage{pgf}
 \providecommand\mathdefault[1]{#1}
