@@ -1,0 +1,293 @@
+{
+ "panel_file": "Fig08_a",
+ "figure": "Fig08_row_outage_efficiency_ablation",
+ "origin_main_sha": "4fee9a26336a0244effdae9b63ac8a45052ee9b0",
+ "seeds": [
+  4,
+  7
+ ],
+ "source_cells": [
+  "confidence-cascade_n20_s4_1200s_h27_3t_c3-11-2_L3_epg_rq30_d356",
+  "confidence-cascade_n20_s4_1200s_h27_3t_c3-11-2_L3_epg_rq30_out-k14-d300_evid-t6220_link_d356",
+  "confidence-cascade_n20_s7_1200s_h27_3t_c3-11-2_L3_epg_rq30_d356",
+  "confidence-cascade_n20_s7_1200s_h27_3t_c3-11-2_L3_epg_rq30_out-k14-d300_evid-t7410_link_d356",
+  "covex-v6-fair-final-cand-tl_n20_s4_1200s_h27_3t_c3-11-2_L3_epg_rq30_out-k14-d300_evid-t6220_link_qp_d356",
+  "covex-v6-fair-final-cand-tl_n20_s4_1200s_h27_3t_c3-11-2_L3_epg_rq30_qp_d356",
+  "covex-v6-fair-final-cand-tl_n20_s7_1200s_h27_3t_c3-11-2_L3_epg_rq30_out-k14-d300_evid-t7410_link_qp_d356",
+  "covex-v6-fair-final-cand-tl_n20_s7_1200s_h27_3t_c3-11-2_L3_epg_rq30_qp_d356",
+  "llf_n20_s4_1200s_h27_3t_c3-11-2_L3_epg_rq30_d356",
+  "llf_n20_s4_1200s_h27_3t_c3-11-2_L3_epg_rq30_out-k14-d300_evid-t6220_link_d356",
+  "llf_n20_s7_1200s_h27_3t_c3-11-2_L3_epg_rq30_d356",
+  "llf_n20_s7_1200s_h27_3t_c3-11-2_L3_epg_rq30_out-k14-d300_evid-t7410_link_d356",
+  "mooncake-v3_n20_s4_1200s_h27_3t_c3-11-2_L3_epg_rq30_d356",
+  "mooncake-v3_n20_s4_1200s_h27_3t_c3-11-2_L3_epg_rq30_out-k14-d300_evid-t6220_link_d356",
+  "mooncake-v3_n20_s7_1200s_h27_3t_c3-11-2_L3_epg_rq30_d356",
+  "mooncake-v3_n20_s7_1200s_h27_3t_c3-11-2_L3_epg_rq30_out-k14-d300_evid-t7410_link_d356"
+ ],
+ "sources": [
+  "cell.json score via figdata.cell_core (canon D209)",
+  "mean of the available seeds"
+ ],
+ "notes": [
+  "ablation panel (d): all cells present",
+  "ablation bars are means over the available seeds with the per-seed minimum to maximum as whiskers (not a confidence interval); negative means are drawn at zero; x ticks are the variants Base, + Evidence (lowered one line) and COVEX (ours), two bars per variant (Full solid, Half light with hatch), Mooncake dashed lines at its full and half memory value",
+  "ablation bars without data: []",
+  "outage panel (a): all cells present",
+  "bars are the mean over seeds 4 and 7 (per-seed values are in the rows), solid is the no-outage cell and hatched the outage cell of the same seed and trace, both in the system colour",
+  "panel (a) is seed 4 only; panels (b) and (c) use seeds 4, 5 and 7",
+  "the segment categories of panel (b) are labelled directly in the bars (on time, late or unused, prep. with a leader line), group labels are the tick labels 16 and 32 under the x label Number of devices",
+  "data span fraction of the plot height: {}",
+  "panel letter corners: {'Fig08_a': 'top-left', 'Fig08_b': 'top-left', 'Fig08_c': 'top-left', 'Fig08_d': 'top-left'}",
+  "method caption: Outage, prefill efficiency and ablation. Panel (a) shows the gain, the additional correct responses over device-only, in each 30 s window of the 20-device outage run, where 14 recall devices lose their link from 622 s to 922 s. Panel (b) shows the prefill tokens offered to the engine on 16 and 32 devices as the mean over seeds 4, 5 and 7, with the per-seed range on the total, where the segments are on time, late or unused, and evidence preparation. Panel (c) shows the share of prompt tokens served from the cache. Panel (d) is reserved for the ablation. The tokens are engine-reported and the confidence cascade exhausted its 1,200 GPU-second harness budget at 32 devices on every seed."
+ ],
+ "rows": [
+  {
+   "panel": "a",
+   "series": "COVEX (ours)",
+   "x": "no outage",
+   "value": 51,
+   "cell": "covex-v6-fair-final-cand-tl_n20_s4_1200s_h27_3t_c3-11-2_L3_epg_rq30_qp_d356",
+   "source": "cell.json score via figdata.cell_core (canon D209)",
+   "seed": 4,
+   "metric": "gain over device-only at n20 (pooled correct by deadline minus the device-only floor of the same seed)"
+  },
+  {
+   "panel": "a",
+   "series": "COVEX (ours)",
+   "x": "no outage",
+   "value": 51,
+   "cell": "covex-v6-fair-final-cand-tl_n20_s7_1200s_h27_3t_c3-11-2_L3_epg_rq30_qp_d356",
+   "source": "cell.json score via figdata.cell_core (canon D209)",
+   "seed": 7,
+   "metric": "gain over device-only at n20 (pooled correct by deadline minus the device-only floor of the same seed)"
+  },
+  {
+   "panel": "summary_a",
+   "series": "COVEX (ours)",
+   "x": "no outage",
+   "value": 51.0,
+   "cell": null,
+   "source": "mean of the available seeds",
+   "seed": null,
+   "kind": "mean",
+   "n": 2
+  },
+  {
+   "panel": "a",
+   "series": "COVEX (ours)",
+   "x": "outage",
+   "value": 54,
+   "cell": "covex-v6-fair-final-cand-tl_n20_s4_1200s_h27_3t_c3-11-2_L3_epg_rq30_out-k14-d300_evid-t6220_link_qp_d356",
+   "source": "cell.json score via figdata.cell_core (canon D209)",
+   "seed": 4,
+   "metric": "gain over device-only at n20 (pooled correct by deadline minus the device-only floor of the same seed)"
+  },
+  {
+   "panel": "a",
+   "series": "COVEX (ours)",
+   "x": "outage",
+   "value": 32,
+   "cell": "covex-v6-fair-final-cand-tl_n20_s7_1200s_h27_3t_c3-11-2_L3_epg_rq30_out-k14-d300_evid-t7410_link_qp_d356",
+   "source": "cell.json score via figdata.cell_core (canon D209)",
+   "seed": 7,
+   "metric": "gain over device-only at n20 (pooled correct by deadline minus the device-only floor of the same seed)"
+  },
+  {
+   "panel": "summary_a",
+   "series": "COVEX (ours)",
+   "x": "outage",
+   "value": 43.0,
+   "cell": null,
+   "source": "mean of the available seeds",
+   "seed": null,
+   "kind": "mean",
+   "n": 2
+  },
+  {
+   "panel": "a",
+   "series": "Mooncake",
+   "x": "no outage",
+   "value": 37,
+   "cell": "mooncake-v3_n20_s4_1200s_h27_3t_c3-11-2_L3_epg_rq30_d356",
+   "source": "cell.json score via figdata.cell_core (canon D209)",
+   "seed": 4,
+   "metric": "gain over device-only at n20 (pooled correct by deadline minus the device-only floor of the same seed)"
+  },
+  {
+   "panel": "a",
+   "series": "Mooncake",
+   "x": "no outage",
+   "value": 25,
+   "cell": "mooncake-v3_n20_s7_1200s_h27_3t_c3-11-2_L3_epg_rq30_d356",
+   "source": "cell.json score via figdata.cell_core (canon D209)",
+   "seed": 7,
+   "metric": "gain over device-only at n20 (pooled correct by deadline minus the device-only floor of the same seed)"
+  },
+  {
+   "panel": "summary_a",
+   "series": "Mooncake",
+   "x": "no outage",
+   "value": 31.0,
+   "cell": null,
+   "source": "mean of the available seeds",
+   "seed": null,
+   "kind": "mean",
+   "n": 2
+  },
+  {
+   "panel": "a",
+   "series": "Mooncake",
+   "x": "outage",
+   "value": 32,
+   "cell": "mooncake-v3_n20_s4_1200s_h27_3t_c3-11-2_L3_epg_rq30_out-k14-d300_evid-t6220_link_d356",
+   "source": "cell.json score via figdata.cell_core (canon D209)",
+   "seed": 4,
+   "metric": "gain over device-only at n20 (pooled correct by deadline minus the device-only floor of the same seed)"
+  },
+  {
+   "panel": "a",
+   "series": "Mooncake",
+   "x": "outage",
+   "value": 27,
+   "cell": "mooncake-v3_n20_s7_1200s_h27_3t_c3-11-2_L3_epg_rq30_out-k14-d300_evid-t7410_link_d356",
+   "source": "cell.json score via figdata.cell_core (canon D209)",
+   "seed": 7,
+   "metric": "gain over device-only at n20 (pooled correct by deadline minus the device-only floor of the same seed)"
+  },
+  {
+   "panel": "summary_a",
+   "series": "Mooncake",
+   "x": "outage",
+   "value": 29.5,
+   "cell": null,
+   "source": "mean of the available seeds",
+   "seed": null,
+   "kind": "mean",
+   "n": 2
+  },
+  {
+   "panel": "a",
+   "series": "Confidence cascade",
+   "x": "no outage",
+   "value": 26,
+   "cell": "confidence-cascade_n20_s4_1200s_h27_3t_c3-11-2_L3_epg_rq30_d356",
+   "source": "cell.json score via figdata.cell_core (canon D209)",
+   "seed": 4,
+   "metric": "gain over device-only at n20 (pooled correct by deadline minus the device-only floor of the same seed)"
+  },
+  {
+   "panel": "a",
+   "series": "Confidence cascade",
+   "x": "no outage",
+   "value": 12,
+   "cell": "confidence-cascade_n20_s7_1200s_h27_3t_c3-11-2_L3_epg_rq30_d356",
+   "source": "cell.json score via figdata.cell_core (canon D209)",
+   "seed": 7,
+   "metric": "gain over device-only at n20 (pooled correct by deadline minus the device-only floor of the same seed)"
+  },
+  {
+   "panel": "summary_a",
+   "series": "Confidence cascade",
+   "x": "no outage",
+   "value": 19.0,
+   "cell": null,
+   "source": "mean of the available seeds",
+   "seed": null,
+   "kind": "mean",
+   "n": 2
+  },
+  {
+   "panel": "a",
+   "series": "Confidence cascade",
+   "x": "outage",
+   "value": 27,
+   "cell": "confidence-cascade_n20_s4_1200s_h27_3t_c3-11-2_L3_epg_rq30_out-k14-d300_evid-t6220_link_d356",
+   "source": "cell.json score via figdata.cell_core (canon D209)",
+   "seed": 4,
+   "metric": "gain over device-only at n20 (pooled correct by deadline minus the device-only floor of the same seed)"
+  },
+  {
+   "panel": "a",
+   "series": "Confidence cascade",
+   "x": "outage",
+   "value": 12,
+   "cell": "confidence-cascade_n20_s7_1200s_h27_3t_c3-11-2_L3_epg_rq30_out-k14-d300_evid-t7410_link_d356",
+   "source": "cell.json score via figdata.cell_core (canon D209)",
+   "seed": 7,
+   "metric": "gain over device-only at n20 (pooled correct by deadline minus the device-only floor of the same seed)"
+  },
+  {
+   "panel": "summary_a",
+   "series": "Confidence cascade",
+   "x": "outage",
+   "value": 19.5,
+   "cell": null,
+   "source": "mean of the available seeds",
+   "seed": null,
+   "kind": "mean",
+   "n": 2
+  },
+  {
+   "panel": "a",
+   "series": "LLF",
+   "x": "no outage",
+   "value": 19,
+   "cell": "llf_n20_s4_1200s_h27_3t_c3-11-2_L3_epg_rq30_d356",
+   "source": "cell.json score via figdata.cell_core (canon D209)",
+   "seed": 4,
+   "metric": "gain over device-only at n20 (pooled correct by deadline minus the device-only floor of the same seed)"
+  },
+  {
+   "panel": "a",
+   "series": "LLF",
+   "x": "no outage",
+   "value": 17,
+   "cell": "llf_n20_s7_1200s_h27_3t_c3-11-2_L3_epg_rq30_d356",
+   "source": "cell.json score via figdata.cell_core (canon D209)",
+   "seed": 7,
+   "metric": "gain over device-only at n20 (pooled correct by deadline minus the device-only floor of the same seed)"
+  },
+  {
+   "panel": "summary_a",
+   "series": "LLF",
+   "x": "no outage",
+   "value": 18.0,
+   "cell": null,
+   "source": "mean of the available seeds",
+   "seed": null,
+   "kind": "mean",
+   "n": 2
+  },
+  {
+   "panel": "a",
+   "series": "LLF",
+   "x": "outage",
+   "value": 24,
+   "cell": "llf_n20_s4_1200s_h27_3t_c3-11-2_L3_epg_rq30_out-k14-d300_evid-t6220_link_d356",
+   "source": "cell.json score via figdata.cell_core (canon D209)",
+   "seed": 4,
+   "metric": "gain over device-only at n20 (pooled correct by deadline minus the device-only floor of the same seed)"
+  },
+  {
+   "panel": "a",
+   "series": "LLF",
+   "x": "outage",
+   "value": 19,
+   "cell": "llf_n20_s7_1200s_h27_3t_c3-11-2_L3_epg_rq30_out-k14-d300_evid-t7410_link_d356",
+   "source": "cell.json score via figdata.cell_core (canon D209)",
+   "seed": 7,
+   "metric": "gain over device-only at n20 (pooled correct by deadline minus the device-only floor of the same seed)"
+  },
+  {
+   "panel": "summary_a",
+   "series": "LLF",
+   "x": "outage",
+   "value": 21.5,
+   "cell": null,
+   "source": "mean of the available seeds",
+   "seed": null,
+   "kind": "mean",
+   "n": 2
+  }
+ ]
+}

@@ -104,12 +104,14 @@ _orig_save = F.save
 SHORT = {
     "Fig01_teaser": lambda rows: _fig01_short(rows),
     "Fig02_accuracy_ttft": "Accuracy by query type and first-token time against history length. The cloud model is more accurate than the device and a cold long history misses the 3 s deadline beyond about 12k tokens.",
-    "Fig05_row_e2e_scale_deadline": "End-to-end behaviour on 32 devices, scaling from 16 to 32 devices, and the recall deadline sweep, where gain counts the additional correct responses over device-only. COVEX keeps first-token time below one second and leads on gain at every size and deadline.",
+    "Fig05_row_e2e_scale_deadline": "End-to-end behaviour on 32 devices for one seed in panel (a), and scaling from 16 to 32 devices and the recall deadline sweep as means of three seeds with the per-seed range in panels (b) to (d), where gain counts the additional correct responses over device-only. COVEX keeps first-token time below one second and leads on gain at every size and deadline.",
     "Fig08_row_outage_efficiency_ablation": "(a) Gain over device-only responses with 20 devices without and with an outage that disconnects 14 recall devices for 300 s, mean of two seeds, and (b) prefill tokens and (c) cache hit rate, where at 32 devices COVEX wastes far less prefill work on late responses than the baselines. (d) Gain with 32 devices as mechanisms are added, where evidence management adds warm-ahead materialization, deficit-weighted valuation and the counterfactual evidence planner, COVEX adds the residency belief with booking and predictive admission, and dashed lines mark Mooncake.",
     "Fig11_live": "Gain, the additional correct responses over device-only, and alert attainment on the live testbed and the emulator at three round-trip times. COVEX keeps its lead at every round-trip time.",
     "AppB_characterization": "Accuracy with recent and full history, accuracy against first-token time, and rebuild delay by shape. Full history raises accuracy but a cold rebuild imposes long delays on other jobs.",
     "AppB3_ap_time": "Alert average precision against the time before the event. The cloud model is ahead of the device model at every horizon.",
     "AppC1_half_memory": lambda rows: _appc1_short(rows),
+    "AppB_d": "Alert average precision against the time before the event for the cloud and the device model, with 95 percent bootstrap bands.",
+    "Fig06_d_memory": "Gain in correct responses over device-only on a 16-device fleet with full and half memory, as the mean of three seeds with the per-seed range as whiskers.",
     "AppC_all_baselines": "Gain over device-only on 32 devices as the mean of three seeds with 95 percent Student-t intervals, COVEX against the 12 distinct baselines, with negative means drawn at zero and labelled. Baselines at the same gain on every seed have zero-width intervals because they sit at the device-only floor on all three seeds, not because the gain is known exactly.",
     "AppC2_policy_timeline": lambda rows: _appc2_short(rows),
 }
@@ -141,12 +143,9 @@ def _fig01_short(rows):
     cov = mean.get("COVEX (ours)")
     best = max(v for k, v in mean.items() if k != "COVEX (ours)")
     multi = len(seeds) > 1
-    base = "Additional correct responses over the on-device model on a 20-device fleet" + (f", as the mean of {({2: "two", 3: "three"}).get(len(seeds), len(seeds))} seeds with whiskers from the per-seed minimum to maximum" if multi else "")
-    zero = ", with negative gains drawn at zero and labelled" if any(v < 0 for v in mean.values()) else ""
-    if multi:
-        zero = ", with negative means drawn at zero and labelled" if any(v < 0 for v in mean.values()) else ""
+    base = "Additional correct responses over the on-device model on a 20-device fleet" + (f", as the mean of {({2: 'two', 3: 'three'}).get(len(seeds), len(seeds))} seeds" if multi else "")
     tail = f"COVEX has the largest mean gain, {cov / best:.1f} times that of the best baseline." if multi else f"COVEX gains {cov / best:.1f} times more than the best baseline."
-    return f"{base}{zero}. {tail}"
+    return f"{base}. {tail}"
 
 
 PAD_IN = 0.03
@@ -162,7 +161,11 @@ def tighten(fig, stem=None, pad=PAD_IN):
     rend = fig.canvas.get_renderer()
     bb = fig.get_tightbbox(rend)
     W, H = fig.get_size_inches()
-    nW, nH = bb.width + pl + pr, bb.height + pb + pt
+    y1 = bb.y1
+    if stem in TOPFIX_STEMS:
+        y1 = max(bb.y1, fig.axes[0].get_position().y1 * H + TOP_T)
+        pt = 0.0
+    nW, nH = bb.width + pl + pr, (y1 - bb.y0) + pb + pt
     sx, sy = bb.x0 - pl, bb.y0 - pb
     for ax in fig.axes:
         p = ax.get_position()
@@ -175,11 +178,16 @@ def tighten(fig, stem=None, pad=PAD_IN):
         x, y = t.get_position()
         t.set_position(((x * W - sx) / nW, (y * H - sy) / nH))
     fig.set_size_inches(nW, nH)
+    if stem in TOPFIX_STEMS:
+        record_box(stem, fig.axes[0], nH, nW)
     return nW, nH
 
 
 PANELS = {
-    "Fig02_accuracy_ttft": ("Fig02", ["a", "b"], True),
+    "Fig02_accuracy_ttft": ("Fig02", ["a", "b"], False),
+    "AppB3_ap_time": ("AppB3", ["a"], False),
+    "AppC_all_baselines": ("AppC_all", ["a"], False),
+    "AppC1_half_memory": ("AppC1", ["a"], False),
     "Fig05_row_e2e_scale_deadline": ("Fig05", ["a", "b", "c", "d"], True),
     "Fig08_row_outage_efficiency_ablation": ("Fig08", ["a", "b", "c", "d"], True),
     "Fig11_live": ("Fig11", ["b", "c"], True),
@@ -187,16 +195,35 @@ PANELS = {
     "AppC2_policy_timeline": ("AppC2", ["a", "b", "c", "d", "e"], False),
 }
 _PPADS = os.path.join(F.OUT, "_panel_pads.json")
+LETTER_OVERRIDE = {"Fig08_d": "(a)"}
+TOPFIX_STEMS = {"Fig06_d_memory", "AppB_d"}
+HIDE_LEGEND = {"AppB_b"}
 _PLAY = os.path.join(F.OUT, "panels", "_layout.json")
+_PBOX = os.path.join(F.OUT, "panels", "_boxes.json")
 
 
-def _crop_box(fig, pads):
+def record_box(name, ax, nH, nW):
+    import json as j
+    d = j.load(open(_PBOX)) if os.path.exists(_PBOX) else {}
+    p = ax.get_position()
+    d[name] = {"axes_w": round(float(p.width * nW), 4), "axes_h": round(float(p.height * nH), 4), "top_to_plot": round(float((1 - p.y1) * nH), 4)}
+    j.dump(d, open(_PBOX, "w"), indent=1, sort_keys=True)
+
+
+TOP_T = 0.12
+
+
+def _crop_box(fig, pads, top_axes=None):
     fig.canvas.draw()
     rend = fig.canvas.get_renderer()
     bb = fig.get_tightbbox(rend)
     W, H = fig.get_size_inches()
     pl, pr, pb, pt = pads
-    nW, nH = bb.width + pl + pr, bb.height + pb + pt
+    y1 = bb.y1
+    if top_axes is not None:
+        y1 = max(bb.y1 + PAD_IN, top_axes.get_position().y1 * H + TOP_T)
+        pt = 0.0
+    nW, nH = bb.width + pl + pr, (y1 - bb.y0) + pb + pt
     sx, sy = bb.x0 - pl, bb.y0 - pb
     for ax in fig.axes:
         p = ax.get_position()
@@ -233,12 +260,27 @@ def export_panels(fig, stem):
         for lg, _, _ in anch0:
             lg.set_visible(i is None)
         pads = pp.get(name, [PAD_IN] * 4)
-        sx, sy, nW, nH = _crop_box(fig, pads)
+        lt = None
+        if name in LETTER_OVERRIDE and i is not None and hasattr(axes[i], "_letter_text"):
+            lt = axes[i]._letter_text
+            old_letter = lt.get_text()
+            lt.set_text(LETTER_OVERRIDE[name])
+        hl = None
+        if name in HIDE_LEGEND and i is not None and axes[i].get_legend() is not None:
+            hl = axes[i].get_legend()
+            hl.set_visible(False)
+        sx, sy, nW, nH = _crop_box(fig, pads, axes[i] if i is not None else None)
         base = os.path.join(pdir, name)
+        if i is not None:
+            record_box(name, axes[i], nH, nW)
         fig.savefig(base + ".pgf", transparent=True)
         fig.savefig(base + ".pdf")
         fig.savefig(base + ".png", dpi=200)
         lay[stem][name] = [round(float(sx), 4), round(float(sy), 4), round(float(nW), 4), round(float(nH), 4)]
+        if lt is not None:
+            lt.set_text(old_letter)
+        if hl is not None:
+            hl.set_visible(True)
         fig.set_size_inches(W0, H0)
         for ax, p in zip(axes, pos0):
             ax.set_position(p)

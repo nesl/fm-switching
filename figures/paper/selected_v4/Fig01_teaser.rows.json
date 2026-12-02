@@ -1,61 +1,65 @@
 {
  "figure": "Fig01_teaser",
- "origin_main_sha": "596584260a5e60f0aae8bd44e27ae40f51db4ded",
+ "origin_main_sha": "4fee9a26336a0244effdae9b63ac8a45052ee9b0",
  "seeds": [
   4,
   5,
   7
  ],
  "size_in": [
-  3.116,
-  3.288
+  3.332,
+  3.105
  ],
  "font": "Libertinus Serif",
  "notes": [
   "bars drawn: 13 (the label list); missing arms at n20 (not drawn, not zero): none",
   "extra cells at the floor, in rows.json, not drawn: ['mooncake', 'mooncake-v2-dedup']",
-  "negative gains drawn at zero, true values in rows.json: ['AttentionStore', 'LLF', 'EDF', 'EDF + feasibility', 'SimpleStream', 'StreamScout', 'ECO-LLM', 'LMCache', 'KVFlow', 'Always-cloud FCFS']",
-  "bar pitch 0.19 in so that 13 bars of 10 pt text fit",
-  "bars are the mean over seeds 4,5,7 and whiskers the per-seed minimum to maximum; the ratio arrow is the mean of COVEX over the mean of the best baseline by mean, a ratio of means (at n20 the 95 percent intervals of COVEX and mooncake-v3 overlap, so it is not a separated difference)",
+  "bars are the exact three-seed means, negative means are drawn as real bars left of zero, no error bars, the labels are rounded to whole numbers for display only",
+  "the arrow and the ratio use the mean of COVEX over the mean of the best baseline by mean, a ratio of means (at n20 the 95 percent intervals of COVEX and mooncake-v3 overlap, so it is not a separated difference)",
   "cells used: {4: {'covex': 'covex-v6-fair-final-cand-tl_n20_s4_1200s_h27_3t_L3_epg_rq30_qp_d356', 'mooncake-v3': 'mooncake-v3_n20_s4_1200s_h27_3t_L3_epg_rq30_d356', 'confidence-cascade': 'confidence-cascade_n20_s4_1200s_h27_3t_L3_epg_rq30_d356', 'llf': 'llf_n20_s4_1200s_h27_3t_L3_epg_rq30_d356', 'simplestream': 'simplestream_n20_s4_1200s_h27_3t_L3_epg_rq30_d356', 'attentionstore-prefetch-livefix': 'attentionstore-prefetch-livefix_n20_s4_1200s_h27_3t_L3_epg_rq30_d356', 'mooncake': 'mooncake_n20_s4_1200s_h27_3t_L3_epg_rq30_d356', 'mooncake-v2-dedup': 'mooncake-v2-dedup_n20_s4_1200s_h27_3t_L3_epg_rq30_d356', 'eco-llm-slo': 'eco-llm-slo_n20_s4_1200s_h27_3t_L3_epg_rq30_d356', 'streamscout-prompted-uni25': 'streamscout-prompted-uni25_n20_s4_1200s_h27_3t_L3_epg_rq30_d356', 'b7-edf-feasibility': 'b7-edf-feasibility_n20_s4_1200s_h27_3t_L3_epg_rq30_d356', 'always-cloud-fcfs': 'always-cloud-fcfs_n20_s4_1200s_h27_3t_L3_epg_rq30_d356', 'kvflow-prefetch-livefix-v3': 'kvflow-prefetch-livefix-v3_n20_s4_1200s_h27_3t_L3_epg_rq30_d356', 'edf': 'edf_n20_s4_1200s_h27_3t_L3_epg_rq30_d356', 'lmcache-v3': 'lmcache-v3_n20_s4_1200s_h27_3t_L3_epg_rq30_d356'}, 5: {'covex': 'covex-v6-fair-final-cand-tl_n20_s5_1200s_h27_3t_L3_epg_rq30_qp_d356', 'mooncake-v3': 'mooncake-v3_n20_s5_1200s_h27_3t_L3_epg_rq30_d356', 'confidence-cascade': 'confidence-cascade_n20_s5_1200s_h27_3t_L3_epg_rq30_d356', 'llf': 'llf_n20_s5_1200s_h27_3t_L3_epg_rq30_d356', 'simplestream': 'simplestream_n20_s5_1200s_h27_3t_L3_epg_rq30_d356', 'attentionstore-prefetch-livefix': 'attentionstore-prefetch-livefix_n20_s5_1200s_h27_3t_L3_epg_rq30_d356', 'mooncake': 'mooncake_n20_s5_1200s_h27_3t_L3_epg_rq30_d356', 'mooncake-v2-dedup': 'mooncake-v2-dedup_n20_s5_1200s_h27_3t_L3_epg_rq30_d356', 'eco-llm-slo': 'eco-llm-slo_n20_s5_1200s_h27_3t_L3_epg_rq30_d356', 'streamscout-prompted-uni25': 'streamscout-prompted-uni25_n20_s5_1200s_h27_3t_L3_epg_rq30_d356', 'b7-edf-feasibility': 'b7-edf-feasibility_n20_s5_1200s_h27_3t_L3_epg_rq30_d356', 'always-cloud-fcfs': 'always-cloud-fcfs_n20_s5_1200s_h27_3t_L3_epg_rq30_d356', 'kvflow-prefetch-livefix-v3': 'kvflow-prefetch-livefix-v3_n20_s5_1200s_h27_3t_L3_epg_rq30_d356', 'edf': 'edf_n20_s5_1200s_h27_3t_L3_epg_rq30_d356', 'lmcache-v3': 'lmcache-v3_n20_s5_1200s_h27_3t_L3_epg_rq30_d356'}, 7: {'covex': 'covex-v6-fair-final-cand-tl_n20_s7_1200s_h27_3t_L3_epg_rq30_qp_d356', 'mooncake-v3': 'mooncake-v3_n20_s7_1200s_h27_3t_L3_epg_rq30_d356', 'confidence-cascade': 'confidence-cascade_n20_s7_1200s_h27_3t_L3_epg_rq30_d356', 'llf': 'llf_n20_s7_1200s_h27_3t_L3_epg_rq30_d356', 'simplestream': 'simplestream_n20_s7_1200s_h27_3t_L3_epg_rq30_d356', 'attentionstore-prefetch-livefix': 'attentionstore-prefetch-livefix_n20_s7_1200s_h27_3t_L3_epg_rq30_d356', 'mooncake': 'mooncake_n20_s7_1200s_h27_3t_L3_epg_rq30_d356', 'mooncake-v2-dedup': 'mooncake-v2-dedup_n20_s7_1200s_h27_3t_L3_epg_rq30_d356', 'eco-llm-slo': 'eco-llm-slo_n20_s7_1200s_h27_3t_L3_epg_rq30_d356', 'streamscout-prompted-uni25': 'streamscout-prompted-uni25_n20_s7_1200s_h27_3t_L3_epg_rq30_d356', 'b7-edf-feasibility': 'b7-edf-feasibility_n20_s7_1200s_h27_3t_L3_epg_rq30_d356', 'always-cloud-fcfs': 'always-cloud-fcfs_n20_s7_1200s_h27_3t_L3_epg_rq30_d356', 'kvflow-prefetch-livefix-v3': 'kvflow-prefetch-livefix-v3_n20_s7_1200s_h27_3t_L3_epg_rq30_d356', 'edf': 'edf_n20_s7_1200s_h27_3t_L3_epg_rq30_d356', 'lmcache-v3': 'lmcache-v3_n20_s7_1200s_h27_3t_L3_epg_rq30_d356'}}",
-  "legend is a single row under the x axis (Stateful and Stateless baseline), so it cannot meet any value label for any number of arms",
+  "legend inside the axes at the lower right",
+  "x axis ends at 100, ticks every 25",
   "method caption: x"
  ],
  "texts": [
-  "+53.3",
+  "+53",
   "\\textbf{COVEX (ours)}",
-  "+21.7",
+  "+22",
   "Mooncake~\\cite{qin2025mooncake}",
-  "+16.0",
+  "+16",
   "Confidence cascade~\\cite{chen2024frugalgpt,aggarwal2024automix}",
-  "-0.7",
+  "-1",
   "AttentionStore~\\cite{gao2024cachedattention}",
-  "-2.0",
+  "-2",
   "LLF~\\cite{mok1983llf}",
-  "-2.0",
+  "-2",
   "EDF~\\cite{liu1973edf}",
-  "-2.0",
+  "-2",
   "EDF + feasibility~\\cite{liu1973edf}",
-  "-2.0",
+  "-2",
   "SimpleStream~\\cite{shen2026simplestream}",
-  "-2.0",
+  "-2",
   "StreamScout~\\cite{zhang2026streamscout}",
-  "-2.0",
+  "-2",
   "ECO-LLM~\\cite{patidar2025ecollm}",
-  "-2.0",
+  "-2",
   "LMCache~\\cite{liu2025lmcache}",
-  "-2.0",
+  "-2",
   "KVFlow~\\cite{pan2025kvflow}",
-  "-2.0",
+  "-2",
   "Always-cloud FCFS",
   "2.5$\\times$",
-  "Additional correct responses\nover the on-device model",
+  "Gain over on-device (responses)",
   "0",
   "0",
   "25",
   "25",
   "50",
   "50",
+  "75",
+  "75",
+  "100",
+  "100",
   "\\textbf{COVEX (ours)}",
   "Stateful",
   "Stateless"
@@ -69,7 +73,7 @@
    "cell": "covex-v6-fair-final-cand-tl_n20_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
    "source": "cell.json score via figdata.cell_core (canon D209)",
    "seed": 4,
-   "metric": "gain over device-only (true value; drawn at zero when negative)",
+   "metric": "gain over device-only",
    "citation": null
   },
   {
@@ -80,7 +84,7 @@
    "cell": "covex-v6-fair-final-cand-tl_n20_s5_1200s_h27_3t_L3_epg_rq30_qp_d356",
    "source": "cell.json score via figdata.cell_core (canon D209)",
    "seed": 5,
-   "metric": "gain over device-only (true value; drawn at zero when negative)",
+   "metric": "gain over device-only",
    "citation": null
   },
   {
@@ -91,8 +95,21 @@
    "cell": "covex-v6-fair-final-cand-tl_n20_s7_1200s_h27_3t_L3_epg_rq30_qp_d356",
    "source": "cell.json score via figdata.cell_core (canon D209)",
    "seed": 7,
-   "metric": "gain over device-only (true value; drawn at zero when negative)",
+   "metric": "gain over device-only",
    "citation": null
+  },
+  {
+   "panel": "summary",
+   "series": "COVEX (ours)",
+   "x": 0,
+   "value": 53.333333333333336,
+   "cell": null,
+   "source": "mean over seeds, the exact value, the bar label is rounded for display",
+   "seed": null,
+   "kind": "mean",
+   "range_lo": 34,
+   "range_hi": 67,
+   "n": 3
   },
   {
    "panel": "a",
@@ -102,7 +119,7 @@
    "cell": "mooncake-v3_n20_s4_1200s_h27_3t_L3_epg_rq30_d356",
    "source": "cell.json score via figdata.cell_core (canon D209)",
    "seed": 4,
-   "metric": "gain over device-only (true value; drawn at zero when negative)",
+   "metric": "gain over device-only",
    "citation": "Mooncake~\\cite{qin2025mooncake}"
   },
   {
@@ -113,7 +130,7 @@
    "cell": "mooncake-v3_n20_s5_1200s_h27_3t_L3_epg_rq30_d356",
    "source": "cell.json score via figdata.cell_core (canon D209)",
    "seed": 5,
-   "metric": "gain over device-only (true value; drawn at zero when negative)",
+   "metric": "gain over device-only",
    "citation": "Mooncake~\\cite{qin2025mooncake}"
   },
   {
@@ -124,8 +141,21 @@
    "cell": "mooncake-v3_n20_s7_1200s_h27_3t_L3_epg_rq30_d356",
    "source": "cell.json score via figdata.cell_core (canon D209)",
    "seed": 7,
-   "metric": "gain over device-only (true value; drawn at zero when negative)",
+   "metric": "gain over device-only",
    "citation": "Mooncake~\\cite{qin2025mooncake}"
+  },
+  {
+   "panel": "summary",
+   "series": "Mooncake",
+   "x": 1,
+   "value": 21.666666666666668,
+   "cell": null,
+   "source": "mean over seeds, the exact value, the bar label is rounded for display",
+   "seed": null,
+   "kind": "mean",
+   "range_lo": 18,
+   "range_hi": 25,
+   "n": 3
   },
   {
    "panel": "a",
@@ -135,7 +165,7 @@
    "cell": "confidence-cascade_n20_s4_1200s_h27_3t_L3_epg_rq30_d356",
    "source": "cell.json score via figdata.cell_core (canon D209)",
    "seed": 4,
-   "metric": "gain over device-only (true value; drawn at zero when negative)",
+   "metric": "gain over device-only",
    "citation": "Confidence cascade~\\cite{chen2024frugalgpt,aggarwal2024automix}"
   },
   {
@@ -146,7 +176,7 @@
    "cell": "confidence-cascade_n20_s5_1200s_h27_3t_L3_epg_rq30_d356",
    "source": "cell.json score via figdata.cell_core (canon D209)",
    "seed": 5,
-   "metric": "gain over device-only (true value; drawn at zero when negative)",
+   "metric": "gain over device-only",
    "citation": "Confidence cascade~\\cite{chen2024frugalgpt,aggarwal2024automix}"
   },
   {
@@ -157,8 +187,21 @@
    "cell": "confidence-cascade_n20_s7_1200s_h27_3t_L3_epg_rq30_d356",
    "source": "cell.json score via figdata.cell_core (canon D209)",
    "seed": 7,
-   "metric": "gain over device-only (true value; drawn at zero when negative)",
+   "metric": "gain over device-only",
    "citation": "Confidence cascade~\\cite{chen2024frugalgpt,aggarwal2024automix}"
+  },
+  {
+   "panel": "summary",
+   "series": "Confidence cascade",
+   "x": 2,
+   "value": 16.0,
+   "cell": null,
+   "source": "mean over seeds, the exact value, the bar label is rounded for display",
+   "seed": null,
+   "kind": "mean",
+   "range_lo": 1,
+   "range_hi": 30,
+   "n": 3
   },
   {
    "panel": "a",
@@ -168,7 +211,7 @@
    "cell": "attentionstore-prefetch-livefix_n20_s4_1200s_h27_3t_L3_epg_rq30_d356",
    "source": "cell.json score via figdata.cell_core (canon D209)",
    "seed": 4,
-   "metric": "gain over device-only (true value; drawn at zero when negative)",
+   "metric": "gain over device-only",
    "citation": "AttentionStore~\\cite{gao2024cachedattention}"
   },
   {
@@ -179,7 +222,7 @@
    "cell": "attentionstore-prefetch-livefix_n20_s5_1200s_h27_3t_L3_epg_rq30_d356",
    "source": "cell.json score via figdata.cell_core (canon D209)",
    "seed": 5,
-   "metric": "gain over device-only (true value; drawn at zero when negative)",
+   "metric": "gain over device-only",
    "citation": "AttentionStore~\\cite{gao2024cachedattention}"
   },
   {
@@ -190,8 +233,21 @@
    "cell": "attentionstore-prefetch-livefix_n20_s7_1200s_h27_3t_L3_epg_rq30_d356",
    "source": "cell.json score via figdata.cell_core (canon D209)",
    "seed": 7,
-   "metric": "gain over device-only (true value; drawn at zero when negative)",
+   "metric": "gain over device-only",
    "citation": "AttentionStore~\\cite{gao2024cachedattention}"
+  },
+  {
+   "panel": "summary",
+   "series": "AttentionStore",
+   "x": 3,
+   "value": -0.6666666666666666,
+   "cell": null,
+   "source": "mean over seeds, the exact value, the bar label is rounded for display",
+   "seed": null,
+   "kind": "mean",
+   "range_lo": -1,
+   "range_hi": 0,
+   "n": 3
   },
   {
    "panel": "a",
@@ -201,7 +257,7 @@
    "cell": "llf_n20_s4_1200s_h27_3t_L3_epg_rq30_d356",
    "source": "cell.json score via figdata.cell_core (canon D209)",
    "seed": 4,
-   "metric": "gain over device-only (true value; drawn at zero when negative)",
+   "metric": "gain over device-only",
    "citation": "LLF~\\cite{mok1983llf}"
   },
   {
@@ -212,7 +268,7 @@
    "cell": "llf_n20_s5_1200s_h27_3t_L3_epg_rq30_d356",
    "source": "cell.json score via figdata.cell_core (canon D209)",
    "seed": 5,
-   "metric": "gain over device-only (true value; drawn at zero when negative)",
+   "metric": "gain over device-only",
    "citation": "LLF~\\cite{mok1983llf}"
   },
   {
@@ -223,8 +279,21 @@
    "cell": "llf_n20_s7_1200s_h27_3t_L3_epg_rq30_d356",
    "source": "cell.json score via figdata.cell_core (canon D209)",
    "seed": 7,
-   "metric": "gain over device-only (true value; drawn at zero when negative)",
+   "metric": "gain over device-only",
    "citation": "LLF~\\cite{mok1983llf}"
+  },
+  {
+   "panel": "summary",
+   "series": "LLF",
+   "x": 4,
+   "value": -2.0,
+   "cell": null,
+   "source": "mean over seeds, the exact value, the bar label is rounded for display",
+   "seed": null,
+   "kind": "mean",
+   "range_lo": -3,
+   "range_hi": -1,
+   "n": 3
   },
   {
    "panel": "a",
@@ -234,7 +303,7 @@
    "cell": "edf_n20_s4_1200s_h27_3t_L3_epg_rq30_d356",
    "source": "cell.json score via figdata.cell_core (canon D209)",
    "seed": 4,
-   "metric": "gain over device-only (true value; drawn at zero when negative)",
+   "metric": "gain over device-only",
    "citation": "EDF~\\cite{liu1973edf}"
   },
   {
@@ -245,7 +314,7 @@
    "cell": "edf_n20_s5_1200s_h27_3t_L3_epg_rq30_d356",
    "source": "cell.json score via figdata.cell_core (canon D209)",
    "seed": 5,
-   "metric": "gain over device-only (true value; drawn at zero when negative)",
+   "metric": "gain over device-only",
    "citation": "EDF~\\cite{liu1973edf}"
   },
   {
@@ -256,8 +325,21 @@
    "cell": "edf_n20_s7_1200s_h27_3t_L3_epg_rq30_d356",
    "source": "cell.json score via figdata.cell_core (canon D209)",
    "seed": 7,
-   "metric": "gain over device-only (true value; drawn at zero when negative)",
+   "metric": "gain over device-only",
    "citation": "EDF~\\cite{liu1973edf}"
+  },
+  {
+   "panel": "summary",
+   "series": "EDF",
+   "x": 5,
+   "value": -2.0,
+   "cell": null,
+   "source": "mean over seeds, the exact value, the bar label is rounded for display",
+   "seed": null,
+   "kind": "mean",
+   "range_lo": -2,
+   "range_hi": -2,
+   "n": 3
   },
   {
    "panel": "a",
@@ -267,7 +349,7 @@
    "cell": "b7-edf-feasibility_n20_s4_1200s_h27_3t_L3_epg_rq30_d356",
    "source": "cell.json score via figdata.cell_core (canon D209)",
    "seed": 4,
-   "metric": "gain over device-only (true value; drawn at zero when negative)",
+   "metric": "gain over device-only",
    "citation": "EDF + feasibility~\\cite{liu1973edf}"
   },
   {
@@ -278,7 +360,7 @@
    "cell": "b7-edf-feasibility_n20_s5_1200s_h27_3t_L3_epg_rq30_d356",
    "source": "cell.json score via figdata.cell_core (canon D209)",
    "seed": 5,
-   "metric": "gain over device-only (true value; drawn at zero when negative)",
+   "metric": "gain over device-only",
    "citation": "EDF + feasibility~\\cite{liu1973edf}"
   },
   {
@@ -289,8 +371,21 @@
    "cell": "b7-edf-feasibility_n20_s7_1200s_h27_3t_L3_epg_rq30_d356",
    "source": "cell.json score via figdata.cell_core (canon D209)",
    "seed": 7,
-   "metric": "gain over device-only (true value; drawn at zero when negative)",
+   "metric": "gain over device-only",
    "citation": "EDF + feasibility~\\cite{liu1973edf}"
+  },
+  {
+   "panel": "summary",
+   "series": "EDF + feasibility",
+   "x": 6,
+   "value": -2.0,
+   "cell": null,
+   "source": "mean over seeds, the exact value, the bar label is rounded for display",
+   "seed": null,
+   "kind": "mean",
+   "range_lo": -2,
+   "range_hi": -2,
+   "n": 3
   },
   {
    "panel": "a",
@@ -300,7 +395,7 @@
    "cell": "simplestream_n20_s4_1200s_h27_3t_L3_epg_rq30_d356",
    "source": "cell.json score via figdata.cell_core (canon D209)",
    "seed": 4,
-   "metric": "gain over device-only (true value; drawn at zero when negative)",
+   "metric": "gain over device-only",
    "citation": "SimpleStream~\\cite{shen2026simplestream}"
   },
   {
@@ -311,7 +406,7 @@
    "cell": "simplestream_n20_s5_1200s_h27_3t_L3_epg_rq30_d356",
    "source": "cell.json score via figdata.cell_core (canon D209)",
    "seed": 5,
-   "metric": "gain over device-only (true value; drawn at zero when negative)",
+   "metric": "gain over device-only",
    "citation": "SimpleStream~\\cite{shen2026simplestream}"
   },
   {
@@ -322,8 +417,21 @@
    "cell": "simplestream_n20_s7_1200s_h27_3t_L3_epg_rq30_d356",
    "source": "cell.json score via figdata.cell_core (canon D209)",
    "seed": 7,
-   "metric": "gain over device-only (true value; drawn at zero when negative)",
+   "metric": "gain over device-only",
    "citation": "SimpleStream~\\cite{shen2026simplestream}"
+  },
+  {
+   "panel": "summary",
+   "series": "SimpleStream",
+   "x": 7,
+   "value": -2.0,
+   "cell": null,
+   "source": "mean over seeds, the exact value, the bar label is rounded for display",
+   "seed": null,
+   "kind": "mean",
+   "range_lo": -2,
+   "range_hi": -2,
+   "n": 3
   },
   {
    "panel": "a",
@@ -333,7 +441,7 @@
    "cell": "streamscout-prompted-uni25_n20_s4_1200s_h27_3t_L3_epg_rq30_d356",
    "source": "cell.json score via figdata.cell_core (canon D209)",
    "seed": 4,
-   "metric": "gain over device-only (true value; drawn at zero when negative)",
+   "metric": "gain over device-only",
    "citation": "StreamScout~\\cite{zhang2026streamscout}"
   },
   {
@@ -344,7 +452,7 @@
    "cell": "streamscout-prompted-uni25_n20_s5_1200s_h27_3t_L3_epg_rq30_d356",
    "source": "cell.json score via figdata.cell_core (canon D209)",
    "seed": 5,
-   "metric": "gain over device-only (true value; drawn at zero when negative)",
+   "metric": "gain over device-only",
    "citation": "StreamScout~\\cite{zhang2026streamscout}"
   },
   {
@@ -355,8 +463,21 @@
    "cell": "streamscout-prompted-uni25_n20_s7_1200s_h27_3t_L3_epg_rq30_d356",
    "source": "cell.json score via figdata.cell_core (canon D209)",
    "seed": 7,
-   "metric": "gain over device-only (true value; drawn at zero when negative)",
+   "metric": "gain over device-only",
    "citation": "StreamScout~\\cite{zhang2026streamscout}"
+  },
+  {
+   "panel": "summary",
+   "series": "StreamScout",
+   "x": 8,
+   "value": -2.0,
+   "cell": null,
+   "source": "mean over seeds, the exact value, the bar label is rounded for display",
+   "seed": null,
+   "kind": "mean",
+   "range_lo": -2,
+   "range_hi": -2,
+   "n": 3
   },
   {
    "panel": "a",
@@ -366,7 +487,7 @@
    "cell": "eco-llm-slo_n20_s4_1200s_h27_3t_L3_epg_rq30_d356",
    "source": "cell.json score via figdata.cell_core (canon D209)",
    "seed": 4,
-   "metric": "gain over device-only (true value; drawn at zero when negative)",
+   "metric": "gain over device-only",
    "citation": "ECO-LLM~\\cite{patidar2025ecollm}"
   },
   {
@@ -377,7 +498,7 @@
    "cell": "eco-llm-slo_n20_s5_1200s_h27_3t_L3_epg_rq30_d356",
    "source": "cell.json score via figdata.cell_core (canon D209)",
    "seed": 5,
-   "metric": "gain over device-only (true value; drawn at zero when negative)",
+   "metric": "gain over device-only",
    "citation": "ECO-LLM~\\cite{patidar2025ecollm}"
   },
   {
@@ -388,8 +509,21 @@
    "cell": "eco-llm-slo_n20_s7_1200s_h27_3t_L3_epg_rq30_d356",
    "source": "cell.json score via figdata.cell_core (canon D209)",
    "seed": 7,
-   "metric": "gain over device-only (true value; drawn at zero when negative)",
+   "metric": "gain over device-only",
    "citation": "ECO-LLM~\\cite{patidar2025ecollm}"
+  },
+  {
+   "panel": "summary",
+   "series": "ECO-LLM",
+   "x": 9,
+   "value": -2.0,
+   "cell": null,
+   "source": "mean over seeds, the exact value, the bar label is rounded for display",
+   "seed": null,
+   "kind": "mean",
+   "range_lo": -2,
+   "range_hi": -2,
+   "n": 3
   },
   {
    "panel": "a",
@@ -399,7 +533,7 @@
    "cell": "lmcache-v3_n20_s4_1200s_h27_3t_L3_epg_rq30_d356",
    "source": "cell.json score via figdata.cell_core (canon D209)",
    "seed": 4,
-   "metric": "gain over device-only (true value; drawn at zero when negative)",
+   "metric": "gain over device-only",
    "citation": "LMCache~\\cite{liu2025lmcache}"
   },
   {
@@ -410,7 +544,7 @@
    "cell": "lmcache-v3_n20_s5_1200s_h27_3t_L3_epg_rq30_d356",
    "source": "cell.json score via figdata.cell_core (canon D209)",
    "seed": 5,
-   "metric": "gain over device-only (true value; drawn at zero when negative)",
+   "metric": "gain over device-only",
    "citation": "LMCache~\\cite{liu2025lmcache}"
   },
   {
@@ -421,8 +555,21 @@
    "cell": "lmcache-v3_n20_s7_1200s_h27_3t_L3_epg_rq30_d356",
    "source": "cell.json score via figdata.cell_core (canon D209)",
    "seed": 7,
-   "metric": "gain over device-only (true value; drawn at zero when negative)",
+   "metric": "gain over device-only",
    "citation": "LMCache~\\cite{liu2025lmcache}"
+  },
+  {
+   "panel": "summary",
+   "series": "LMCache",
+   "x": 10,
+   "value": -2.0,
+   "cell": null,
+   "source": "mean over seeds, the exact value, the bar label is rounded for display",
+   "seed": null,
+   "kind": "mean",
+   "range_lo": -2,
+   "range_hi": -2,
+   "n": 3
   },
   {
    "panel": "a",
@@ -432,7 +579,7 @@
    "cell": "kvflow-prefetch-livefix-v3_n20_s4_1200s_h27_3t_L3_epg_rq30_d356",
    "source": "cell.json score via figdata.cell_core (canon D209)",
    "seed": 4,
-   "metric": "gain over device-only (true value; drawn at zero when negative)",
+   "metric": "gain over device-only",
    "citation": "KVFlow~\\cite{pan2025kvflow}"
   },
   {
@@ -443,7 +590,7 @@
    "cell": "kvflow-prefetch-livefix-v3_n20_s5_1200s_h27_3t_L3_epg_rq30_d356",
    "source": "cell.json score via figdata.cell_core (canon D209)",
    "seed": 5,
-   "metric": "gain over device-only (true value; drawn at zero when negative)",
+   "metric": "gain over device-only",
    "citation": "KVFlow~\\cite{pan2025kvflow}"
   },
   {
@@ -454,8 +601,21 @@
    "cell": "kvflow-prefetch-livefix-v3_n20_s7_1200s_h27_3t_L3_epg_rq30_d356",
    "source": "cell.json score via figdata.cell_core (canon D209)",
    "seed": 7,
-   "metric": "gain over device-only (true value; drawn at zero when negative)",
+   "metric": "gain over device-only",
    "citation": "KVFlow~\\cite{pan2025kvflow}"
+  },
+  {
+   "panel": "summary",
+   "series": "KVFlow",
+   "x": 11,
+   "value": -2.0,
+   "cell": null,
+   "source": "mean over seeds, the exact value, the bar label is rounded for display",
+   "seed": null,
+   "kind": "mean",
+   "range_lo": -2,
+   "range_hi": -2,
+   "n": 3
   },
   {
    "panel": "a",
@@ -465,7 +625,7 @@
    "cell": "always-cloud-fcfs_n20_s4_1200s_h27_3t_L3_epg_rq30_d356",
    "source": "cell.json score via figdata.cell_core (canon D209)",
    "seed": 4,
-   "metric": "gain over device-only (true value; drawn at zero when negative)",
+   "metric": "gain over device-only",
    "citation": "Always-cloud FCFS"
   },
   {
@@ -476,7 +636,7 @@
    "cell": "always-cloud-fcfs_n20_s5_1200s_h27_3t_L3_epg_rq30_d356",
    "source": "cell.json score via figdata.cell_core (canon D209)",
    "seed": 5,
-   "metric": "gain over device-only (true value; drawn at zero when negative)",
+   "metric": "gain over device-only",
    "citation": "Always-cloud FCFS"
   },
   {
@@ -487,8 +647,21 @@
    "cell": "always-cloud-fcfs_n20_s7_1200s_h27_3t_L3_epg_rq30_d356",
    "source": "cell.json score via figdata.cell_core (canon D209)",
    "seed": 7,
-   "metric": "gain over device-only (true value; drawn at zero when negative)",
+   "metric": "gain over device-only",
    "citation": "Always-cloud FCFS"
+  },
+  {
+   "panel": "summary",
+   "series": "Always-cloud FCFS",
+   "x": 12,
+   "value": -2.0,
+   "cell": null,
+   "source": "mean over seeds, the exact value, the bar label is rounded for display",
+   "seed": null,
+   "kind": "mean",
+   "range_lo": -2,
+   "range_hi": -2,
+   "n": 3
   },
   {
    "panel": "extra",
