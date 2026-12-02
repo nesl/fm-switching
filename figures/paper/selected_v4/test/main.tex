@@ -1,0 +1,59 @@
+\documentclass[sigconf,10pt]{acmart}
+\usepackage{pgf}
+\providecommand\mathdefault[1]{#1}
+\usepackage{lipsum}
+\usepackage{capt-of}
+\graphicspath{{../}}
+\settopmatter{printacmref=false}
+\setcopyright{none}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\pagestyle{plain}
+\newsavebox{\measbox}
+\newcommand{\measfig}[3]{\sbox{\measbox}{\begin{minipage}{#3}\centering\input{../#1.pgf}\par\captionof{figure}{#2}\end{minipage}}\typeout{MEAS #1 \the\dimexpr\ht\measbox+\dp\measbox\relax}\addtocounter{figure}{-1}}
+\begin{document}
+\title{Figure layout test}
+\author{Test}
+\affiliation{\institution{Test}\country{USA}}
+\maketitle
+\section{Introduction}
+\measfig{Fig01_teaser}{(\S{}1) Additional correct responses over the on-device model on a 20-device fleet with the standard mix of recall, alert and assistance devices. COVEX gains 67 responses against 25 for the best baseline, Mooncake, which is 2.7 times more. Darker grey bars are stateful baselines and lighter grey bars are stateless baselines. Only COVEX (ours), Mooncake, Confidence cascade, SimpleStream and LLF have been run at this fleet size, so the baselines EDF, EDF + feasibility, StreamScout, ECO-LLM, LMCache, KVFlow, AttentionStore and Always-cloud FCFS are not yet shown. Single seed.}{\columnwidth}
+\measfig{Fig02_accuracy_ttft}{(\S{}2.2) Why history and warm state matter. Panel (a) shows accuracy for recall with the device's recent window against the cloud's full history on 69 long-history questions, and for assistance on the 730 evaluation questions of the workload. Panel (b) shows the first-token time against the history length for a cold prefix that must be rebuilt, a prefix held warm in GPU memory, and one restore from host memory at 11k tokens, with the 3 s recall deadline marked. These are committed measurements and not system runs.}{\columnwidth}
+\measfig{Fig05_row_e2e_scale_deadline}{(\S{}5.2 to \S{}5.4) End-to-end behaviour, scaling and deadlines. Panel (a) shows the median first-token time of cloud requests in each minute on a 32-device fleet on a log axis with the 1 s alert and 3 s recall deadlines marked. Panel (b) shows the gain over device-only as the fleet grows from 16 to 32 devices, with gains below the device-only configuration drawn at zero (LLF at 20 and 24 devices). Panel (c) shows the median first-token time against the fleet size with the same deadline lines. Panel (d) shows the gain over device-only on 16 devices as the recall deadline is relaxed, with the deployed 3 s deadline dotted. Single seed.}{\textwidth}
+\measfig{Fig08_row_outage_efficiency_ablation}{(\S{}5.5 and \S{}5.3) Outage, prefill efficiency and ablation. Panel (a) shows the gain over device-only in each 30 s window of the 20-device outage run, where 14 recall devices lose their link from 622 s to 922 s. Panel (b) shows the prefill tokens offered to the engine on 16 and 32 devices as the mean over seeds 4, 5 and 7, with the per-seed range on the total, where solid is work for on-time responses, hatched is work that arrived late or was not used, and the light tint is evidence preparation. Panel (c) shows the share of prompt tokens served from the cache. Panel (d) is reserved for the ablation. The tokens are engine-reported and the confidence cascade exhausted its 1,200 GPU-second harness budget at 32 devices on every seed.}{\textwidth}
+\measfig{Fig11_live}{(\S{}5.7) Live testbed against the emulated network at three round-trip times on a 16-device fleet. For each system the solid line joins the live runs and the dashed line joins the emulated runs of the same cells, with one translucent band between them. Panel (b) shows gain over device-only and panel (c) shows alert attainment. Single seed.}{\columnwidth}
+\measfig{AppB_characterization}{(Appendix B) Workload characterization from committed measurements. Panel (a) shows accuracy on 69 long-history questions with the recent window and with full history, rising from 16\% to 41\% on the device and from 26\% to 54\% on the cloud. Panel (b) shows accuracy against first-token time, where a cold device pays 6.63 s with full history against the 3 s recall deadline and a warm recent window responds in 0.21 s. Panel (c) shows the delay a rebuild imposes on other jobs, a median of 13.6 s for a monolithic prefill against 3.0 s for 1024-token pieces. These are committed measurements.}{\textwidth}
+\measfig{AppB3_ap_time}{(Appendix B) Alert average precision against the time before the event for the cloud model and the device model on the same 300 driving clips at 2 frames per second, with 95 percent bootstrap intervals over source videos. This is a committed model-level measurement and not a system run. The cloud model has the higher average precision at every horizon.}{\columnwidth}
+\measfig{AppC1_half_memory}{(Appendix C) Gain in correct responses over device-only on a 16-device fleet with the full accelerator memory and with half of it, where half means a 31,488 token KV pool and a 13.5 GiB host tier. Halving memory costs COVEX 18 responses and costs the baselines between minus 3 and plus 2, so COVEX keeps a lead of 36 against 22 for the best baseline. Single seed.}{\columnwidth}
+\renewcommand\thefigure{\arabic{figure}}\setcounter{figure}{0}
+\lipsum[1-2]
+\begin{figure}[!t]\centering\input{../Fig01_teaser.pgf}\caption{(\S{}1) Additional correct responses over the on-device model on a 20-device fleet with the standard mix of recall, alert and assistance devices. COVEX gains 67 responses against 25 for the best baseline, Mooncake, which is 2.7 times more. Darker grey bars are stateful baselines and lighter grey bars are stateless baselines. Only COVEX (ours), Mooncake, Confidence cascade, SimpleStream and LLF have been run at this fleet size, so the baselines EDF, EDF + feasibility, StreamScout, ECO-LLM, LMCache, KVFlow, AttentionStore and Always-cloud FCFS are not yet shown. Single seed.}\end{figure}
+\renewcommand\thefigure{\arabic{figure}}\setcounter{figure}{1}
+\lipsum[3-4]
+\begin{figure}[!t]\centering\input{../Fig02_accuracy_ttft.pgf}\caption{(\S{}2.2) Why history and warm state matter. Panel (a) shows accuracy for recall with the device's recent window against the cloud's full history on 69 long-history questions, and for assistance on the 730 evaluation questions of the workload. Panel (b) shows the first-token time against the history length for a cold prefix that must be rebuilt, a prefix held warm in GPU memory, and one restore from host memory at 11k tokens, with the 3 s recall deadline marked. These are committed measurements and not system runs.}\end{figure}
+\renewcommand\thefigure{\arabic{figure}}\setcounter{figure}{4}
+\lipsum[5-6]
+\begin{figure*}[!t]\centering\input{../Fig05_row_e2e_scale_deadline.pgf}\caption{(\S{}5.2 to \S{}5.4) End-to-end behaviour, scaling and deadlines. Panel (a) shows the median first-token time of cloud requests in each minute on a 32-device fleet on a log axis with the 1 s alert and 3 s recall deadlines marked. Panel (b) shows the gain over device-only as the fleet grows from 16 to 32 devices, with gains below the device-only configuration drawn at zero (LLF at 20 and 24 devices). Panel (c) shows the median first-token time against the fleet size with the same deadline lines. Panel (d) shows the gain over device-only on 16 devices as the recall deadline is relaxed, with the deployed 3 s deadline dotted. Single seed.}\end{figure*}
+\renewcommand\thefigure{\arabic{figure}}\setcounter{figure}{7}
+\lipsum[7-8]
+\begin{figure*}[!t]\centering\input{../Fig08_row_outage_efficiency_ablation.pgf}\caption{(\S{}5.5 and \S{}5.3) Outage, prefill efficiency and ablation. Panel (a) shows the gain over device-only in each 30 s window of the 20-device outage run, where 14 recall devices lose their link from 622 s to 922 s. Panel (b) shows the prefill tokens offered to the engine on 16 and 32 devices as the mean over seeds 4, 5 and 7, with the per-seed range on the total, where solid is work for on-time responses, hatched is work that arrived late or was not used, and the light tint is evidence preparation. Panel (c) shows the share of prompt tokens served from the cache. Panel (d) is reserved for the ablation. The tokens are engine-reported and the confidence cascade exhausted its 1,200 GPU-second harness budget at 32 devices on every seed.}\end{figure*}
+\renewcommand\thefigure{\arabic{figure}}\setcounter{figure}{10}
+\lipsum[9-10]
+\begin{figure}[!t]\centering\input{../Fig11_live.pgf}\caption{(\S{}5.7) Live testbed against the emulated network at three round-trip times on a 16-device fleet. For each system the solid line joins the live runs and the dashed line joins the emulated runs of the same cells, with one translucent band between them. Panel (b) shows gain over device-only and panel (c) shows alert attainment. Single seed.}\end{figure}
+\clearpage\appendix\section{Appendix}
+\renewcommand\thefigure{B.\arabic{figure}}\setcounter{figure}{0}
+\lipsum[11-12]
+\begin{figure*}[!t]\centering\input{../AppB_characterization.pgf}\caption{(Appendix B) Workload characterization from committed measurements. Panel (a) shows accuracy on 69 long-history questions with the recent window and with full history, rising from 16\% to 41\% on the device and from 26\% to 54\% on the cloud. Panel (b) shows accuracy against first-token time, where a cold device pays 6.63 s with full history against the 3 s recall deadline and a warm recent window responds in 0.21 s. Panel (c) shows the delay a rebuild imposes on other jobs, a median of 13.6 s for a monolithic prefill against 3.0 s for 1024-token pieces. These are committed measurements.}\end{figure*}
+\clearpage
+\renewcommand\thefigure{B.\arabic{figure}}\setcounter{figure}{1}
+\lipsum[13-14]
+\begin{figure}[!t]\centering\input{../AppB3_ap_time.pgf}\caption{(Appendix B) Alert average precision against the time before the event for the cloud model and the device model on the same 300 driving clips at 2 frames per second, with 95 percent bootstrap intervals over source videos. This is a committed model-level measurement and not a system run. The cloud model has the higher average precision at every horizon.}\end{figure}
+\clearpage
+\renewcommand\thefigure{C.\arabic{figure}}\setcounter{figure}{0}
+\lipsum[15-16]
+\begin{figure}[!t]\centering\input{../AppC1_half_memory.pgf}\caption{(Appendix C) Gain in correct responses over device-only on a 16-device fleet with the full accelerator memory and with half of it, where half means a 31,488 token KV pool and a 13.5 GiB host tier. Halving memory costs COVEX 18 responses and costs the baselines between minus 3 and plus 2, so COVEX keeps a lead of 36 against 22 for the best baseline. Single seed.}\end{figure}
+\clearpage
+\lipsum[17-18]
+\nocite{qin2025mooncake,patidar2025ecollm,chen2024frugalgpt,aggarwal2024automix,shen2026simplestream,zhang2026streamscout,mok1983llf,liu1973edf,liu2025lmcache,pan2025kvflow,gao2024cachedattention}
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{refs}
+\end{document}
