@@ -17,7 +17,7 @@
 | App B (c) vs v3 AppB4 | 6 | 6 | 0 |
 | App C.1 vs v3 | 8 | 8 | 0 |
 | App B.2 vs v3 AppB3 | 12 | 12 | 0 |
-| Fig 1 vs v3 | 5 | 5 | 0 |
+| Fig 1 vs v3 | 13 | 3 | 0 |
 | Fig 2 (a) recall and assistance vs v3 Fig02a | 4 | 4 | 0 |
 | Fig 2 (b) curves vs v3 Fig02b | 18 | 18 | 0 |
 | Fig 2 (b) host point vs v3 host restore | 1 | 1 | 0 (0.167 s) |
@@ -27,13 +27,13 @@ Check 1: PASS
 ## Check 2: legends (inside the axes with zero overlap, shared rows above the panels)
 
 - AppB3_ap_time: inside (overlaps 0)
-- AppB_characterization: inside (overlaps 0), inside (overlaps 0), inside (overlaps 0)
+- AppB_characterization: inside (overlaps 0), above (overlaps 0), inside (overlaps 0)
 - AppC1_half_memory: inside (overlaps 0)
 - Fig01_teaser: shared row above the panels (overlaps 0)
-- Fig02_accuracy_ttft: inside (overlaps 0), inside (overlaps 0)
+- Fig02_accuracy_ttft: shared row above the panels (overlaps 0), shared row above the panels (overlaps 0)
 - Fig05_row_e2e_scale_deadline: shared row above the panels (overlaps 0)
-- Fig08_row_outage_efficiency_ablation: shared row above the panels (overlaps 0)
-- Fig11_live: inside (overlaps 0)
+- Fig08_row_outage_efficiency_ablation: shared row above the panels (overlaps 0), shared row above the panels (overlaps 0)
+- Fig11_live: shared row above the panels (overlaps 0)
 
 Check 2: PASS
 

@@ -1,16 +1,19 @@
 {
  "figure": "Fig02_accuracy_ttft",
- "origin_main_sha": "1e0f369256379bd02c3b4accd1f3b4aad75b3363",
+ "origin_main_sha": "60ce6d4f51a485b62cd558c15b684ece196acac7",
  "seeds": [
   4
  ],
  "size_in": [
-  3.282,
-  2.136
+  3.226,
+  1.631
  ],
  "font": "Libertinus Serif",
  "notes": [
   "the three groups of panel (a) come from three different studies (recall from the long-history device and cloud runs, alert from StudyEARLY1, assistance from the oracle table); the alert bars have 95 percent bootstrap intervals in early1_results.json",
+  "panel (b) is a line plot with y limits from the data padded by 8 percent and the 3 s deadline line included, lower limit kept at 0 (data minimum 0.15 s), the tick label 3s marks the deadline",
+  "data span fraction of the plot height: {'Fig02_b': 0.912}",
+  "panel letter corners: {'Fig02_a': 'top-left with white box', 'Fig02_b': 'top-left with white box'}",
   "method caption: Why history and warm state matter. Panel (a) shows accuracy for recall with the device's recent window against the cloud's full history on 69 long-history questions, for alert as average precision at 0.5 s before the event, and for assistance on the 730 evaluation questions of the workload. Panel (b) shows the first-token time against the history length for a cold prefix that must be rebuilt, a prefix held warm in GPU memory, and one restore from host memory at 11k tokens, with the 3 s recall deadline marked. These are committed measurements and not system runs."
  ],
  "texts": [
@@ -34,11 +37,8 @@
   "0.5",
   "1.0",
   "1.0",
-  "Device VLM (4B)",
-  "Cloud VLM (32B)",
-  "3s",
   "Cold\n(rebuilt)",
-  "Warm in GPU",
+  "Warm\nin GPU",
   "(b)",
   "History (k tokens)",
   "0",
@@ -49,14 +49,16 @@
   "20",
   "30",
   "30",
-  "First-token time (s)",
-  "0",
-  "0",
-  "3",
-  "3",
-  "6",
-  "6",
-  "Host offload\n(11k tokens)"
+  "First-token time",
+  "0s",
+  "0s",
+  "3s",
+  "3s",
+  "6s",
+  "6s",
+  "Device VLM (4B)",
+  "Cloud VLM (32B)",
+  "Host offload (11k tokens)"
  ],
  "rows": [
   {
