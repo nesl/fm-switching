@@ -705,6 +705,14 @@ def fig01(seeds, stem="Fig01_teaser", cond="n20", H0=0):
         fg = F.fig(W, H)
         ax = ax_in(fg, W, H, 1.95, bot, W - 1.95 - 0.10, h)
         gains = {a: stat([fdata.score(tc[s][a])["gain"] for s in seeds])[0] for a in present}
+        if sorted(seeds) == [4, 5, 7]:
+            rep3 = report_3seed("research/d356_reports/n20_teaser_3seed.md")
+            for a in list(present) + [x for x in tc[seeds[0]] if x not in A.TEASER_ALL]:
+                got = [fdata.score(tc[s][a])["gain"] for s in sorted(seeds)]
+                if got != rep3[a]["seeds"]:
+                    raise RuntimeError(f"per-seed gains of {a} differ from n20_teaser_3seed.md: {got} against {rep3[a]['seeds']}")
+                if abs(sum(got) / 3 - rep3[a]["mean"]) > 0.051:
+                    raise RuntimeError(f"mean of {a} differs from the report")
         order = ["covex"] + sorted([a for a in present if a != "covex"], key=lambda a: -gains[a])
         zero_drawn = []
         for y, a in enumerate(order):
@@ -719,7 +727,7 @@ def fig01(seeds, stem="Fig01_teaser", cond="n20", H0=0):
             ax.barh(y, md, color=col, height=0.72, lw=0)
             if hi - lo > 0:
                 ax.errorbar(md, y, xerr=[[md - lod], [hid - md]], color="k", lw=0.5, capsize=1.2)
-            ax.text(md + 1.5, y, f"{m:+.0f}" if len(seeds) == 1 else f"{m:+.1f}", va="center", ha="left", fontsize=FL)
+            ax.text(max(md, hid) + 1.5, y, f"{m:+.0f}" if len(seeds) == 1 else f"{m:+.1f}", va="center", ha="left", fontsize=FL)
             ax.text(-0.03, y, A.CITE[a], transform=ax.get_yaxis_transform(), ha="right", va="center", fontsize=FL)
         extras = [a for a in tc[seeds[0]] if a not in A.TEASER_ALL and all(a in tc[s] for s in seeds)]
         for a in extras:
@@ -732,8 +740,8 @@ def fig01(seeds, stem="Fig01_teaser", cond="n20", H0=0):
         ratio = gains["covex"] / gains[best]
         yb = order.index(best)
         ax.annotate("", xy=(gains["covex"] - 0.5, 0.0), xytext=(gains[best], yb), arrowprops=dict(arrowstyle="->", color="#222", lw=0.8, connectionstyle="arc3,rad=-0.35"))
-        ax.text(gains["covex"] + 6, yb / 2 + 0.55, f"{ratio:.1f}$\\times$", fontsize=FP, fontweight="bold", ha="center", va="center")
-        ax.set_xlim(-8, gains["covex"] * 1.45)
+        ax.text(max(max(fdata.score(tc[s]["covex"])["gain"] for s in seeds), gains["covex"]) + 9, max(yb / 2, 0.5) + 0.5, f"{ratio:.1f}$\\times$", fontsize=FP, fontweight="bold", ha="center", va="center")
+        ax.set_xlim(-8, max(max(fdata.score(tc[s]["covex"])["gain"] for s in seeds), gains["covex"]) * 1.45)
         ax.set_xticks([0, 25, 50])
         ax.set_xlabel("Additional correct responses\nover the on-device model", fontsize=FL, labelpad=1)
         sty(ax, ygrid=False)
@@ -744,7 +752,7 @@ def fig01(seeds, stem="Fig01_teaser", cond="n20", H0=0):
         hs = [Patch(color=F.COLOR["covex"]), Patch(color=A.GREY_STATEFUL), Patch(color=A.GREY_STATELESS)]
         lg = fg.legend(hs, [OURS_PGF, "Stateful", "Stateless"], loc="upper center", ncol=3, bbox_to_anchor=(0.5, low / (H * 72) - 0.05 / H), **LEG, fontsize=FL)
         missing = [A.PLAIN[a] for a in A.TEASER_ALL if a not in order]
-        return F.save(fg, stem, "x", rows, seeds, notes=[f"bars drawn: {len(order)} (the label list); missing arms at {cond} (not drawn, not zero): " + (", ".join(missing) or "none"), f"extra cells at the floor, in rows.json, not drawn: {extras}", f"negative gains drawn at zero, true values in rows.json: {zero_drawn}", "bar pitch 0.19 in so that 13 bars of 10 pt text fit", "legend is a single row under the x axis (Stateful and Stateless baseline), so it cannot meet any value label for any number of arms"])
+        return F.save(fg, stem, "x", rows, seeds, notes=[f"bars drawn: {len(order)} (the label list); missing arms at {cond} (not drawn, not zero): " + (", ".join(missing) or "none"), f"extra cells at the floor, in rows.json, not drawn: {extras}", f"negative gains drawn at zero, true values in rows.json: {zero_drawn}", "bar pitch 0.19 in so that 13 bars of 10 pt text fit", ("bars are the mean over seeds " + ",".join(map(str, seeds)) + " and whiskers the per-seed minimum to maximum; the ratio arrow is the mean of COVEX over the mean of the best baseline by mean, a ratio of means (at n20 the 95 percent intervals of COVEX and mooncake-v3 overlap, so it is not a separated difference)" if len(seeds) > 1 else "single seed"), f"cells used: { {s: tc[s] for s in seeds} }", "legend is a single row under the x axis (Stateful and Stateless baseline), so it cannot meet any value label for any number of arms"])
     build.__name__ = stem
     return build(0), 0
 
@@ -785,8 +793,8 @@ def conds_arm(name):
     return "covex" if a == "covex-v6-fair-final-cand-tl" else a
 
 
-def report_3seed():
-    txt = fdata.git("show", f"{fdata.sha()}:research/d356_reports/n32_main_3seed.md").stdout
+def report_3seed(path="research/d356_reports/n32_main_3seed.md"):
+    txt = fdata.git("show", f"{fdata.sha()}:{path}").stdout
     out = {}
     for line in txt.splitlines():
         m = re.match(r"^\| ([\w\-]+)(?: \(COVEX\))? \| ([+\-]?\d+) \| ([+\-]?\d+) \| ([+\-]?\d+) \| ([+\-]?[\d.]+) \| (.*?) \|", line)

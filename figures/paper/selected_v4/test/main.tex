@@ -16,7 +16,7 @@
 \affiliation{\institution{Test}\country{USA}}
 \maketitle
 \section{Introduction}
-\measfig{Fig01_teaser}{(\S{}1) Additional correct responses over the on-device model on a 20-device fleet, with negative gains drawn at zero and labelled. COVEX gains 2.7 times more than the best baseline.}{\columnwidth}
+\measfig{Fig01_teaser}{(\S{}1) Additional correct responses over the on-device model on a 20-device fleet, as the mean of three seeds with whiskers from the per-seed minimum to maximum, with negative means drawn at zero and labelled. COVEX has the largest mean gain, 2.5 times that of the best baseline.}{\columnwidth}
 \measfig{Fig02_accuracy_ttft}{(\S{}2.2) Accuracy by query type and first-token time against history length. The cloud model is more accurate than the device and a cold long history misses the 3 s deadline beyond about 12k tokens.}{\columnwidth}
 \measfig{Fig05_row_e2e_scale_deadline}{(\S{}5.2 to \S{}5.4) End-to-end behaviour on 32 devices, scaling from 16 to 32 devices, and the recall deadline sweep, where gain counts the additional correct responses over device-only. COVEX keeps first-token time below one second and leads on gain at every size and deadline.}{\textwidth}
 \measfig{Fig08_row_outage_efficiency_ablation}{(\S{}5.5 and \S{}5.3) Outage gain over time in additional correct responses over device-only, prefill tokens and cache hit rate, with the ablation panel reserved. At 32 devices COVEX wastes far less prefill work on late responses than the baselines.}{\textwidth}
@@ -28,7 +28,7 @@
 \measfig{AppC2_policy_timeline}{(Appendix C) Policy timeline of COVEX on a 32-device fleet in a 180 s window of the seed-4 run, with the recall queries of one device, where COVEX believes its evidence is, the fleet admission decisions, the planner warms and the median first-token time against the dashed 3 s deadline. The planner starts warming at 726 s, admission starts rejecting at 792 s and the first-token time peaks at 2.6 s, within the deadline.}{\textwidth}
 \renewcommand\thefigure{\arabic{figure}}\setcounter{figure}{0}
 \lipsum[1-2]
-\begin{figure}[!t]\centering\input{../Fig01_teaser.pgf}\caption{(\S{}1) Additional correct responses over the on-device model on a 20-device fleet, with negative gains drawn at zero and labelled. COVEX gains 2.7 times more than the best baseline.}\end{figure}
+\begin{figure}[!t]\centering\input{../Fig01_teaser.pgf}\caption{(\S{}1) Additional correct responses over the on-device model on a 20-device fleet, as the mean of three seeds with whiskers from the per-seed minimum to maximum, with negative means drawn at zero and labelled. COVEX has the largest mean gain, 2.5 times that of the best baseline.}\end{figure}
 \renewcommand\thefigure{\arabic{figure}}\setcounter{figure}{1}
 \lipsum[3-4]
 \begin{figure}[!t]\centering\input{../Fig02_accuracy_ttft.pgf}\caption{(\S{}2.2) Accuracy by query type and first-token time against history length. The cloud model is more accurate than the device and a cold long history misses the 3 s deadline beyond about 12k tokens.}\end{figure}
