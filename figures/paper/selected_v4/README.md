@@ -111,3 +111,24 @@ Other files: LAYOUT.md (heights with captions), CHECKS.md, GALLERY.pdf and test/
 - Fig02 has one legend row above the panels (Device VLM (4B), Cloud VLM (32B)) and the host-offload key is back inside panel (b) at the top left (three entries in one row do not fit the 3.33 in column), with the y axis of (b) extended to leave room for it. The panel letter (b) moved to the top right.
 - AppB (b) has its marker explanation in one legend row above the panel.
 - Fig 1 and Fig 11 are unchanged.
+
+## v4.12 Fig 8 panel (d), the ablation (n32, seeds 4, 5 and 7)
+
+- **What is drawn.** X ticks are the three variants Base (covex-v6-base, the floor), + Evidence (covex-v6-fair-final) and COVEX (cand-tl `_qp`, bold, shortened from COVEX (ours) for width). Each variant has a Full memory bar (solid COVEX blue) and a Half memory bar (light blue with hatch), legend Full and Half inside the panel. Bars are the three-seed means of the gain over the device-only floor of the same seed (`figdata.cell_core`, same scorer as Fig 1) and the whiskers are the per-seed minimum to maximum, not a confidence interval. Negative values would be drawn at zero with the true values in rows.json (none occur in the bars). Mooncake (mooncake-v3) is two orange dashed lines, one at its full-memory three-seed mean (5.67) and one at its half-memory mean (6.00), with no text label because the row legend maps orange to Mooncake. The two lines are nearly equal and overlap. The seed-4 half-memory Mooncake gain is -1, stored as the true value in rows.json (panel d). The "+ Evidence" tick label is lowered by one line because the ticks are only 0.4 in apart.
+- **The build fails loudly** if any per-seed gain differs by even one unit from the values below.
+
+| gain over device-only, n32 | seed 4 | seed 5 | seed 7 | mean |
+|---|---|---|---|---|
+| Base, full | 39 | 54 | 37 | 43.33 |
+| + Evidence, full | 89 | 73 | 64 | 75.33 |
+| COVEX, full | 91 | 93 | 69 | 84.33 |
+| Mooncake, full | 7 | 1 | 9 | 5.67 |
+| Base, half | 34 | 40 | 45 | 39.67 |
+| + Evidence, half | 49 | 42 | 35 | 42.00 |
+| COVEX, half | 62 | 52 | 47 | 53.67 |
+| Mooncake, half | -1 | 6 | 13 | 6.00 |
+
+- **Which groups to show (the user's rule, applied mechanically by flash, loop log entry at tip 7c37d192).** Half-memory three-seed means M_base = 39.67, M_ev = 42.00, M_covex = 53.67, and the half-memory A/A difference (mean of the absolute differences between the cand-tl `_qp` and `_qp_aa` cells over the three seeds) is (13 + 4 + 7) / 3 = 8.00. Condition 1 (M_ev > M_base) holds, 42.00 > 39.67, by 2.33. Condition 2 (M_covex > M_ev) holds, 53.67 > 42.00, by 11.67. Condition 3 (the admission step 53.67 - 42.00 = 11.67 exceeds the A/A difference 8.00) holds, by 3.67. All three hold, so panel (d) shows both the Full and the Half memory group. Caveats from the loop log: the first half-memory step is small (+2.33 on a base of about 40) and fair-final is below the floor on seed 7 (+35 against +45), and the admission step margin over the A/A difference is 3.67 from a single A/A pair per seed.
+- **Provenance and caveats.** The three COVEX cells at full memory are older cells of the n32 main-table runs and their code tree is unverified. The other cells ran on harness tree c6fdb88403b1. The floor, fair-final and Mooncake cells at half memory are new. Prefix caching is enabled in all cells (the last flag wins). Half memory means a 31,472 max-model-len (honoured) and a 13.5 GiB host tier. Cell names are `<arm>_n32_s{4,5,7}_1200s_h27_3t_L3_epg_rq30_d356` for full memory (cand-tl `_qp_d356`) and `<arm>_n32_s{4,5,7}_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_d356` for half memory (cand-tl `..._qp_d356`), listed per cell in rows.json and in `cells_extra/ablation_n32.cells.txt`.
+- **Caption.** The row caption is two sentences and carries the user's wording for (d), merged so that the row caption stays at two sentences (the user's three sentence version is split into the two clauses "where evidence management adds ..., COVEX adds ..., and dashed lines mark Mooncake").
+- **Layout.** The plot boxes stay equal across the row at 1.15 in tall (1.20 in wide for the four panels now, the previous placeholder version is in `extras/Fig08_row_placeholder_v411.*` and `extras/Fig08_d_placeholder_v411.*`). The row height is unchanged at 1.86 in and the panel pgf is `panels/Fig08_d.pgf`.

@@ -105,7 +105,7 @@ SHORT = {
     "Fig01_teaser": lambda rows: _fig01_short(rows),
     "Fig02_accuracy_ttft": "Accuracy by query type and first-token time against history length. The cloud model is more accurate than the device and a cold long history misses the 3 s deadline beyond about 12k tokens.",
     "Fig05_row_e2e_scale_deadline": "End-to-end behaviour on 32 devices, scaling from 16 to 32 devices, and the recall deadline sweep, where gain counts the additional correct responses over device-only. COVEX keeps first-token time below one second and leads on gain at every size and deadline.",
-    "Fig08_row_outage_efficiency_ablation": "Outage gain over time in additional correct responses over device-only, prefill tokens and cache hit rate, with the ablation panel reserved. At 32 devices COVEX wastes far less prefill work on late responses than the baselines.",
+    "Fig08_row_outage_efficiency_ablation": "Panels (a) to (c) show outage gain over time in additional correct responses over device-only, prefill tokens and cache hit rate, where at 32 devices COVEX wastes far less prefill work on late responses than the baselines. (d) Gain with 32 devices as mechanisms are added, where evidence management adds warm-ahead materialization, deficit-weighted valuation and the counterfactual evidence planner, COVEX adds the residency belief with booking and predictive admission, and dashed lines mark Mooncake.",
     "Fig11_live": "Gain, the additional correct responses over device-only, and alert attainment on the live testbed and the emulator at three round-trip times. COVEX keeps its lead at every round-trip time.",
     "AppB_characterization": "Accuracy with recent and full history, accuracy against first-token time, and rebuild delay by shape. Full history raises accuracy but a cold rebuild imposes long delays on other jobs.",
     "AppB3_ap_time": "Alert average precision against the time before the event. The cloud model is ahead of the device model at every horizon.",
@@ -181,7 +181,7 @@ def tighten(fig, stem=None, pad=PAD_IN):
 PANELS = {
     "Fig02_accuracy_ttft": ("Fig02", ["a", "b"], True),
     "Fig05_row_e2e_scale_deadline": ("Fig05", ["a", "b", "c", "d"], True),
-    "Fig08_row_outage_efficiency_ablation": ("Fig08", ["a", "b", "c", "d_placeholder"], True),
+    "Fig08_row_outage_efficiency_ablation": ("Fig08", ["a", "b", "c", "d"], True),
     "Fig11_live": ("Fig11", ["b", "c"], True),
     "AppB_characterization": ("AppB", ["a", "b", "c"], False),
     "AppC2_policy_timeline": ("AppC2", ["a", "b", "c", "d", "e"], False),

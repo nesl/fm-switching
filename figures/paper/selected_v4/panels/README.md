@@ -15,10 +15,10 @@ Every panel of the multi-panel figures is also exported as its own pgf (with a p
 | Fig05_c.pgf | 1.657 x 1.521 | `\input{panels/Fig05_c.pgf}` |
 | Fig05_d.pgf | 1.592 x 1.551 | `\input{panels/Fig05_d.pgf}` |
 | Fig05_row_legend.pgf | 6.626 x 0.189 | `\input{panels/Fig05_row_legend.pgf}` |
-| Fig08_a.pgf | 1.835 x 1.551 | `\input{panels/Fig08_a.pgf}` |
-| Fig08_b.pgf | 1.667 x 1.521 | `\input{panels/Fig08_b.pgf}` |
-| Fig08_c.pgf | 1.733 x 1.521 | `\input{panels/Fig08_c.pgf}` |
-| Fig08_d_placeholder.pgf | 1.393 x 1.215 | `\input{panels/Fig08_d_placeholder.pgf}` |
+| Fig08_a.pgf | 1.710 x 1.551 | `\input{panels/Fig08_a.pgf}` |
+| Fig08_b.pgf | 1.542 x 1.521 | `\input{panels/Fig08_b.pgf}` |
+| Fig08_c.pgf | 1.608 x 1.521 | `\input{panels/Fig08_c.pgf}` |
+| Fig08_d.pgf | 1.683 x 1.532 | `\input{panels/Fig08_d.pgf}` |
 | Fig08_row_legend.pgf | 4.029 x 0.189 | `\input{panels/Fig08_row_legend.pgf}` |
 | AppB_a.pgf | 1.808 x 1.493 | `\input{panels/AppB_a.pgf}` |
 | AppB_b.pgf | 4.109 x 1.830 | `\input{panels/AppB_b.pgf}` |
@@ -45,14 +45,14 @@ Place each panel in a `picture` of the row size with `\put(x,y){\makebox(0,0)[bl
 | Fig05_d | 5.245 | -0.000 | 1.592 | 1.551 |
 | Fig05_row_legend | 0.016 | 1.667 | 6.626 | 0.189 |
 
-**Fig08_row_outage_efficiency_ablation** (row box 6.820 x 1.856 in)
+**Fig08_row_outage_efficiency_ablation** (row box 6.832 x 1.856 in)
 
 | panel | x | y | width | height |
 |---|---|---|---|---|
-| Fig08_a | 0.000 | -0.000 | 1.835 | 1.551 |
-| Fig08_b | 1.897 | 0.030 | 1.667 | 1.521 |
-| Fig08_c | 3.709 | 0.030 | 1.733 | 1.521 |
-| Fig08_d_placeholder | 5.427 | 0.331 | 1.393 | 1.215 |
+| Fig08_a | 0.000 | -0.000 | 1.710 | 1.551 |
+| Fig08_b | 1.772 | 0.030 | 1.542 | 1.521 |
+| Fig08_c | 3.459 | 0.030 | 1.608 | 1.521 |
+| Fig08_d | 5.149 | 0.017 | 1.683 | 1.532 |
 | Fig08_row_legend | 1.320 | 1.667 | 4.029 | 0.189 |
 
 **Fig02_accuracy_ttft** (row box 3.226 x 1.891 in)
@@ -94,5 +94,5 @@ Place each panel in a `picture` of the row size with `\put(x,y){\makebox(0,0)[bl
 `test/panels_test.tex` rebuilds the Fig05 and Fig08 rows from the panel pgfs and sets them above the single-pgf rows. Both were compiled alone on a page of the row size and compared at 300 dpi.
 
 - Fig05_row_e2e_scale_deadline: ink width difference 0.000 in, ink height difference 0.000 in, ink origin shift 0.000 in by 0.000 in, 0.025 percent of pixels differ by more than 40 grey levels (sub-pixel antialiasing of thin lines). They look identical.
-- Fig08_row_outage_efficiency_ablation: ink width difference 0.000 in, ink height difference 0.000 in, ink origin shift 0.000 in by 0.000 in, 0.020 percent of pixels differ by more than 40 grey levels (sub-pixel antialiasing of thin lines). They look identical.
+- Fig08_row_outage_efficiency_ablation: ink width difference 0.003 in, ink height difference 0.000 in, ink origin shift 0.000 in by 0.000 in, 0.009 percent of pixels differ by more than 40 grey levels (sub-pixel antialiasing of thin lines). They look identical.
 - AppC2_policy_timeline: ink width difference 0.000 in, ink height difference 0.000 in, ink origin shift 0.000 in by 0.000 in, 0.030 percent of pixels differ by more than 40 grey levels (sub-pixel antialiasing of thin lines). They look identical.
