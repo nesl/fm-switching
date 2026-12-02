@@ -122,11 +122,41 @@ def _fig01_short(rows):
     return f"Additional correct responses over the on-device model on a 20-device fleet. COVEX gains {cov / best:.1f} times more than the best baseline."
 
 
+PAD_IN = 0.03
+
+
+_PADS = os.path.join(F.OUT, "_pads.json")
+
+
+def tighten(fig, stem=None, pad=PAD_IN):
+    """Crop the figure box to its content plus pad inches on every side (left, right, bottom, top, corrected per figure from the measured ink in the compiled .pgf), keeping every artist at its absolute position."""
+    pl, pr, pb, pt = (_jj.load(open(_PADS)).get(stem, [pad] * 4) if os.path.exists(_PADS) else [pad] * 4)
+    fig.canvas.draw()
+    rend = fig.canvas.get_renderer()
+    bb = fig.get_tightbbox(rend)
+    W, H = fig.get_size_inches()
+    nW, nH = bb.width + pl + pr, bb.height + pb + pt
+    sx, sy = bb.x0 - pl, bb.y0 - pb
+    for ax in fig.axes:
+        p = ax.get_position()
+        ax.set_position([(p.x0 * W - sx) / nW, (p.y0 * H - sy) / nH, p.width * W / nW, p.height * H / nH])
+    for lg in fig.legends:
+        a = lg.get_bbox_to_anchor()
+        fx, fy = fig.transFigure.inverted().transform((a.x0, a.y0))
+        lg.set_bbox_to_anchor(((fx * W - sx) / nW, (fy * H - sy) / nH), transform=fig.transFigure)
+    for t in fig.texts:
+        x, y = t.get_position()
+        t.set_position(((x * W - sx) / nW, (y * H - sy) / nH))
+    fig.set_size_inches(nW, nH)
+    return nW, nH
+
+
 def _checked_save(fig, stem, caption, rows, seeds, **kw):
     if stem in SHORT:
         short = SHORT[stem](rows) if callable(SHORT[stem]) else SHORT[stem]
         kw["notes"] = list(kw.get("notes") or []) + ["method caption: " + caption]
         caption = short
+    tighten(fig, stem)
     fig.canvas.draw()
     rend = fig.canvas.get_renderer()
     res = {"legends": [], "min_fontsize": None, "clipped_texts": [], "bold_ours_ok": True, "ours_texts": 0}

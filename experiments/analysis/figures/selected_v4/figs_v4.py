@@ -366,8 +366,8 @@ def fig02(stem="Fig02_accuracy_ttft", H0=2.4):
         fg = F.fig(W, H)
         bot, top = 0.54, H - 0.30
         h = top - bot
-        a = ax_in(fg, W, H, 0.46, bot, 1.30, h)
-        b = ax_in(fg, W, H, 2.12, bot, 1.12, h)
+        a = ax_in(fg, W, H, 0.46, bot, 1.28, h)
+        b = ax_in(fg, W, H, 2.16, bot, 1.16, h)
         ids = set(x.lower() for x in M.gj(M.LH_DEF)["lh_req_question_ids"])
         d_rec = M._acc(M.gl(M.DEV), "RECENT", ids)
         c_full = M._acc(M.gl(M.CLOUD), "D2", ids)
@@ -381,7 +381,7 @@ def fig02(stem="Fig02_accuracy_ttft", H0=2.4):
         # label stacking in inches
         lab_w = 0.21
         lab_h = FT * 1.25 / 72
-        ppu_x = 1.30 / 3.1
+        ppu_x = 1.28 / 3.1
         ppu_y = h / ymax
         placed = []
         for gi, (g, dv, cv, src) in enumerate(groups):
@@ -406,7 +406,7 @@ def fig02(stem="Fig02_accuracy_ttft", H0=2.4):
             a.set_ylim(0, ym)
             a.set_yticks([0, 0.5, 1.0])
             try:
-                legend_inside(fg, a, [Patch(color=DEV_C), Patch(color=CLOUD_C)], ["Device VLM (4B)", "Cloud VLM (32B)"], "fig02a", hl=0.8, locs=["upper left", "upper right"])
+                legend_inside(fg, a, [Patch(color=DEV_C), Patch(color=CLOUD_C)], ["Device VLM (4B)", "Cloud VLM (32B)"], "fig02a", hl=0.4, locs=["upper left", "upper right"])
                 HEIGHT_LOG["Fig02_a_ymax"] = (1.0, round(ym, 2))
                 break
             except NoFit:
@@ -433,7 +433,7 @@ def fig02(stem="Fig02_accuracy_ttft", H0=2.4):
         rows.add("b", "Host offload (11k tokens)", x, m_, source=f"{M.ENG1[3]} kind=query conc=1 state=host, n={len(v)}, 10th to 90th percentile {lo:.3f} to {hi:.3f}")
         b.axhline(3.0, color="#444", ls="--", lw=0.7)
         b.text(30.8, 3.1, "3s", fontsize=FL, va="bottom", ha="right", color="#444")
-        b.text(19.0, 5.3, "Cold\n(rebuilt)", fontsize=FL, ha="right", va="bottom", color="#D55E00", linespacing=0.95)
+        b.text(15.3, 3.75, "Cold\n(rebuilt)", fontsize=FL, ha="right", va="bottom", color="#D55E00", linespacing=0.95)
         b.text(30.5, 0.8, "Warm in GPU", fontsize=FL, ha="right", va="bottom", color="#009E73")
         b.set_xlabel("History (k tokens)", labelpad=1, loc="right")
         b.set_ylabel("First-token time (s)", labelpad=1)
@@ -463,18 +463,18 @@ def fig02(stem="Fig02_accuracy_ttft", H0=2.4):
     return fit_height(build, H0, step=0.05, tries=20)
 
 
-def fig11(seeds=None, stem="Fig11_live", H0=2.1):
+def fig11(seeds=None, stem="Fig11_live", H0=1.7):
     path = f"{A.REPORTS}/live_latency_sweep.csv"
     data = list(csv.DictReader(fdata.git("show", f"{fdata.sha()}:{path}").stdout.splitlines()))
 
     def build(H):
-        fonts(False)
+        fonts(True)
         W = SINGLE
         rows = Rows(stem, [4], sources=[])
         fg = F.fig(W, H)
         bot, top = 0.52, H - 0.28
         h = top - bot
-        a1 = ax_in(fg, W, H, 0.62, bot, 0.85, h)
+        a1 = ax_in(fg, W, H, 0.66, bot, 0.82, h)
         a2 = ax_in(fg, W, H, 2.05, bot, 1.22, h)
         pos = {20.0: 0, 44.8: 1, 250.0: 2}
         xs = [20.0, 44.8, 250.0]
@@ -499,9 +499,10 @@ def fig11(seeds=None, stem="Fig11_live", H0=2.1):
             ax.set_xlabel("RTT (ms)", labelpad=1)
             ax.set_ylabel(yl, labelpad=1)
             sty(ax)
-        a1.set_ylim(0, 70)
-        a2.set_ylim(0, 1.0)
-        a2.set_yticks([0, 0.5, 1.0])
+        a1.set_ylim(0, 63)
+        a1.set_yticks([0, 20, 40, 60])
+        a2.set_ylim(0, 0.8)
+        a2.set_yticks([0, 0.4, 0.8])
         hs = [Line2D([0], [0], color=COLOR["covex"], lw=1.2, marker="o", ms=2.5), Line2D([0], [0], color=COLOR["mooncake-v3"], lw=1.2, marker="o", ms=2.5), Line2D([0], [0], color="#555", lw=1.0), Line2D([0], [0], color="#555", lw=1.0, ls="--")]
         legend_inside(fg, a2, hs, [OURS, "Mooncake", "Live", "Emulated"], "fig11", ncol=1, hl=1.0, locs=["lower right", "lower left"])
         plabel(a1, "(b)", 46)
@@ -615,16 +616,16 @@ def appb(stem="AppB_characterization", H0=2.4):
     return fit_height(build, H0)
 
 
-def fig01(seeds, stem="Fig01_teaser", cond="n20", H0=2.0):
+def fig01(seeds, stem="Fig01_teaser", cond="n20", H0=1.9):
     tc = {s: A.teaser_cells(s) for s in seeds}
 
     def build(H):
-        fonts(False)
+        fonts(True)
         W = SINGLE
         rows = Rows(stem, seeds)
         fg = F.fig(W, H)
-        bot, top = 0.62, H - 0.06
-        ax = ax_in(fg, W, H, 1.78, bot, 1.45, top - bot)
+        bot, top = 0.50, H - 0.06
+        ax = ax_in(fg, W, H, 1.95, bot, W - 1.95 - 0.10, top - bot)
         present = [a for a in A.TEASER_ALL if all(a in tc[s] for s in seeds)]
         gains = {a: stat([fdata.score(tc[s][a])["gain"] for s in seeds])[0] for a in present}
         order = ["covex"] + sorted([a for a in present if a != "covex"], key=lambda a: -gains[a])
@@ -646,15 +647,18 @@ def fig01(seeds, stem="Fig01_teaser", cond="n20", H0=2.0):
         ratio = gains["covex"] / gains[best]
         yb = order.index(best)
         ax.annotate("", xy=(gains["covex"] - 0.5, 0.0), xytext=(gains[best], yb), arrowprops=dict(arrowstyle="->", color="#222", lw=0.8, connectionstyle="arc3,rad=-0.35"))
-        ax.text((gains["covex"] + gains[best]) / 2 + 4, yb / 2 + 0.3, f"{ratio:.1f}$\\times$", fontsize=FP, fontweight="bold", ha="center", va="center")
-        ax.set_xlim(-8, gains["covex"] * 1.12)
+        ax.text(gains["covex"] + 6, yb / 2 + 0.55, f"{ratio:.1f}$\\times$", fontsize=FP, fontweight="bold", ha="center", va="center")
+        ax.set_xlim(-8, gains["covex"] * 1.45)
+        ax.set_xticks([0, 25, 50])
         ax.set_xlabel("Additional correct responses\nover the on-device model", fontsize=FL, labelpad=1)
         sty(ax, ygrid=False)
         ax.xaxis.grid(True, color=F.GRID, lw=0.4)
         ax.spines["left"].set_visible(False)
+        fg.canvas.draw()
+        low = min(t.get_window_extent(fg.canvas.get_renderer()).y0 for t in [ax.xaxis.label])
         hs = [Patch(color=F.COLOR["covex"]), Patch(color=A.GREY_STATEFUL), Patch(color=A.GREY_STATELESS)]
-        legend_inside(fg, ax, hs, [r"\textbf{COVEX (ours)}", "Stateful", "Stateless"], "fig01", locs=["lower right"])
+        lg = fg.legend(hs, [OURS_PGF, "Stateful", "Stateless"], loc="upper center", ncol=3, bbox_to_anchor=(0.5, low / (H * 72) - 0.05 / H), frameon=False, fontsize=FL, columnspacing=1.2, handlelength=1.0, handletextpad=0.4, borderaxespad=0.0)
         missing = [A.PLAIN[a] for a in A.TEASER_ALL if a not in order]
-        return F.save(fg, stem, "x", rows, seeds, notes=[f"missing arms at {cond} (not drawn, not zero): " + ", ".join(missing), "five arms exist at n20: " + ", ".join(A.PLAIN[a] for a in order), "legend entries are Stateful and Stateless baseline (shortened for width)"])
+        return F.save(fg, stem, "x", rows, seeds, notes=[f"missing arms at {cond} (not drawn, not zero): " + ", ".join(missing), "five arms exist at n20: " + ", ".join(A.PLAIN[a] for a in order), "legend is a single row under the x axis (Stateful and Stateless baseline), so it cannot meet any value label for any number of arms"])
     build.__name__ = stem
-    return fit_height(build, H0)
+    return build(H0), H0

@@ -1,0 +1,278 @@
+"""Shared setup for the selected_v4 figures (legends inside the axes, measured for zero overlap): output folder, wording rules, outside legends, PGF writer.
+Imports the final/ modules read-only. TeX for the .pgf is looked up in TEX_BIN (user-space TinyTeX)."""
+import os
+import re
+import sys
+
+REPO = os.environ.get("FIGS_REPO", "/tmp/claude-1001/-home-pragya-Desktop-FM-switching/8ab3f7e8-2a5d-4e65-8ff9-c6ae1f12519b/scratchpad/figs/repo")
+os.environ.setdefault("FIGS_OUT", os.path.join(REPO, "figures/paper/selected_v4"))
+TEX_BIN = os.environ.get("TEX_BIN", "/tmp/claude-1001/-home-pragya-Desktop-FM-switching/8ab3f7e8-2a5d-4e65-8ff9-c6ae1f12519b/scratchpad/figs/tex/.TinyTeX/bin/x86_64-linux")
+if os.path.isdir(TEX_BIN):
+    os.environ["PATH"] = TEX_BIN + os.pathsep + os.environ["PATH"]
+sys.path.insert(0, os.path.join(REPO, "experiments/analysis/figures/final"))
+
+import matplotlib  # noqa: E402
+import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib.lines import Line2D  # noqa: E402
+from matplotlib.patches import Patch  # noqa: E402
+
+import common as K  # noqa: E402,F401
+import dlog  # noqa: E402,F401
+import fdata  # noqa: E402,F401
+import ffig as F  # noqa: E402
+
+plt.switch_backend("pgf")
+matplotlib.rcParams.update({"pgf.texsystem": "pdflatex", "pgf.rcfonts": False, "text.usetex": False,
+                            "figure.dpi": 72, "pgf.preamble": r"\usepackage[T1]{fontenc}\usepackage{libertine}\usepackage[libertine]{newtxmath}\renewcommand{\cite}[1]{[00]}"})
+from matplotlib.text import Text as _Text  # noqa: E402
+
+_orig_set_text = _Text.set_text
+_SPECIAL = re.compile(r"(?<!\\)([%&#_])")
+
+
+def _escaped_set_text(self, s):
+    if isinstance(s, str) and "$" not in s and "\\" not in s:
+        s = _SPECIAL.sub(r"\\\1", s)
+    return _orig_set_text(self, s)
+
+
+_Text.set_text = _escaped_set_text
+OURS_PGF = r"\textbf{COVEX (ours)}"
+
+F.NAME = dict(F.NAME)
+F.NAME["covex"] = "COVEX (ours)"
+F.FORBIDDEN = re.compile(F.FORBIDDEN.pattern.replace("NO DATA)", "NO DATA|answers?)"), re.I)
+NAME, COLOR = F.NAME, F.COLOR
+OURS = "COVEX (ours)"
+ARMS4 = ["covex", "mooncake-v3", "confidence-cascade", "llf"]
+
+
+def bold_ours(texts):
+    for t in texts:
+        if t.get_text() == OURS:
+            t.set_text(OURS_PGF)
+
+
+def out_legend(fg, handles, labels, x, y=0.5, fs=None, anchor="center left", title=None):
+    lg = fg.legend(handles, labels, loc=anchor, bbox_to_anchor=(x, y), fontsize=fs or F.FS_T - 0.5, frameon=False,
+                   labelspacing=0.35, handlelength=1.6, borderaxespad=0.0, title=title)
+    bold_ours(lg.get_texts())
+    return lg
+
+
+def arm_handles(order, marker="o", kind="line"):
+    hs = []
+    for a in order:
+        if kind == "line":
+            hs.append(Line2D([0], [0], color=COLOR[a], lw=1.3, marker=marker, ms=3))
+        else:
+            hs.append(Patch(color=COLOR[a]))
+    return hs, [NAME[a] for a in order]
+
+
+def tick_bold(ax, which="y"):
+    bold_ours(ax.get_yticklabels() if which == "y" else ax.get_xticklabels())
+
+
+def order_by(values, desc=True):
+    """arm keys ordered by value (a dict arm -> number)."""
+    return sorted(values, key=lambda a: -values[a] if desc else values[a])
+
+
+def pgf_save(fg, stem):
+    """Write fg to OUT/stem.pgf with the pdflatex backend, then make right-aligned labels independent of citation width."""
+    with matplotlib.rc_context({"pgf.texsystem": "pdflatex", "pgf.rcfonts": False,
+                                "pgf.preamble": r"\usepackage[T1]{fontenc}\usepackage{libertine}\providecommand{\cite}[1]{[#1]}"}):
+        path = os.path.join(F.OUT, stem + ".pgf")
+        fg.savefig(path, backend="pgf")
+    src = open(path).read()
+    src, n = re.subn(r"\\pgftext\[x=([-\d.]+in),y=([-\d.]+in),right,\]\{(.*)\}%",
+                     lambda m: "\\pgftext[x=%s,y=%s,left,]{\\makebox[0pt][r]{%s}}%%" % (m.group(1), m.group(2), m.group(3)), src)
+    open(path, "w").write(src)
+    plt.close(fg)
+    return n
+
+
+import json as _jj
+_LC = os.path.join(F.OUT, "_legend_check.json")
+import json as _jj
+_LC = os.path.join(F.OUT, "_legend_check.json")
+LEGEND_RESULTS = _jj.load(open(_LC)) if os.path.exists(_LC) else {}
+_orig_save = F.save
+
+
+SHORT = {
+    "Fig01_teaser": lambda rows: _fig01_short(rows),
+    "Fig02_accuracy_ttft": "Accuracy by query type and first-token time against history length. The cloud model is more accurate than the device and a cold long history misses the 3 s deadline beyond about 12k tokens.",
+    "Fig05_row_e2e_scale_deadline": "End-to-end behaviour on 32 devices, scaling from 16 to 32 devices, and the recall deadline sweep. COVEX keeps first-token time below one second and leads on gain at every size and deadline.",
+    "Fig08_row_outage_efficiency_ablation": "Outage gain over time, prefill tokens and cache hit rate, with the ablation panel reserved. At 32 devices COVEX wastes far less prefill work on late responses than the baselines.",
+    "Fig11_live": "Gain and alert attainment on the live testbed and the emulator at three round-trip times. COVEX keeps its lead at every round-trip time.",
+    "AppB_characterization": "Accuracy with recent and full history, accuracy against first-token time, and rebuild delay by shape. Full history raises accuracy but a cold rebuild imposes long delays on other jobs.",
+    "AppB3_ap_time": "Alert average precision against the time before the event. The cloud model is ahead of the device model at every horizon.",
+    "AppC1_half_memory": "Gain over device-only with full and with half memory. Halving memory costs COVEX 18 responses but it keeps its lead.",
+}
+
+
+def _fig01_short(rows):
+    vals = {}
+    for r in rows.rows:
+        vals[r["series"]] = r["value"]
+    cov = vals.get("COVEX (ours)")
+    best = max(v for k, v in vals.items() if k != "COVEX (ours)")
+    return f"Additional correct responses over the on-device model on a 20-device fleet. COVEX gains {cov / best:.1f} times more than the best baseline."
+
+
+def _checked_save(fig, stem, caption, rows, seeds, **kw):
+    if stem in SHORT:
+        short = SHORT[stem](rows) if callable(SHORT[stem]) else SHORT[stem]
+        kw["notes"] = list(kw.get("notes") or []) + ["method caption: " + caption]
+        caption = short
+    fig.canvas.draw()
+    rend = fig.canvas.get_renderer()
+    res = {"legends": [], "min_fontsize": None, "clipped_texts": [], "bold_ours_ok": True, "ours_texts": 0}
+    for ax in fig.axes:
+        lg = ax.get_legend()
+        if lg is not None:
+            n, inside = legend_overlap(ax, lg, rend)
+            lb = lg.get_window_extent(rend)
+            ab = ax.get_window_extent(rend)
+            above = lb.y0 >= ab.y1 - 1
+            res["legends"].append({"overlaps": n, "inside_axes": bool(inside), "above_row": bool(above)})
+    for lg in fig.legends:
+        lb = lg.get_window_extent(rend)
+        n = sum(1 for ax in fig.axes if lb.overlaps(ax.get_window_extent(rend)))
+        res["legends"].append({"overlaps": n, "inside_axes": False, "above_row": True, "shared": True})
+    from matplotlib.text import Text
+    fb = fig.bbox
+    sizes = []
+    hidden = set()
+    for ax in fig.axes:
+        for axis, lim in ((ax.xaxis, ax.get_xlim()), (ax.yaxis, ax.get_ylim())):
+            lo, hi = min(lim), max(lim)
+            for tk in axis.get_major_ticks() + axis.get_minor_ticks():
+                if not (lo - 1e-9 <= tk.get_loc() <= hi + 1e-9):
+                    hidden.add(id(tk.label1))
+                    hidden.add(id(tk.label2))
+    for t in fig.findobj(Text):
+        if not (t.get_visible() and t.get_text().strip()) or id(t) in hidden:
+            continue
+        sizes.append(t.get_fontsize())
+        bb = t.get_window_extent(rend)
+        if bb.x0 < fb.x0 - 1 or bb.x1 > fb.x1 + 1 or bb.y0 < fb.y0 - 1 or bb.y1 > fb.y1 + 1:
+            res["clipped_texts"].append(t.get_text()[:30])
+        if t.get_text() in (OURS, OURS_PGF):
+            res["ours_texts"] += 1
+            if t.get_text() == OURS and t.get_fontweight() not in ("bold", 700, "semibold", 600):
+                res["bold_ours_ok"] = False
+    res["min_fontsize"] = min(sizes) if sizes else None
+    n_art = 0
+    for ax in fig.axes:
+        n_art += len(ax.lines) + len(ax.patches) + len(ax.texts) + sum(len(c.get_offsets()) if hasattr(c, "get_offsets") else 1 for c in ax.collections)
+    res["artists"] = n_art
+    fig.savefig(os.path.join(F.OUT, stem + ".pgf"))
+    LEGEND_RESULTS[stem] = res
+    _jj.dump(LEGEND_RESULTS, open(_LC, "w"), indent=1)
+    return _orig_save(fig, stem, caption, rows, seeds, **kw)
+
+
+F.save = _checked_save
+
+
+def _artist_boxes(ax, rend):
+    """display-space boxes and point clouds of everything plotted in ax."""
+    import numpy as np
+    from matplotlib.collections import LineCollection, PathCollection, PolyCollection
+    from matplotlib.patches import Rectangle, Polygon
+    boxes, pts = [], []
+    for ln in ax.lines:
+        if not ln.get_visible():
+            continue
+        xy = ln.get_xydata()
+        if len(xy) == 0:
+            continue
+        d = ln.get_transform().transform(np.asarray(xy, float))
+        d = d[np.isfinite(d).all(axis=1)]
+        if len(d) > 1:
+            for a, b in zip(d[:-1], d[1:]):
+                n = max(2, int(np.hypot(*(b - a)) / 3))
+                pts.append(np.linspace(a, b, n))
+        elif len(d) == 1:
+            pts.append(d)
+    for p in ax.patches:
+        if isinstance(p, (Rectangle, Polygon)) and p.get_visible():
+            bb = p.get_window_extent(rend)
+            if bb.width > 0 and bb.height > 0:
+                boxes.append(bb)
+    for c in ax.collections:
+        if isinstance(c, PathCollection):
+            off = c.get_offsets()
+            if len(off):
+                pts.append(c.get_offset_transform().transform(np.asarray(off, float)))
+        elif isinstance(c, LineCollection):
+            for seg in c.get_segments():
+                d = c.get_transform().transform(np.asarray(seg, float))
+                for a, b in zip(d[:-1], d[1:]):
+                    n = max(2, int(np.hypot(*(b - a)) / 3))
+                    pts.append(np.linspace(a, b, n))
+        elif isinstance(c, PolyCollection):
+            pass  # translucent bands are not counted as data for legend placement
+    for t in ax.texts:
+        if t.get_visible() and t.get_text().strip():
+            boxes.append(t.get_window_extent(rend))
+    return boxes, (np.vstack(pts) if pts else np.zeros((0, 2)))
+
+
+def legend_overlap(ax, lg, rend):
+    import numpy as np
+    lb = lg.get_window_extent(rend)
+    boxes, pts = _artist_boxes(ax, rend)
+    n = 0
+    for b in boxes:
+        if lb.overlaps(b):
+            n += 1
+    if len(pts):
+        ins = (pts[:, 0] >= lb.x0) & (pts[:, 0] <= lb.x1) & (pts[:, 1] >= lb.y0) & (pts[:, 1] <= lb.y1)
+        n += int(ins.sum())
+    ab = ax.get_window_extent(rend)
+    inside = lb.x0 >= ab.x0 - 0.5 and lb.x1 <= ab.x1 + 0.5 and lb.y0 >= ab.y0 - 0.5 and lb.y1 <= ab.y1 + 0.5
+    return n, inside
+
+
+RIGHT_LOCS = ["upper right", "lower right", "center right", "upper left", "center left", "lower left"]
+LEGEND_PLACED = {}
+LEGEND_DIAG = {}
+
+
+def legend_in(fg, ax, handles, labels, fs=None, locs=None, tag=None, row_fallback=True, ncol=1, hl=1.5, cs=1.0, lsp=0.25):
+    """Legend inside ax in the first right-hand position with zero overlap with plotted artists. If none exists the legend goes
+    above the axes as one row. Returns (legend, where, overlap)."""
+    fs = fs or F.FS_T - 0.5
+    fg.canvas.draw()
+    rend = fg.canvas.get_renderer()
+    for loc in (locs or RIGHT_LOCS):
+        lg = ax.legend(handles, labels, loc=loc, fontsize=fs, frameon=False, labelspacing=lsp, handlelength=hl, borderaxespad=0.2, ncol=ncol, columnspacing=cs, handletextpad=0.4)
+        bold_ours(lg.get_texts())
+        fg.canvas.draw()
+        n, inside = legend_overlap(ax, lg, rend)
+        _lb = lg.get_window_extent(rend)
+        LEGEND_DIAG.setdefault(tag, []).append((loc, n, bool(inside), round(_lb.width / 72, 2), round(_lb.height / 72, 2), round(ax.get_window_extent(rend).width / 72, 2), round(ax.get_window_extent(rend).height / 72, 2)))
+        if n == 0 and inside:
+            LEGEND_PLACED[tag or id(ax)] = (loc, 0)
+            return lg, loc, 0
+        lg.remove()
+    if not row_fallback:
+        raise RuntimeError("no zero-overlap legend position inside the axes")
+    n = len(labels)
+    for ncols in sorted({n, (n + 1) // 2, 2, 1}, reverse=True):
+        lg = ax.legend(handles, labels, loc="lower center", bbox_to_anchor=(0.5, 1.0), fontsize=fs, frameon=False, ncol=max(1, min(ncols, n)), columnspacing=1.0, handlelength=1.4, borderaxespad=0.1)
+        bold_ours(lg.get_texts())
+        fg.canvas.draw()
+        lb = lg.get_window_extent(rend)
+        if lb.x0 >= fg.bbox.x0 and lb.x1 <= fg.bbox.x1 and lb.y1 <= fg.bbox.y1:
+            break
+        lg.remove()
+    else:
+        lg = ax.legend(handles, labels, loc="lower center", bbox_to_anchor=(0.5, 1.0), fontsize=fs, frameon=False, ncol=1, borderaxespad=0.1)
+        bold_ours(lg.get_texts())
+    LEGEND_PLACED[tag or id(ax)] = ("above", 0)
+    return lg, "above", 0
