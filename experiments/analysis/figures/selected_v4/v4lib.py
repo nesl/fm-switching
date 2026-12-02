@@ -151,6 +151,79 @@ def tighten(fig, stem=None, pad=PAD_IN):
     return nW, nH
 
 
+PANELS = {
+    "Fig02_accuracy_ttft": ("Fig02", ["a", "b"], False),
+    "Fig05_row_e2e_scale_deadline": ("Fig05", ["a", "b", "c", "d"], True),
+    "Fig08_row_outage_efficiency_ablation": ("Fig08", ["a", "b", "c", "d_placeholder"], True),
+    "Fig11_live": ("Fig11", ["b", "c"], False),
+    "AppB_characterization": ("AppB", ["a", "b", "c"], False),
+}
+_PPADS = os.path.join(F.OUT, "_panel_pads.json")
+_PLAY = os.path.join(F.OUT, "panels", "_layout.json")
+
+
+def _crop_box(fig, pads):
+    fig.canvas.draw()
+    rend = fig.canvas.get_renderer()
+    bb = fig.get_tightbbox(rend)
+    W, H = fig.get_size_inches()
+    pl, pr, pb, pt = pads
+    nW, nH = bb.width + pl + pr, bb.height + pb + pt
+    sx, sy = bb.x0 - pl, bb.y0 - pb
+    for ax in fig.axes:
+        p = ax.get_position()
+        ax.set_position([(p.x0 * W - sx) / nW, (p.y0 * H - sy) / nH, p.width * W / nW, p.height * H / nH])
+    for lg in fig.legends:
+        a = lg.get_bbox_to_anchor()
+        fx, fy = fig.transFigure.inverted().transform((a.x0, a.y0))
+        lg.set_bbox_to_anchor(((fx * W - sx) / nW, (fy * H - sy) / nH), transform=fig.transFigure)
+    fig.set_size_inches(nW, nH)
+    return sx, sy, nW, nH
+
+
+def export_panels(fig, stem):
+    if stem not in PANELS:
+        return
+    short, letters, legend = PANELS[stem]
+    pdir = os.path.join(F.OUT, "panels")
+    os.makedirs(pdir, exist_ok=True)
+    pp = _jj.load(open(_PPADS)) if os.path.exists(_PPADS) else {}
+    lay = _jj.load(open(_PLAY)) if os.path.exists(_PLAY) else {}
+    W0, H0 = fig.get_size_inches()
+    fig.canvas.draw()
+    axes = list(fig.axes)
+    pos0 = [ax.get_position().frozen() for ax in axes]
+    vis0 = [ax.get_visible() for ax in axes]
+    anch0 = [(lg, fig.transFigure.inverted().transform((lg.get_bbox_to_anchor().x0, lg.get_bbox_to_anchor().y0)), lg.get_visible()) for lg in fig.legends]
+    targets = [(f"{short}_{l}", i) for i, l in enumerate(letters)]
+    if legend:
+        targets.append((f"{short}_row_legend", None))
+    lay[stem] = {"row_size": [round(W0, 4), round(H0, 4)]}
+    for name, i in targets:
+        for k, ax in enumerate(axes):
+            ax.set_visible(i is not None and k == i)
+        for lg, _, _ in anch0:
+            lg.set_visible(i is None)
+        pads = pp.get(name, [PAD_IN] * 4)
+        sx, sy, nW, nH = _crop_box(fig, pads)
+        base = os.path.join(pdir, name)
+        fig.savefig(base + ".pgf", transparent=True)
+        fig.savefig(base + ".pdf")
+        fig.savefig(base + ".png", dpi=200)
+        lay[stem][name] = [round(float(sx), 4), round(float(sy), 4), round(float(nW), 4), round(float(nH), 4)]
+        fig.set_size_inches(W0, H0)
+        for ax, p in zip(axes, pos0):
+            ax.set_position(p)
+        for lg, f, _ in anch0:
+            lg.set_bbox_to_anchor((f[0], f[1]), transform=fig.transFigure)
+    for ax, v in zip(axes, vis0):
+        ax.set_visible(v)
+    for lg, _, v in anch0:
+        lg.set_visible(v)
+    fig.canvas.draw()
+    _jj.dump(lay, open(_PLAY, "w"), indent=1)
+
+
 def _checked_save(fig, stem, caption, rows, seeds, **kw):
     if stem in SHORT:
         short = SHORT[stem](rows) if callable(SHORT[stem]) else SHORT[stem]
@@ -200,6 +273,7 @@ def _checked_save(fig, stem, caption, rows, seeds, **kw):
         n_art += len(ax.lines) + len(ax.patches) + len(ax.texts) + sum(len(c.get_offsets()) if hasattr(c, "get_offsets") else 1 for c in ax.collections)
     res["artists"] = n_art
     fig.savefig(os.path.join(F.OUT, stem + ".pgf"))
+    export_panels(fig, stem)
     LEGEND_RESULTS[stem] = res
     _jj.dump(LEGEND_RESULTS, open(_LC, "w"), indent=1)
     return _orig_save(fig, stem, caption, rows, seeds, **kw)
