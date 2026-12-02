@@ -1,0 +1,447 @@
+{
+ "arm": "mooncake-v3",
+ "arm_version": "mooncake-v3-1.0",
+ "is_measurement": false,
+ "tick_s": 0.1,
+ "decision_period_s": 0.1,
+ "h_s": null,
+ "upload_mode": "A",
+ "window_s": 1200.0,
+ "n_devices": 16,
+ "n_sessions": 379,
+ "n_opportunities": 12243,
+ "n_requests": 10489,
+ "n_decisions": 12696,
+ "ss_format": "B",
+ "ss_text_log": true,
+ "n_ss_b_bodies": 338,
+ "rd_decisions_log": null,
+ "guard_state_log": null,
+ "request_rows_written": 10489,
+ "request_log_complete": true,
+ "counts": {
+  "belief_corrections": 384,
+  "belief_corrections_changed": 20,
+  "belief_corrections_observed_only": 20,
+  "belief_to_cold": 15,
+  "belief_to_gpu": 5,
+  "completed_monitor": 10100,
+  "completed_recall": 384,
+  "d249_publish_periods": 11993,
+  "d249_rows_deadline_from_opportunity": 61616,
+  "d249_rows_published": 61616,
+  "epg_frames_bytes_resent_unconfirmed": 9807,
+  "epg_frames_sent_as_bytes": 22762,
+  "epg_frames_sent_as_reference": 90906,
+  "epg_monitor_requests": 10105,
+  "racefix_bytes_confirmed_monitor": 22748,
+  "racefix_bytes_confirmed_session": 3049,
+  "racefix_bytes_resent": 32,
+  "racefix_confirm_dropped_stale": 0,
+  "recall_CLOUD": 384,
+  "recall_REJECT": 80,
+  "recall_residency_registered": 384,
+  "recall_residency_reloaded": 12,
+  "recall_residency_to_gpu": 341,
+  "request_rows_written": 10489,
+  "requests_abandoned_at_end": 4,
+  "requests_first_token_unfinished_at_end": 1,
+  "session_KEEP_GPU_WARM": 1418,
+  "session_OFFLOAD_TO_HOST": 709,
+  "submitted_monitor": 10105,
+  "submitted_recall": 384
+ },
+ "n_monitor_answers": 11772,
+ "n_recall_answers": 464,
+ "n_on_time": 8374,
+ "submit_delay_ms": {
+  "n": 10489,
+  "p50": 5.026,
+  "p90": 11.5008,
+  "p99": 22.7169,
+  "max": 113.3604
+ },
+ "decision_time": {
+  "n": 11993,
+  "cpu_clock": "time.thread_time() of the deciding thread",
+  "wall_ms": {
+   "n": 11993,
+   "p50": 2.0017,
+   "p90": 2.3997,
+   "p99": 3.3393,
+   "max": 107.8001
+  },
+  "cpu_ms": {
+   "n": 11993,
+   "p50": 1.9936,
+   "p90": 2.3863,
+   "p99": 3.0522,
+   "max": 107.5625
+  },
+  "wall_over_cpu": {
+   "n": 11993,
+   "p50": 1.0035,
+   "p90": 1.0047,
+   "p99": 1.0294,
+   "max": 1.612
+  },
+  "candidates": {
+   "n": 11993,
+   "p50": 6,
+   "p90": 6,
+   "p99": 7,
+   "max": 8
+  },
+  "candidates_source": "pending items ordered"
+ },
+ "n_pulls": 0,
+ "n_cloud_answers": 10484,
+ "decision_latency_ms": {
+  "p50": 2.0017,
+  "p99": 3.3393,
+  "max": 107.8001,
+  "n": 11993
+ },
+ "cpu_s": 198.992,
+ "wall_s": 1197.857,
+ "cpu_percent": 16.6,
+ "request_rate_per_s": 8.76,
+ "budget_gpu_s": 1200.0,
+ "budget_spent_gpu_s": 992.27,
+ "budget_log": {
+  "spent_by_path": {
+   "recall": 134.55367158704686,
+   "monitor": 857.7142857143696
+  },
+  "n_charges_by_path": {
+   "recall": 384,
+   "monitor": 10105
+  },
+  "refusals_by_path": {},
+  "first_refusal_t": {},
+  "last_charge_t": {
+   "recall": 1198.05,
+   "monitor": 1199.85
+  }
+ },
+ "epoch_overruns": 0,
+ "max_epoch_lag_s": 0.0,
+ "wall_guard_hit": false,
+ "wall_guard_s": null,
+ "virtual_t_reached_s": 0.0,
+ "n_errors": 2,
+ "first_errors": [
+  "ReadError: ",
+  "ReadError: "
+ ],
+ "mu_time_average": null,
+ "arm_stats": {
+  "v3_epochs": 11993,
+  "recall_CLOUD": 384,
+  "recall_REJECT": 80,
+  "monitor_CLOUD": 51888,
+  "monitor_REJECT": 20064,
+  "monitor_REJECT_streaks": 2796,
+  "recall_REJECT_isolated": 46,
+  "recall_REJECT_load": 34,
+  "ahead_tokens_max": 20192,
+  "ahead_tokens_sum": 41933340,
+  "alert_rows_seen": 10102,
+  "pred_ttft_n": 72416,
+  "pred_ttft_sum_s": 52431.77655447262,
+  "pred_ttft_max_s": 15.551052631578948,
+  "pred_ttft_monitor_n": 71952,
+  "pred_ttft_monitor_sum_s": 51607.66050557466,
+  "pred_ttft_monitor_max_s": 4.025696622508653,
+  "pred_ttft_recall_n": 464,
+  "pred_ttft_recall_sum_s": 824.116048898513,
+  "pred_ttft_recall_max_s": 15.551052631578948,
+  "submitted_recall": 384,
+  "submitted_monitor": 10105
+ },
+ "release_infeasible_events": [],
+ "release_infeasible_events_total": 0,
+ "share_events": [],
+ "share_events_total": 0,
+ "share_events_cap": 20000,
+ "dashcam_format": "epg",
+ "epg": {
+  "requests": 10105,
+  "frames_min": 3,
+  "frames_max": 21,
+  "frames_median": 11,
+  "frames_total": 113668,
+  "prompt_tokens_total": 38844194,
+  "episodes": 714,
+  "by_episode_index": {
+   "2": {
+    "n": 638,
+    "frames": 1914,
+    "as_reference": 0
+   },
+   "3": {
+    "n": 625,
+    "frames": 2500,
+    "as_reference": 375
+   },
+   "4": {
+    "n": 626,
+    "frames": 3130,
+    "as_reference": 1630
+   },
+   "5": {
+    "n": 619,
+    "frames": 3714,
+    "as_reference": 2414
+   },
+   "6": {
+    "n": 601,
+    "frames": 4207,
+    "as_reference": 2987
+   },
+   "7": {
+    "n": 608,
+    "frames": 4864,
+    "as_reference": 3625
+   },
+   "8": {
+    "n": 603,
+    "frames": 5427,
+    "as_reference": 4153
+   },
+   "9": {
+    "n": 598,
+    "frames": 5980,
+    "as_reference": 4725
+   },
+   "10": {
+    "n": 573,
+    "frames": 6303,
+    "as_reference": 5064
+   },
+   "11": {
+    "n": 545,
+    "frames": 6540,
+    "as_reference": 5389
+   },
+   "12": {
+    "n": 472,
+    "frames": 6136,
+    "as_reference": 5178
+   },
+   "13": {
+    "n": 449,
+    "frames": 6286,
+    "as_reference": 5372
+   },
+   "14": {
+    "n": 453,
+    "frames": 6795,
+    "as_reference": 5843
+   },
+   "15": {
+    "n": 446,
+    "frames": 7136,
+    "as_reference": 6166
+   },
+   "16": {
+    "n": 449,
+    "frames": 7633,
+    "as_reference": 6668
+   },
+   "17": {
+    "n": 448,
+    "frames": 8064,
+    "as_reference": 7129
+   },
+   "18": {
+    "n": 450,
+    "frames": 8550,
+    "as_reference": 7607
+   },
+   "19": {
+    "n": 453,
+    "frames": 9060,
+    "as_reference": 8110
+   },
+   "20": {
+    "n": 449,
+    "frames": 9429,
+    "as_reference": 8471
+   }
+  }
+ },
+ "bridge": {
+  "arm": "mooncake-v3",
+  "n_events": 17569,
+  "n_ticks": 227226,
+  "n_pulls": 0,
+  "n_cloud_answers": 10484,
+  "n_decisions": 11993,
+  "decision_period_s": 0.1,
+  "n_forwarded_on_completion": 10485,
+  "n_skipped_forwarded": 10484,
+  "n_forward_mismatch": 0,
+  "n_recall_first_token": 384,
+  "n_recall_letter_differs": 0,
+  "recall_letter_diffs": [],
+  "n_monitor_score_differs": 0
+ },
+ "self_ticks": 107231,
+ "self_tick_s": 0.005,
+ "backend": {
+  "http_client_mode": "perdevice",
+  "n_http_clients": 15,
+  "n_built": 10489,
+  "callback_errors": [],
+  "wire_image_parts": {
+   "assistive": 338,
+   "monitor": 113668,
+   "recall": 6952
+  },
+  "wire_image_parts_with_uuid": {
+   "assistive": 338,
+   "monitor": 113668,
+   "recall": 6952
+  },
+  "wire_extra_delay_ms": {
+   "n": 10489,
+   "p50": 6.7027,
+   "p90": 10.8929,
+   "p99": 14.6804,
+   "max": 68.4167
+  },
+  "submit_delay_total_ms": {
+   "n": 10489,
+   "p50": 12.1663,
+   "p90": 21.2506,
+   "p99": 35.1344,
+   "max": 131.5158
+  },
+  "first_line_to_first_content_ms": {
+   "n": 10483,
+   "p50": 0.1495,
+   "p99": 1.7886,
+   "max": 93.4076
+  },
+  "n_callback_errors": 0,
+  "build_ms_total": 4228.095,
+  "build_ms_mean": 0.4031,
+  "cache": {
+   "n_cached": 18382,
+   "held_bytes": 1357410262,
+   "cap_bytes": 1500000000,
+   "hits": 25811,
+   "misses": 18382,
+   "encoded_bytes": 1357410262,
+   "hit_fraction": 0.584052
+  },
+  "metrics_health": {
+   "state": "never_scraped",
+   "scrape_enabled": false,
+   "engine_metrics_trusted": false,
+   "n_scrapes": 0,
+   "n_failures": 0,
+   "last_success_t": null,
+   "metric_names_found": [],
+   "untrusted_quantities_when_not_ok": [
+    "cloud.gpu_kv_fraction",
+    "arm_stats.pd_kv_bound_by_engine_metric",
+    "arm_stats.pd_free_kv_min",
+    "arm_stats.pd_free_kv_max",
+    "arm_stats.pd_free_kv_sum",
+    "backend.engine_metrics"
+   ],
+   "why": "the /metrics scrape was switched off for this cell, so every engine-metric quantity in it is an absence and not an observation"
+  }
+ },
+ "cache": {
+  "n_cached": 18382,
+  "held_bytes": 1357410262,
+  "cap_bytes": 1500000000,
+  "hits": 25811,
+  "misses": 18382,
+  "encoded_bytes": 1357410262,
+  "hit_fraction": 0.584052
+ },
+ "pid": 1669491,
+ "cpu_s_child": 199.0062,
+ "completion_to_forward_ms": {
+  "n": 10485,
+  "p50_ms": 0.0551,
+  "p90_ms": 0.0904,
+  "p99_ms": 0.1092,
+  "max_ms": 0.9255
+ },
+ "first_token_to_forward_ms": {
+  "n": 10483,
+  "p50_ms": 0.0551,
+  "p90_ms": 0.0904,
+  "p99_ms": 0.1092,
+  "max_ms": 0.9255
+ },
+ "memory_pressure": {
+  "kv_capacity_enforced": true,
+  "gpu_kv_tokens": 62944,
+  "pressure": {
+   "epochs": 11993,
+   "epochs_over_cap": 10,
+   "peak_tokens": 63937,
+   "intervals": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "host_peak_tokens": 41462,
+   "host_epochs_over_cap": 0,
+   "intervals_n": 10
+  },
+  "enact_placement_totals": {
+   "calls": 11993,
+   "offloaded": 14,
+   "kept_warm": 24505,
+   "evicted": 10,
+   "resident": 277
+  }
+ },
+ "source_agreement": {
+  "runner_loaded_n": 169,
+  "child_loaded_at_start_n": 144,
+  "overlap_n": 142,
+  "runner_only_n": 27,
+  "child_only_at_start_n": 2,
+  "runner_digest": "320edce2cd8baa8e",
+  "child_start_digest": "ac51f0cfbeed3dbb",
+  "runner_child_mismatch": [],
+  "start_files_n": 544,
+  "start_hash_wall_s": 0.0312,
+  "verdict": "OK",
+  "torn_lazy_import": [],
+  "moved_after_import": [],
+  "child_only_late_n": 2,
+  "tree_files_changed_during_cell": [],
+  "tree_files_changed_during_cell_n": 0,
+  "end_files_n": 544,
+  "end_hash_wall_s": 0.0328,
+  "note": "sha256 of files ON DISK (did the tree move under the cell, not what bytecode executed). Case 1 runner_child_mismatch -> TornTree before running; case 2 moved_after_import -> WARNING, cell kept (an imported module is cached, the change did not execute); case 3 torn_lazy_import -> INVALID. Bounds: a file changed and changed back within a cell is invisible; runner-only files are outside case 1 and are covered by the runner's pre-flight refusal instead (disjoint halves, keep both); repo files only."
+ },
+ "wire_events_sent": 17569,
+ "wire_replies_received": 10485,
+ "wire_write_errors": 1,
+ "wire_max_send_backlog": 31,
+ "completion_to_emulator_ms": {
+  "n": 10485,
+  "p50_ms": 4.7483,
+  "p90_ms": 9.0046,
+  "p99_ms": 10.1049,
+  "max_ms": 10.2978
+ },
+ "result_status": "received"
+}
