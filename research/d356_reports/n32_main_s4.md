@@ -18,7 +18,7 @@ COVEX (`covex-v6-fair-final-cand-tl` with `_qp`) and the 14 baselines, one cell 
 | lmcache-v3 | 71/242 | 369/712 | 440 | -1 | 0.004 | 2,138 | ReadTimeouts |
 | simplestream | 71/242 | 368/712 | 439 | -2 | 0.004 | 1,984 | error types not recorded here (the n24 seed-7 cell of this arm: 1,988 ReadTimeouts) |
 | kvflow-prefetch-livefix-v3 | 71/242 | 368/712 | 439 | -2 | 0.004 | 1 | ReadError |
-| eco-llm-slo | no result | no result | no result | no result | no result | crash | **coordinator crash twice** ('dictionary changed size during iteration' at run clock 361 s and 434 s; `share_admission.py:148` via `coordinator.py:777`); first run and rerun kept, never scored |
+| eco-llm-slo | 71/242 | 369/712 | 440 | -1 | 0.004 | 1,247 | ReadTimeouts 1,222 + ReadErrors 25 (the rerun on the fixed tree, see the note below) |
 
 COVEX gain over the best baseline: +91 / +7 (mooncake-v3) = 13.0 (seed-4 B3 n32: the same cells).
 
@@ -31,3 +31,6 @@ COVEX gain over the best baseline: +91 / +7 (mooncake-v3) = 13.0 (seed-4 B3 n32:
 
 ## Gaps
 - eco-llm-slo has no seed-4 result (deterministic coordinator crash at n32); seeds 5 and 7 are queued (the user's decision on those two cells is pending); single seed; no CIs; the 3-seed table follows when seeds 7 and 5 are in.
+
+## Update (2026-12-01 17:43 host time): eco-llm-slo n32 seed 4 now has a result
+The two earlier runs of this cell crashed (`RuntimeError: dictionary changed size during iteration`, `share_admission.py:148`; the crashed runs are kept as `..._d356_crashed_a` and `..._d356_rerun_crashed_a`). The harness bug was fixed (commit 85554e20, `WTracker.items` retries the copy; no policy change) and the cell was run again on the fixed tree (whole experiments tree c6fdb88403b1; all other cells of this table ran on tree 0acf14d44fc3). The new run is valid (digests equal, SA OK, no traceback; wall 21 min 27 s; 15,818 requests, 10,744 http 200, 3,827 abandoned at the cut, 1,247 errors, 0 HTTP 400; first-token median 11.2 s at minute 0 and 544 s at minute 6; lateness p99 0.159 ms, max 529.5 ms). Its score: robot 71/242, assistance 369/712, pooled 440, gain -1, alert attainment 0.004: at the device-only floor like the other collapsed baselines. The table row above is this run; the original text of this report is otherwise unchanged (the earlier sentence that the cell has no result no longer holds).
