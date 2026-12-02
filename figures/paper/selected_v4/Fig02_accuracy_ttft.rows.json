@@ -1,0 +1,410 @@
+{
+ "figure": "Fig02_accuracy_ttft",
+ "origin_main_sha": "01ea6525adb29359aaaeaaa61791d15e97362d01",
+ "seeds": [
+  4
+ ],
+ "size_in": [
+  3.33,
+  2.05
+ ],
+ "font": "Libertinus Serif",
+ "notes": [
+  "the three groups of panel (a) come from three different studies (recall from the long-history device and cloud runs, alert from StudyEARLY1, assistance from the oracle table); the alert bars have 95 percent bootstrap intervals in early1_results.json",
+  "method caption: Why history and warm state matter. Panel (a) shows accuracy for recall with the device's recent window against the cloud's full history on 69 long-history questions, for alert as average precision at 0.5 s before the event, and for assistance on the 730 evaluation questions of the workload. Panel (b) shows the first-token time against the history length for a cold prefix that must be rebuilt, a prefix held warm in GPU memory, and one restore from host memory at 11k tokens, with the 3 s recall deadline marked. These are committed measurements and not system runs."
+ ],
+ "texts": [
+  ".16",
+  ".54",
+  ".62",
+  ".72",
+  ".62",
+  ".71",
+  "(a)",
+  "Recall",
+  "Recall",
+  "Alert",
+  "Alert",
+  "Assist.",
+  "Assist.",
+  "Accuracy",
+  "0.0",
+  "0.0",
+  "0.5",
+  "0.5",
+  "1.0",
+  "1.0",
+  "Device VLM (4B)",
+  "Cloud VLM (32B)",
+  "(b)",
+  "History length (k tokens)",
+  "0",
+  "0",
+  "10",
+  "10",
+  "20",
+  "20",
+  "30",
+  "30",
+  "First-token\ntime (s)",
+  "0",
+  "0",
+  "5",
+  "5",
+  "10",
+  "10",
+  "15",
+  "15",
+  "Cold (rebuilt)",
+  "Warm in GPU",
+  "Host offload\n(11k tokens)"
+ ],
+ "rows": [
+  {
+   "panel": "a",
+   "series": "Recall device",
+   "x": 0,
+   "value": 0.15942028985507245,
+   "cell": null,
+   "source": "results/sember/study_orin_rec/orin_rec_part2.jsonl RECENT (k=11, n=69) and results/sember/study_acc2/acc2_requests.jsonl D2 full history, EVAL long-history questions",
+   "seed": null,
+   "ci_lo": 0.09141824237574027,
+   "ci_hi": 0.263344818086953
+  },
+  {
+   "panel": "a",
+   "series": "Recall cloud",
+   "x": 0,
+   "value": 0.5362318840579711,
+   "cell": null,
+   "source": "results/sember/study_orin_rec/orin_rec_part2.jsonl RECENT (k=11, n=69) and results/sember/study_acc2/acc2_requests.jsonl D2 full history, EVAL long-history questions",
+   "seed": null,
+   "ci_lo": 0.41978406747961083,
+   "ci_hi": 0.6488581601307409
+  },
+  {
+   "panel": "a",
+   "series": "Alert (AP) device",
+   "x": 1,
+   "value": 0.6231251920248713,
+   "cell": null,
+   "source": "reports/figures/early1_results.json epg-2fps ALL, AP at 0.5 s before the event, 95 percent bootstrap interval; a different study (StudyEARLY1) from the other two groups",
+   "seed": null,
+   "ci_lo": 0.5621910476877867,
+   "ci_hi": 0.6886066055620624
+  },
+  {
+   "panel": "a",
+   "series": "Alert (AP) cloud",
+   "x": 1,
+   "value": 0.7196253727680781,
+   "cell": null,
+   "source": "reports/figures/early1_results.json epg-2fps ALL, AP at 0.5 s before the event, 95 percent bootstrap interval; a different study (StudyEARLY1) from the other two groups",
+   "seed": null,
+   "ci_lo": 0.6576369615221549,
+   "ci_hi": 0.7826022856063702
+  },
+  {
+   "panel": "a",
+   "series": "Assistance device",
+   "x": 2,
+   "value": 0.6150684931506849,
+   "cell": null,
+   "source": "oracle_fair_table_v2.json _v2_source.per_part.eval, 730 EVAL items of the ss2 workload",
+   "seed": null,
+   "ci_lo": 0.5780821917808219,
+   "ci_hi": 0.647945205479452
+  },
+  {
+   "panel": "a",
+   "series": "Assistance cloud",
+   "x": 2,
+   "value": 0.7123287671232876,
+   "cell": null,
+   "source": "oracle_fair_table_v2.json _v2_source.per_part.eval, 730 EVAL items of the ss2 workload",
+   "seed": null,
+   "ci_lo": 0.6767123287671233,
+   "ci_hi": 0.7438356164383562
+  },
+  {
+   "panel": "b",
+   "series": "Cold (rebuilt)",
+   "x": 750.0,
+   "value": 0.15872,
+   "cell": null,
+   "source": "results/cost/study_eng1/eng1_partA_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partB_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partC_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partD_requests_h100nvl.jsonl binned median, 25th to 75th percentile 0.144 to 0.210",
+   "seed": null
+  },
+  {
+   "panel": "b",
+   "series": "Cold (rebuilt)",
+   "x": 2250.0,
+   "value": 0.5009250000000001,
+   "cell": null,
+   "source": "results/cost/study_eng1/eng1_partA_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partB_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partC_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partD_requests_h100nvl.jsonl binned median, 25th to 75th percentile 0.466 to 0.515",
+   "seed": null
+  },
+  {
+   "panel": "b",
+   "series": "Cold (rebuilt)",
+   "x": 3750.0,
+   "value": 0.90635,
+   "cell": null,
+   "source": "results/cost/study_eng1/eng1_partA_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partB_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partC_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partD_requests_h100nvl.jsonl binned median, 25th to 75th percentile 0.884 to 0.949",
+   "seed": null
+  },
+  {
+   "panel": "b",
+   "series": "Cold (rebuilt)",
+   "x": 5250.0,
+   "value": 1.01515,
+   "cell": null,
+   "source": "results/cost/study_eng1/eng1_partA_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partB_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partC_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partD_requests_h100nvl.jsonl binned median, 25th to 75th percentile 0.966 to 1.066",
+   "seed": null
+  },
+  {
+   "panel": "b",
+   "series": "Cold (rebuilt)",
+   "x": 6750.0,
+   "value": 1.315595,
+   "cell": null,
+   "source": "results/cost/study_eng1/eng1_partA_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partB_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partC_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partD_requests_h100nvl.jsonl binned median, 25th to 75th percentile 1.307 to 1.326",
+   "seed": null
+  },
+  {
+   "panel": "b",
+   "series": "Cold (rebuilt)",
+   "x": 8250.0,
+   "value": 2.15758,
+   "cell": null,
+   "source": "results/cost/study_eng1/eng1_partA_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partB_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partC_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partD_requests_h100nvl.jsonl binned median, 25th to 75th percentile 2.041 to 2.192",
+   "seed": null
+  },
+  {
+   "panel": "b",
+   "series": "Cold (rebuilt)",
+   "x": 11250.0,
+   "value": 2.7417249999999997,
+   "cell": null,
+   "source": "results/cost/study_eng1/eng1_partA_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partB_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partC_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partD_requests_h100nvl.jsonl binned median, 25th to 75th percentile 2.689 to 2.809",
+   "seed": null
+  },
+  {
+   "panel": "b",
+   "series": "Cold (rebuilt)",
+   "x": 12750.0,
+   "value": 3.090665,
+   "cell": null,
+   "source": "results/cost/study_eng1/eng1_partA_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partB_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partC_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partD_requests_h100nvl.jsonl binned median, 25th to 75th percentile 2.952 to 3.176",
+   "seed": null
+  },
+  {
+   "panel": "b",
+   "series": "Cold (rebuilt)",
+   "x": 15750.0,
+   "value": 3.729895,
+   "cell": null,
+   "source": "results/cost/study_eng1/eng1_partA_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partB_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partC_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partD_requests_h100nvl.jsonl binned median, 25th to 75th percentile 3.704 to 3.760",
+   "seed": null
+  },
+  {
+   "panel": "b",
+   "series": "Cold (rebuilt)",
+   "x": 18750.0,
+   "value": 4.984375,
+   "cell": null,
+   "source": "results/cost/study_eng1/eng1_partA_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partB_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partC_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partD_requests_h100nvl.jsonl binned median, 25th to 75th percentile 4.965 to 5.025",
+   "seed": null
+  },
+  {
+   "panel": "b",
+   "series": "Cold (rebuilt)",
+   "x": 26250.0,
+   "value": 7.478630000000001,
+   "cell": null,
+   "source": "results/cost/study_eng1/eng1_partA_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partB_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partC_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partD_requests_h100nvl.jsonl binned median, 25th to 75th percentile 7.367 to 7.605",
+   "seed": null
+  },
+  {
+   "panel": "b",
+   "series": "Cold (rebuilt)",
+   "x": 27750.0,
+   "value": 7.682985,
+   "cell": null,
+   "source": "results/cost/study_eng1/eng1_partA_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partB_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partC_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partD_requests_h100nvl.jsonl binned median, 25th to 75th percentile 7.603 to 7.840",
+   "seed": null
+  },
+  {
+   "panel": "b",
+   "series": "Warm in GPU",
+   "x": 750.0,
+   "value": 0.15863,
+   "cell": null,
+   "source": "results/cost/study_eng1/eng1_partA_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partB_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partC_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partD_requests_h100nvl.jsonl binned median, 25th to 75th percentile 0.144 to 0.210",
+   "seed": null
+  },
+  {
+   "panel": "b",
+   "series": "Warm in GPU",
+   "x": 2250.0,
+   "value": 0.17149999999999999,
+   "cell": null,
+   "source": "results/cost/study_eng1/eng1_partA_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partB_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partC_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partD_requests_h100nvl.jsonl binned median, 25th to 75th percentile 0.147 to 0.194",
+   "seed": null
+  },
+  {
+   "panel": "b",
+   "series": "Warm in GPU",
+   "x": 3750.0,
+   "value": 0.15801,
+   "cell": null,
+   "source": "results/cost/study_eng1/eng1_partA_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partB_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partC_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partD_requests_h100nvl.jsonl binned median, 25th to 75th percentile 0.130 to 0.204",
+   "seed": null
+  },
+  {
+   "panel": "b",
+   "series": "Warm in GPU",
+   "x": 5250.0,
+   "value": 0.188,
+   "cell": null,
+   "source": "results/cost/study_eng1/eng1_partA_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partB_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partC_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partD_requests_h100nvl.jsonl binned median, 25th to 75th percentile 0.154 to 0.250",
+   "seed": null
+  },
+  {
+   "panel": "b",
+   "series": "Warm in GPU",
+   "x": 6750.0,
+   "value": 0.2,
+   "cell": null,
+   "source": "results/cost/study_eng1/eng1_partA_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partB_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partC_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partD_requests_h100nvl.jsonl binned median, 25th to 75th percentile 0.154 to 0.245",
+   "seed": null
+  },
+  {
+   "panel": "b",
+   "series": "Warm in GPU",
+   "x": 8250.0,
+   "value": 0.2595,
+   "cell": null,
+   "source": "results/cost/study_eng1/eng1_partA_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partB_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partC_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partD_requests_h100nvl.jsonl binned median, 25th to 75th percentile 0.178 to 0.385",
+   "seed": null
+  },
+  {
+   "panel": "b",
+   "series": "Warm in GPU",
+   "x": 9750.0,
+   "value": 0.217835,
+   "cell": null,
+   "source": "results/cost/study_eng1/eng1_partA_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partB_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partC_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partD_requests_h100nvl.jsonl binned median, 25th to 75th percentile 0.189 to 0.293",
+   "seed": null
+  },
+  {
+   "panel": "b",
+   "series": "Warm in GPU",
+   "x": 11250.0,
+   "value": 0.24791,
+   "cell": null,
+   "source": "results/cost/study_eng1/eng1_partA_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partB_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partC_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partD_requests_h100nvl.jsonl binned median, 25th to 75th percentile 0.180 to 0.336",
+   "seed": null
+  },
+  {
+   "panel": "b",
+   "series": "Warm in GPU",
+   "x": 12750.0,
+   "value": 0.29668,
+   "cell": null,
+   "source": "results/cost/study_eng1/eng1_partA_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partB_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partC_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partD_requests_h100nvl.jsonl binned median, 25th to 75th percentile 0.194 to 0.347",
+   "seed": null
+  },
+  {
+   "panel": "b",
+   "series": "Warm in GPU",
+   "x": 14250.0,
+   "value": 0.301,
+   "cell": null,
+   "source": "results/cost/study_eng1/eng1_partA_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partB_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partC_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partD_requests_h100nvl.jsonl binned median, 25th to 75th percentile 0.279 to 0.319",
+   "seed": null
+  },
+  {
+   "panel": "b",
+   "series": "Warm in GPU",
+   "x": 15750.0,
+   "value": 0.626,
+   "cell": null,
+   "source": "results/cost/study_eng1/eng1_partA_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partB_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partC_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partD_requests_h100nvl.jsonl binned median, 25th to 75th percentile 0.299 to 0.638",
+   "seed": null
+  },
+  {
+   "panel": "b",
+   "series": "Warm in GPU",
+   "x": 17250.0,
+   "value": 0.317,
+   "cell": null,
+   "source": "results/cost/study_eng1/eng1_partA_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partB_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partC_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partD_requests_h100nvl.jsonl binned median, 25th to 75th percentile 0.188 to 0.355",
+   "seed": null
+  },
+  {
+   "panel": "b",
+   "series": "Warm in GPU",
+   "x": 18750.0,
+   "value": 0.235,
+   "cell": null,
+   "source": "results/cost/study_eng1/eng1_partA_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partB_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partC_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partD_requests_h100nvl.jsonl binned median, 25th to 75th percentile 0.205 to 0.259",
+   "seed": null
+  },
+  {
+   "panel": "b",
+   "series": "Warm in GPU",
+   "x": 20250.0,
+   "value": 0.243,
+   "cell": null,
+   "source": "results/cost/study_eng1/eng1_partA_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partB_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partC_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partD_requests_h100nvl.jsonl binned median, 25th to 75th percentile 0.183 to 0.380",
+   "seed": null
+  },
+  {
+   "panel": "b",
+   "series": "Warm in GPU",
+   "x": 23250.0,
+   "value": 0.335,
+   "cell": null,
+   "source": "results/cost/study_eng1/eng1_partA_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partB_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partC_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partD_requests_h100nvl.jsonl binned median, 25th to 75th percentile 0.327 to 0.345",
+   "seed": null
+  },
+  {
+   "panel": "b",
+   "series": "Warm in GPU",
+   "x": 24750.0,
+   "value": 0.267,
+   "cell": null,
+   "source": "results/cost/study_eng1/eng1_partA_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partB_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partC_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partD_requests_h100nvl.jsonl binned median, 25th to 75th percentile 0.213 to 0.318",
+   "seed": null
+  },
+  {
+   "panel": "b",
+   "series": "Warm in GPU",
+   "x": 26250.0,
+   "value": 0.29323,
+   "cell": null,
+   "source": "results/cost/study_eng1/eng1_partA_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partB_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partC_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partD_requests_h100nvl.jsonl binned median, 25th to 75th percentile 0.236 to 0.367",
+   "seed": null
+  },
+  {
+   "panel": "b",
+   "series": "Warm in GPU",
+   "x": 27750.0,
+   "value": 0.17458,
+   "cell": null,
+   "source": "results/cost/study_eng1/eng1_partA_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partB_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partC_requests_h100nvl.jsonl results/cost/study_eng1/eng1_partD_requests_h100nvl.jsonl binned median, 25th to 75th percentile 0.156 to 0.292",
+   "seed": null
+  },
+  {
+   "panel": "b",
+   "series": "Host offload (11k tokens)",
+   "x": 11.078,
+   "value": 0.167105,
+   "cell": null,
+   "source": "results/cost/study_eng1/eng1_partD_requests_h100nvl.jsonl kind=query conc=1 state=host, n=30, 10th to 90th percentile 0.147 to 0.188",
+   "seed": null
+  }
+ ],
+ "source_cells": []
+}

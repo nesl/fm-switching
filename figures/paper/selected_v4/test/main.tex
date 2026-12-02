@@ -1,0 +1,59 @@
+\documentclass[sigconf,10pt]{acmart}
+\usepackage{pgf}
+\providecommand\mathdefault[1]{#1}
+\usepackage{lipsum}
+\usepackage{capt-of}
+\graphicspath{{../}}
+\settopmatter{printacmref=false}
+\setcopyright{none}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\pagestyle{plain}
+\newsavebox{\measbox}
+\newcommand{\measfig}[3]{\sbox{\measbox}{\begin{minipage}{#3}\centering\input{../#1.pgf}\par\captionof{figure}{#2}\end{minipage}}\typeout{MEAS #1 \the\dimexpr\ht\measbox+\dp\measbox\relax}\addtocounter{figure}{-1}}
+\begin{document}
+\title{Figure layout test}
+\author{Test}
+\affiliation{\institution{Test}\country{USA}}
+\maketitle
+\section{Introduction}
+\measfig{Fig01_teaser}{(\S{}1) Additional correct responses over the on-device model on a 20-device fleet. COVEX gains 2.7 times more than the best baseline.}{\columnwidth}
+\measfig{Fig02_accuracy_ttft}{(\S{}2.2) Accuracy by query type and first-token time against history length. The cloud model is more accurate than the device and a cold long history misses the 3 s deadline beyond about 12k tokens.}{\columnwidth}
+\measfig{Fig05_row_e2e_scale_deadline}{(\S{}5.2 to \S{}5.4) End-to-end behaviour on 32 devices, scaling from 16 to 32 devices, and the recall deadline sweep. COVEX keeps first-token time below one second and leads on gain at every size and deadline.}{\textwidth}
+\measfig{Fig08_row_outage_efficiency_ablation}{(\S{}5.5 and \S{}5.3) Outage gain over time, prefill tokens and cache hit rate, with the ablation panel reserved. At 32 devices COVEX wastes far less prefill work on late responses than the baselines.}{\textwidth}
+\measfig{Fig11_live}{(\S{}5.7) Gain and alert attainment on the live testbed and the emulator at three round-trip times. COVEX keeps its lead at every round-trip time.}{\columnwidth}
+\measfig{AppB_characterization}{(Appendix B) Accuracy with recent and full history, accuracy against first-token time, and rebuild delay by shape. Full history raises accuracy but a cold rebuild imposes long delays on other jobs.}{\textwidth}
+\measfig{AppB3_ap_time}{(Appendix B) Alert average precision against the time before the event. The cloud model is ahead of the device model at every horizon.}{\columnwidth}
+\measfig{AppC1_half_memory}{(Appendix C) Gain over device-only with full and with half memory. Halving memory costs COVEX 18 responses but it keeps its lead.}{\columnwidth}
+\renewcommand\thefigure{\arabic{figure}}\setcounter{figure}{0}
+\lipsum[1-2]
+\begin{figure}[!t]\centering\input{../Fig01_teaser.pgf}\caption{(\S{}1) Additional correct responses over the on-device model on a 20-device fleet. COVEX gains 2.7 times more than the best baseline.}\end{figure}
+\renewcommand\thefigure{\arabic{figure}}\setcounter{figure}{1}
+\lipsum[3-4]
+\begin{figure}[!t]\centering\input{../Fig02_accuracy_ttft.pgf}\caption{(\S{}2.2) Accuracy by query type and first-token time against history length. The cloud model is more accurate than the device and a cold long history misses the 3 s deadline beyond about 12k tokens.}\end{figure}
+\renewcommand\thefigure{\arabic{figure}}\setcounter{figure}{4}
+\lipsum[5-6]
+\begin{figure*}[!t]\centering\input{../Fig05_row_e2e_scale_deadline.pgf}\caption{(\S{}5.2 to \S{}5.4) End-to-end behaviour on 32 devices, scaling from 16 to 32 devices, and the recall deadline sweep. COVEX keeps first-token time below one second and leads on gain at every size and deadline.}\end{figure*}
+\renewcommand\thefigure{\arabic{figure}}\setcounter{figure}{7}
+\lipsum[7-8]
+\begin{figure*}[!t]\centering\input{../Fig08_row_outage_efficiency_ablation.pgf}\caption{(\S{}5.5 and \S{}5.3) Outage gain over time, prefill tokens and cache hit rate, with the ablation panel reserved. At 32 devices COVEX wastes far less prefill work on late responses than the baselines.}\end{figure*}
+\renewcommand\thefigure{\arabic{figure}}\setcounter{figure}{10}
+\lipsum[9-10]
+\begin{figure}[!t]\centering\input{../Fig11_live.pgf}\caption{(\S{}5.7) Gain and alert attainment on the live testbed and the emulator at three round-trip times. COVEX keeps its lead at every round-trip time.}\end{figure}
+\clearpage\appendix\section{Appendix}
+\renewcommand\thefigure{B.\arabic{figure}}\setcounter{figure}{0}
+\lipsum[11-12]
+\begin{figure*}[!t]\centering\input{../AppB_characterization.pgf}\caption{(Appendix B) Accuracy with recent and full history, accuracy against first-token time, and rebuild delay by shape. Full history raises accuracy but a cold rebuild imposes long delays on other jobs.}\end{figure*}
+\clearpage
+\renewcommand\thefigure{B.\arabic{figure}}\setcounter{figure}{1}
+\lipsum[13-14]
+\begin{figure}[!t]\centering\input{../AppB3_ap_time.pgf}\caption{(Appendix B) Alert average precision against the time before the event. The cloud model is ahead of the device model at every horizon.}\end{figure}
+\clearpage
+\renewcommand\thefigure{C.\arabic{figure}}\setcounter{figure}{0}
+\lipsum[15-16]
+\begin{figure}[!t]\centering\input{../AppC1_half_memory.pgf}\caption{(Appendix C) Gain over device-only with full and with half memory. Halving memory costs COVEX 18 responses but it keeps its lead.}\end{figure}
+\clearpage
+\lipsum[17-18]
+\nocite{qin2025mooncake,patidar2025ecollm,chen2024frugalgpt,aggarwal2024automix,shen2026simplestream,zhang2026streamscout,mok1983llf,liu1973edf,liu2025lmcache,pan2025kvflow,gao2024cachedattention}
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{refs}
+\end{document}
