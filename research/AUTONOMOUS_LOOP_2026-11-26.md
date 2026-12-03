@@ -3064,3 +3064,6 @@ Seed 7 (floor 423): default _rep +10, slack 0.5 +26, COVEX +69. Means: slack 0.5
 
 ### 2026-12-02 23:45 (host clock, system clock) H100 CELL 31 OF 39 VALID: E45a cand-tl _qp_cmp n32 s4 HALF (H100 relay)
 run_valid, digests_equal, SA OK; 8,525 requests (monitor 4,195, pieces 294, recall 673, touches 3,363: the comparator does touch), 0 errors, lateness p99 0.19 ms (max 86.1 ms); H100 counts cbd 102/242, robot_on_time 100, ss_on_time 434 (earlier-tree cand-tl s4 half: 98, 90, 416); 5dbe0fd8. Queue B started cmp s5 half 23:42:55 (flag live); A on loo-noplantl s4 half; df 74 G; ETA about 01:10.
+
+### 2026-12-02 23:51 (host clock, system clock) E45a SEED 4 SCORED (PRELIMINARY): RULE WARMING ALONE CARRIES THE ALERT COST; CELL 32 OF 39 VALID (H100 relay plus flash scoring)
+Cell 32: loo-noplantl n32 s4 half valid (5,041 requests, no touches, 313 pieces, 0 errors; 362894ab). Half memory seed 4, gain / recall of 242 / SS of 712 / alert attainment: cand-tl _qp_cmp +67 (102/406/.140); no planner +65 (99/407/.144); planner-off (no preparation, earlier cell) +78 (111/408/.272). No planner minus comparator: gain -2 (bar 39), alert attainment +.004. Pre-registered reading, one seed: alert attainment near cand-tl, so the warming rule alone carries the cost. Seeds 5 and 7 pending.
