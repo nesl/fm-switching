@@ -2965,3 +2965,6 @@ run_valid, digests_equal, SA OK; 1,446 requests (monitor 1,064 plus recall 382),
 
 ### 2026-12-02 19:30 (host clock, system clock) H100 CELL 8 OF 26 VALID: mooncake-v3 n32 s4 FULL _rep (H100 relay; not scored)
 run_valid, digests_equal, SA OK; 2,087 requests (monitor 1,998 plus recall 89; recall REJECT 865), 0 errors, lateness p99 0.17 ms (max 83.2 ms), 45808a42 on origin/main. H100 counts (cbd of 242 / robot_on_time / ss_on_time / recall sent): first default run 71/2/62/89; _rep 72/5/58/89; slk050 71/2/378/382. Queue A started _aa 19:28:05; B on slk150; df 78 G.
+
+### 2026-12-02 19:47 (host clock, system clock) H100 CELL 9 OF 26 VALID: mooncake-v3-slk150 n32 s4 FULL; FIRST R1 HALF CELL STARTED, HALF-MEMORY FLAG LIVE (H100 relay; not scored)
+run_valid, digests_equal, SA OK; 2,242 requests (monitor 2,075 plus recall 167; REJECT 787), 0 errors, lateness p99 0.17 ms (max 66.1 ms), 9cddec05 on overnight-results-b; H100 counts cbd 72/242, robot_on_time 7, ss_on_time 69, recall sent 167. Queue B started r1-planoff n32 s4 HALF 19:44:48; engine argv carries --num-gpu-blocks-override 1968 --max-model-len 31472 (server pid 1030628). A on mooncake-v3 _aa; df 78 G.
