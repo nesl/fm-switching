@@ -3025,3 +3025,6 @@ loo-noplantl vs cand-tl: 8,537 differing decisions setwise (1,938 only loo, 6,59
 
 ### 2026-12-02 21:35 (host clock, system clock) H100 CELL 19 OF 36 VALID: cand-tl A/A n16 s5 FULL (H100 relay; scored with the n16 set)
 run_valid, digests_equal, SA OK; 9,902 requests (monitor 9,276, pieces 146, recall 480, no touches), 0 errors, lateness p99 0.16 ms (max 59.6 ms), 5533f859 on overnight-results-b; H100 counts cbd 54/127, robot_on_time 123, ss_on_time 339. NOTE: submitted_touch 0 here against 174 in the earlier cand-tl n16 s5 run (H100 notes large run-to-run touch variation elsewhere: n24 s4 748 vs 131, n32 s4 3,158 vs 4,580; cause not traced). This bears on E45a's check that the comparator touches and the no-planner arm does not. Queue B on cmp n16 s4 (21:32:51); df 76 G; first E45a cell about 23:20; ETA about 00:30.
+
+### 2026-12-02 21:41 (host clock, system clock) H100 CELL 20 OF 36 VALID: cand-tl A/A n16 s7 FULL; review_6 COMPLETE; QP FLAG LIVE ON CMP s4 (H100 relay)
+run_valid, digests_equal, SA OK; 12,539 requests (monitor 9,743, pieces 153, recall 437, touches 2,206), 0 errors, lateness p99 0.16 ms (max 60.6 ms), 8bbf2b3b on origin/main; H100 counts cbd 50/105, robot_on_time 78, ss_on_time 350. The cmp n16 s4 harness argv carries --uplink-question-priority (pid 1644519). Queue A on cmp n16 s5 (21:38:04), B on cmp n16 s4; df 76 G.
