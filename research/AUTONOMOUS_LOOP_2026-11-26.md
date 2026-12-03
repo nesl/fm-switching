@@ -3043,3 +3043,6 @@ df 75 G at 22:19, projected about 70 G at the end; supervisor stop at 60 G; noth
 
 ### 2026-12-02 22:25 (host clock, system clock) H100 CELL 24 OF 39 VALID: r1-planoff n16 s4 (FIRST E41b CELL) (H100 relay; scored when the n16 set is complete)
 E45b tree; run_valid, digests_equal, SA OK; 10,484 requests (monitor 10,017 plus recall 467; no touches), 0 errors, lateness p99 0.18 ms (max 38.0 ms), be2628fc on main; H100 counts cbd 78/132, robot_on_time 109, ss_on_time 342 (cmp s4: 84/124/341). Queue A pushes to main again; cmp n16 s5 now on main. A on planoff n16 s7, B on s5; df 75 G; ETA about 01:05.
+
+### 2026-12-02 22:41 (host clock, system clock) H100 CELL 25 OF 39 VALID: r1-planoff n16 s5 (E41b) (H100 relay; scored when the n16 set is complete)
+run_valid, digests_equal, SA OK; 10,347 requests (monitor 9,887 plus recall 460), 0 errors, lateness p99 0.16 ms (max 77.6 ms), 5e6ee74f on overnight-results-b; H100 counts cbd 53/127, robot_on_time 104, ss_on_time 343 (cmp s5 53/127, 122, 338). Queue B started mooncake-v3-slk050 n32 s5 22:38:06 (E42); A on planoff n16 s7; df 75 G; ETA about 01:05.
