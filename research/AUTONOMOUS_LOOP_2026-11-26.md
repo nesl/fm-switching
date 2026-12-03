@@ -2962,3 +2962,6 @@ Noise = |gain(mooncake-v3 default _rep) - gain(mooncake-v3 default _aa)| at n32 
 
 ### 2026-12-02 19:25 (host clock, system clock) H100 CELL 7 OF 26 VALID: mooncake-v3-slk050 n32 s4 FULL (H100 relay; not scored)
 run_valid, digests_equal, SA OK; 1,446 requests (monitor 1,064 plus recall 382), 2 ReadError, no 400s, lateness p99 0.18 ms (max 94.2 ms), wall 21.3 min, e368b562 on overnight-results-b. H100 note: default mooncake-v3 n32 s4 sent 2,156 requests for the same 26,439 opportunities (recall answers 954 vs 953, monitor answers 25,461 vs 25,465), so slk050 sends fewer and larger monitor requests as far as counts show. Queue B started slk150 19:23:12; queue A on mooncake-v3 _rep; df 78 G; ETA about 22:45.
+
+### 2026-12-02 19:30 (host clock, system clock) H100 CELL 8 OF 26 VALID: mooncake-v3 n32 s4 FULL _rep (H100 relay; not scored)
+run_valid, digests_equal, SA OK; 2,087 requests (monitor 1,998 plus recall 89; recall REJECT 865), 0 errors, lateness p99 0.17 ms (max 83.2 ms), 45808a42 on origin/main. H100 counts (cbd of 242 / robot_on_time / ss_on_time / recall sent): first default run 71/2/62/89; _rep 72/5/58/89; slk050 71/2/378/382. Queue A started _aa 19:28:05; B on slk150; df 78 G.
