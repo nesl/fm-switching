@@ -10,7 +10,9 @@ No legend.tex was found on any branch, so latex/legend.tex was written for v4.16
 
 Every cell listed has err null, run_valid true and digests_equal true. n_errors is given where above zero.
 
-## Figure 1, ablation with eager warming (Fig7_ablation_full, Fig7_ablation_half; alternate Fig08_d_eager_alt)
+## Figure 1, ablation with eager warming (main-text panel Fig7_ablation, 1.744352 x 1.138529 in, the v4.15 Fig08_d size; extras Fig7_ablation_full and Fig7_ablation_half, not in the main snippet)
+
+Fig7_ablation replaces the earlier alternate Fig08_d_eager_alt. Its left edge, plot box bottom and top, y range, y label and panel letter positions are those of the v4.15 Fig08_d pgf; the plot box is widened to 1.300 in. The label Eager sits inside the axes above its group, because four horizontal tick labels at 9.5 pt do not fit the width.
 
 30 cells under results/orchestration/live2/frozen_test/runs/.
 
@@ -99,6 +101,10 @@ Every cell listed has err null, run_valid true and digests_equal true. n_errors 
 - Assistance timing carries the known mm_gate FAIL.
 - The alert first-token estimate of Figure 2(a) is the logged recomputation of the release re-check, measured from wire time. Recall and assistance use the admission estimate of la_decisions (highest eval_seq with t <= t_submit; the A2 code allows 1 ms and no request differs under the strict rule).
 
+## Teaser (Fig01_teaser), check only, no teaser file changed
+
+The committed v4.15 teaser (seed 4, 20 devices) already draws COVEX and twelve baselines with mooncake-v3 (label Mooncake) as the only Mooncake bar. mooncake and mooncake-v2-dedup are in its rows.json as extra rows and are not drawn. build_v416.py re-scores the 15 cells of that rows.json at the pinned sha.
+
 ## Reproduction output
 
 ```
@@ -106,8 +112,16 @@ Figure 1
   existing panel COVEX cells equal the E41 comparator cells (cand-tl _qp_d356): ok
   full memory bar heights Base / + Evidence / COVEX / eager: ['43.3', '75.3', '84.3', '69.3'] (expected ['43.3', '75.3', '84.3', '69.3']) ok
   full memory Mooncake line: 5.67
+  wrote Fig7_ablation_full 1.090 x 1.190 in
   half memory bar heights Base / + Evidence / COVEX / eager: ['39.7', '42.0', '53.7', '17.7'] (expected ['39.7', '42.0', '53.7', '17.7']) ok
   half memory Mooncake line: 6.00
+  wrote Fig7_ablation_half 0.650 x 1.190 in
+  main panel full memory bar heights Base / + Evidence / COVEX / eager: ['43.3', '75.3', '84.3', '69.3'] (expected ['43.3', '75.3', '84.3', '69.3']) ok
+  main panel half memory bar heights Base / + Evidence / COVEX / eager: ['39.7', '42.0', '53.7', '17.7'] (expected ['39.7', '42.0', '53.7', '17.7']) ok
+  main panel Mooncake lines full / half: ('5.67', '6.00') (expected ('5.67', '6.00')) ok
+  tick label gaps pt (Base to +Evid., +Evid. to COVEX): [np.float64(2.47), np.float64(2.7)]; y tick 0 overlaps Base: False
+  main panel size in: (1.744352, 1.138529) (expected (1.744352, 1.138529)) ok
+  wrote Fig7_ablation 1.744 x 1.139 in
 Figure 2
   admission join: requests whose row differs under strict t <= t_submit (A2 code allows 1 ms): 0
   per cell with a first token: [('covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356', {'recall': 183, 'assistance': 649}), ('covex-v6-fair-final-cand-tl_n32_s5_1200s_h27_3t_L3_epg_rq30_qp_d356', {'recall': 149, 'assistance': 696}), ('covex-v6-fair-final-cand-tl_n32_s7_1200s_h27_3t_L3_epg_rq30_qp_d356', {'recall': 154, 'assistance': 661})]
@@ -125,13 +139,27 @@ Figure 2
   AppPred_a Alert: n 6065, min 1.6e-05, max 6.64, zeros 0, at or below left edge 0.0246, above right edge 0.0
   AppPred_a Assistance: n 2006, min 1.6e-05, max 5.78, zeros 0, at or below left edge 0.015, above right edge 0.0
   AppPred_a Recall: n 486, min 0.0014, max 5.74, zeros 0, at or below left edge 0.0021, above right edge 0.0
+  wrote AppPred_a 1.920 x 1.830 in
   AppPred_b Alert: n 6065, min 0, max 0.463, zeros 637, at or below left edge 0.105, above right edge 0.0
   AppPred_b Recall: n 486, min 0, max 0.965, zeros 5, at or below left edge 0.0185, above right edge 0.0
+  wrote AppPred_b 1.370 x 1.830 in
 Figure 3
   positive control, units differing from a4_rows.json (of 576): 0 (expected 0) ok
   n16 units meeting target COVEX / Mooncake / cascade / LLF: (43, 24, 1, 18) (expected (43, 24, 1, 18)) ok
   n16 units with zero on-time cloud responses COVEX / Mooncake / cascade / LLF: (0, 2, 8, 13) (expected (0, 2, 8, 13)) ok
+  AppDev_a label (a) at (0.245, 1.16) in from the axes lower left, smallest distance to a curve edge 1.24 pt
+  wrote AppDev_a 1.920 x 1.520 in
   n32 units meeting target COVEX / Mooncake / cascade / LLF: (37, 0, 0, 0) (expected (37, 0, 0, 0)) ok
   n32 units with zero on-time cloud responses COVEX / Mooncake / cascade / LLF: (3, 46, 48, 66) (expected (3, 46, 48, 66)) ok
-validity checked: 49 cells, all err null, run_valid true, digests_equal true
+  AppDev_b label (b) at (0.245, 1.16) in from the axes lower left, smallest distance to a curve edge 2.60 pt
+  wrote AppDev_b 1.370 x 1.520 in
+Teaser check
+  bars drawn: COVEX (ours) +67, Mooncake +25, Confidence cascade +17, AttentionStore -1, EDF -2, EDF + feasibility -2, SimpleStream -2, StreamScout -2, ECO-LLM -2, LMCache -2, KVFlow -2, Always-cloud FCFS -2, LLF -3
+  in rows.json, not drawn: mooncake -2, mooncake-v2-dedup -2
+  teaser baselines drawn: 12 (expected 12) ok
+  teaser Mooncake bars / superseded ports drawn: (1, 0) (expected (1, 0)) ok
+  teaser COVEX / best baseline / ratio: (67, 'Mooncake', 25, '2.7') (expected (67, 'Mooncake', 25, '2.7')) ok
+  teaser pgf Mooncake labels / 2.7 annotation: (1, True) (expected (1, True)) ok
+validity checked: 64 cells, all err null, run_valid true, digests_equal true
+failed: {}
 ```

@@ -15,3 +15,5 @@
 \providecommand\lgdot[1]{\tikz[x=1in,y=1in,baseline=-0.6ex]{\draw[#1,dash pattern=on 1.5pt off 1.5pt,line width=1.4pt] (0,0)--(0.15,0);}\,}
 \providecommand\lgbar[1]{\tikz[x=1in,y=1in,baseline=-0.6ex]{\filldraw[fill=#1,draw=covex,line width=0.5pt] (0,-0.04) rectangle (0.16,0.06);}\,}
 \providecommand\lghatch[1]{\tikz[x=1in,y=1in,baseline=-0.6ex]{\draw[#1,line width=0.5pt,pattern=north east lines,pattern color=#1] (0,-0.04) rectangle (0.16,0.06);}\,}
+\providecolor{ablhalf}{rgb}{0.788235,0.850980,0.960784}
+\providecommand\lghalf{\tikz[x=1in,y=1in,baseline=-0.6ex]{\filldraw[fill=ablhalf,draw=covex,line width=0.5pt] (0,-0.04) rectangle (0.16,0.06);\path[pattern=north east lines,pattern color=covex] (0,-0.04) rectangle (0.16,0.06);}\,}

@@ -82,13 +82,13 @@ def must(label, got, want):
 
 
 # ---------------------------------------------------------------- drawing helpers
-def save_panel(fg, name, rows_meta):
+def save_panel(fg, name, rows_meta, below=0.005):
     base = os.path.join(PDIR, name)
     fg.canvas.draw()
     rend = fg.canvas.get_renderer()
     bb = fg.get_tightbbox(rend)
     W, H = fg.get_size_inches()
-    if bb.x0 < -0.005 or bb.y0 < -0.005 or bb.x1 > W + 0.005 or bb.y1 > H + 0.005:
+    if bb.x0 < -0.005 or bb.y0 < -below or bb.x1 > W + 0.005 or bb.y1 > H + 0.005:
         raise RuntimeError(f"{name}: ink outside the panel box {bb.bounds} for {W} x {H}")
     fg.savefig(base + ".pgf", transparent=True)
     fg.savefig(base + ".pdf")
@@ -170,45 +170,76 @@ def fig1():
         rows += [dict(series=NAMES4[a], memory=mem, kind="mean", value=m) for a, m in zip(ABL4, means)] + [dict(series="Mooncake", memory=mem, kind="mean", value=mm)]
         save_panel(fg, f"Fig7_ablation_{mem}", dict(figure="Fig7_ablation", seeds=list(SEEDS), metric="gain over the device-only floor (figdata.cell_core), mean of seeds 4, 5, 7",
                                                     source_cells=sorted({r["cell"] for r in rows if r.get("cell")}), rows=rows))
-    fig1_existing_layout(data)
+    fig1_main(data)
 
 
-def fig1_existing_layout(data):
-    """Alternate: the v4.15 Fig08_d grouping (variants on x, full and half bars) with eager warming as a fourth, separated group."""
+# Size and plot box of the v4.15 Fig08_d panel.
+MW, MH, MLEFT, MBOT, MPH = 1.744352, 1.138529, 0.440104, 0.168529, 0.95
+# height in the file of the 100 gridline, and the panel letter position, as in the v4.15 Fig08_d pgf
+M100, MLETTER = 1.063735, (0.488204, 1.080529)
+# group centres in inches from the left file edge (Base, +Evid., COVEX, eager) and bar slot width
+GX, SLOT = (0.540, 0.890, 1.290, 1.660), 0.075
+TICKX = (0.540, 0.870, 1.310)
+
+
+def fig1_main(data):
+    """Main-text panel: the v4.15 Fig08_d grouping at its exact size, with eager warming as a fourth group.
+
+    Four horizontal tick labels at 9.5 pt do not fit this width, so the eager label sits inside the axes above its group."""
     G.fonts(True)
-    PH, BOT, TOP, LEFT = 0.95, 0.19, 0.05, 0.440104
-    PW = 1.2025 * (3.92 / 2.72)
-    W, H = LEFT + PW + 0.02, BOT + PH + TOP
-    fg = F.fig(W, H)
-    ax = G.ax_in(fg, W, H, LEFT, BOT, PW, PH)
-    rows = G.Rows("Fig08_d_eager", list(SEEDS))
-    flat = {k: v for k, v in data.items() if k[1] != EAGER}
-    orig = G.abl_data
-    G.abl_data = lambda seeds, allow_missing: (flat, [])
-    G.ABL_ROW_EXTRA.clear()
-    try:
-        G.p_ablation2(ax, rows, SEEDS, abl_leg="none")
-    finally:
-        G.abl_data = orig
-        G.ABL_ROW_EXTRA.clear()
-    w, out = 0.30, []
+    PW = MW - MLEFT - 0.004
+    fg = F.fig(MW, MH)
+    ax = G.ax_in(fg, MW, MH, MLEFT, MBOT, PW, MPH)
+    gx = [x - MLEFT for x in GX]
+    rows, heights, moon = [], {"full": [], "half": []}, {}
     for mi, (mem, _) in enumerate(MEMS):
-        m = float(np.mean([data[(mem, EAGER, s)][0] for s in SEEDS]))
-        x = 3.2 + (mi - 0.5) * w
-        if mem == "full":
-            ax.bar(x, m, width=w * 0.94, color="#2a6fdb", lw=0)
-        else:
-            ax.bar(x, m, width=w * 0.94, color="#C9D9F5", edgecolor="#2a6fdb", linewidth=0.6, hatch="////")
+        for x, arm in zip(gx, ABL4):
+            vals = [data[(mem, arm, s)][0] for s in SEEDS]
+            m = float(np.mean(vals))
+            kw = dict(color="#2a6fdb", lw=0) if mem == "full" else dict(color="#C9D9F5", edgecolor="#2a6fdb", linewidth=0.6, hatch="////")
+            bar = ax.bar(x + (mi - 0.5) * SLOT, m, width=SLOT * 0.94, **kw)
+            heights[mem].append(f"{bar[0].get_height():.1f}")
+            rows += [dict(series=NAMES4[arm], memory=mem, seed=s, value=data[(mem, arm, s)][0], cell=data[(mem, arm, s)][1]) for s in SEEDS]
+            rows.append(dict(series=NAMES4[arm], memory=mem, kind="mean", value=m))
         mm = float(np.mean([data[(mem, "mooncake-v3", s)][0] for s in SEEDS]))
-        ax.hlines(mm, x - w * 0.47, x + w * 0.47, color=COLOR["mooncake-v3"], ls="--", lw=1.5, zorder=5)
-        out.append(dict(series="COVEX with eager warming", memory=mem, kind="mean", value=m))
-    ax.set_xlim(-0.36, 3.56)
-    ax.set_xticks([0, 1, 2, 3.2])
-    ax.set_xticklabels(["Base", "+Evid.", "COVEX", "Eager"])
+        moon[mem] = f"{mm:.2f}"
+        off = (mi - 0.5) * SLOT
+        for x0, x1 in ((gx[0], gx[2]), (gx[3], gx[3])):
+            ax.hlines(mm, x0 + off - SLOT * 0.47, x1 + off + SLOT * 0.47, color=COLOR["mooncake-v3"], ls="--", lw=1.5, zorder=5)
+        rows += [dict(series="Mooncake", memory=mem, seed=s, value=data[(mem, "mooncake-v3", s)][0], cell=data[(mem, "mooncake-v3", s)][1]) for s in SEEDS]
+        rows.append(dict(series="Mooncake", memory=mem, kind="mean", value=mm))
+    for mem, _ in MEMS:
+        must(f"main panel {mem} memory bar heights Base / + Evidence / COVEX / eager", heights[mem], EXPECT1[mem])
+    must("main panel Mooncake lines full / half", (moon["full"], moon["half"]), ("5.67", "6.00"))
+    ax.set_xlim(0, PW)
+    ax.set_xticks([x - MLEFT for x in TICKX])
+    ax.set_xticklabels(["Base", "+Evid.", "COVEX"])
     ax.get_xticklabels()[2].set_fontweight("bold")
-    ax.text(0.02, 0.97, "(a)", transform=ax.transAxes, fontsize=G.FP, fontweight="bold", ha="left", va="top", zorder=8)
-    save_panel(fg, "Fig08_d_eager_alt", dict(figure="alternate ablation layout", seeds=list(SEEDS), source_cells=sorted({v[1] for v in data.values()}), rows=out,
-                                            notes=["not the primary Figure 1 panel; keeps the v4.15 Fig08_d grouping"]))
+    ax.set_ylim(0, 100 * MPH / (M100 - MBOT))
+    ax.set_yticks([0, 50, 100])
+    ax.set_ylabel("Gain (responses)", labelpad=3, loc="top")
+    G.sty(ax)
+    ax.text((MLETTER[0] - MLEFT) / PW, (MLETTER[1] - MBOT) / MPH, "(a)", transform=ax.transAxes, fontsize=G.FP, fontweight="bold", ha="left", va="top", zorder=8)
+    eager = ax.text(PW - 0.008, 76.0, "Eager", fontsize=G.FT, ha="right", va="bottom", zorder=8)
+    fg.canvas.draw()
+    rend = fg.canvas.get_renderer()
+    eb = eager.get_window_extent(rend)
+    hit = [p for p in ax.patches if p.get_window_extent(rend).overlaps(eb)]
+    if hit or eb.x1 > ax.get_window_extent(rend).x1 + 0.5:
+        raise RuntimeError("STOP: the eager label overlaps a bar or leaves the axes")
+    tb = [t.get_window_extent(rend) for t in ax.get_xticklabels()] + [ax.get_yticklabels()[0].get_window_extent(rend)]
+    order = [tb[3], tb[0], tb[1], tb[2]]
+    gaps = [round((order[i + 1].x0 - order[i].x1) * 72 / fg.dpi, 2) for i in (1, 2)]
+    zero = order[0]
+    print(f"  tick label gaps pt (Base to +Evid., +Evid. to COVEX): {gaps}; y tick 0 overlaps Base: {zero.overlaps(order[1])}")
+    if min(gaps) < 2.0 or zero.overlaps(order[1]):
+        raise RuntimeError("STOP: tick labels collide at the v4.15 panel size")
+    must("main panel size in", tuple(round(float(v), 6) for v in fg.get_size_inches()), (MW, MH))
+    save_panel(fg, "Fig7_ablation", dict(figure="Fig7_ablation", seeds=list(SEEDS), metric="gain over the device-only floor (figdata.cell_core), mean of seeds 4, 5, 7",
+                                         source_cells=sorted({r["cell"] for r in rows if r.get("cell")}), rows=rows,
+                                         notes=["main-text ablation panel at the v4.15 Fig08_d size", "solid bars full memory, hatched bars half memory, dashed lines Mooncake at each memory",
+                                                "Eager is COVEX with eager warming; its label is inside the axes because four tick labels do not fit the width"]),
+               below=0.0055)  # the top-aligned y label runs 0.005 in below the box, at the same position as in v4.15
 
 
 # ---------------------------------------------------------------- figure 2
@@ -402,6 +433,25 @@ def surv(scores):
     return np.array(xs), np.array(yy)
 
 
+# top-left label position shared by both per-device panels: left edge and top of the label, inches from the axes lower left
+DEV_LABEL = (0.245, 1.16)
+
+
+def label_clearance(fg, ax, text):
+    fg.canvas.draw()
+    bb = text.get_window_extent(fg.canvas.get_renderer())
+    best = 1e9
+    for ln in ax.lines:
+        p = ln.get_xydata()
+        p = ax.transData.transform(p)
+        u = np.linspace(0, 1, 600)[:, None]
+        q = np.vstack([p[i] + u * (p[i + 1] - p[i]) for i in range(len(p) - 1)])
+        dx = np.maximum(np.maximum(bb.x0 - q[:, 0], 0), q[:, 0] - bb.x1)
+        dy = np.maximum(np.maximum(bb.y0 - q[:, 1], 0), q[:, 1] - bb.y1)
+        best = min(best, float(np.hypot(dx, dy).min()) * 72 / fg.dpi - ln.get_linewidth() / 2)
+    return best
+
+
 def fig3(a4_ref):
     print("Figure 3")
     units = []
@@ -450,20 +500,52 @@ def fig3(a4_ref):
         if left_panel:
             ax.set_ylabel("Fraction of devices\nat or above", labelpad=2, linespacing=1.0)
         G.sty(ax)
-        at = (0.05, 0.05, "left", "bottom") if n == 16 else (0.96, 0.97, "right", "top")
-        ax.text(at[0], at[1], letter, transform=ax.transAxes, fontsize=G.FP, fontweight="bold", ha=at[2], va=at[3], zorder=8)
+        t = ax.text(DEV_LABEL[0] / PW, DEV_LABEL[1] / PH, letter, transform=ax.transAxes, fontsize=G.FP, fontweight="bold", ha="left", va="top", zorder=8)
+        clear = label_clearance(fg, ax, t)
+        print(f"  {name} label {letter} at {DEV_LABEL} in from the axes lower left, smallest distance to a curve edge {clear:.2f} pt")
+        if clear < 1.0:
+            raise RuntimeError(f"STOP: label {letter} is not clear of the curves ({clear:.2f} pt)")
         cells = [a4_cell(k, n, s) for s in SEEDS for k in SYSTEMS]
         save_panel(fg, name, dict(figure="AppDev", seeds=list(SEEDS), n_devices=n, source_cells=cells, rho=RHO, series=ser,
                                   units=[x for x in units if x["n_dev_fleet"] == n]))
 
 
+# ---------------------------------------------------------------- teaser, check only
+PORTS = ("mooncake", "mooncake-v2-dedup")
+
+
+def teaser_check():
+    """Read-only check of the committed v4.15 teaser: bars drawn, per-cell gains and the ratio. Writes no teaser file."""
+    print("Teaser check")
+    prev = json.load(open(os.path.join(OUT, "Fig01_teaser.rows.json")))
+    drawn, extra = [], []
+    for r in prev["rows"]:
+        if r.get("panel") not in ("a", "extra"):
+            continue
+        fdata.allowed().add(__import__("re").sub(r"_s\d+_", "_sN_", r["cell"]))
+        check_valid(r["cell"])
+        got = fdata.score(r["cell"])["gain"]
+        if got != r["value"]:
+            raise RuntimeError(f"STOP: teaser gain of {r['cell']} is {got}, panel rows say {r['value']}")
+        (drawn if r["panel"] == "a" else extra).append((r["series"], got))
+    print("  bars drawn:", ", ".join(f"{a} {v:+d}" for a, v in drawn))
+    print("  in rows.json, not drawn:", ", ".join(f"{a} {v:+d}" for a, v in extra))
+    must("teaser baselines drawn", len(drawn) - 1, 12)
+    must("teaser Mooncake bars / superseded ports drawn", (sum("Mooncake" in a for a, _ in drawn), sum(a in PORTS for a, _ in drawn)), (1, 0))
+    best = max((x for x in drawn if x[0] != "COVEX (ours)"), key=lambda x: x[1])
+    cov = dict(drawn)["COVEX (ours)"]
+    must("teaser COVEX / best baseline / ratio", (cov, best[0], best[1], f"{cov / best[1]:.1f}"), (67, "Mooncake", 25, "2.7"))
+    pgf = open(os.path.join(OUT, "Fig01_teaser.pgf")).read()
+    must("teaser pgf Mooncake labels / 2.7 annotation", (pgf.count("Mooncake~"), "2.7" in pgf), (1, True))
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--a4-rows", default="")
-    ap.add_argument("--only", default="1,2,3")
+    ap.add_argument("--only", default="1,2,3,teaser")
     a = ap.parse_args()
     failed = {}
-    for k, fn in (("1", fig1), ("2", fig2), ("3", lambda: fig3(a.a4_rows))):
+    for k, fn in (("1", fig1), ("2", fig2), ("3", lambda: fig3(a.a4_rows)), ("teaser", teaser_check)):
         if k in a.only.split(","):
             try:
                 fn()
