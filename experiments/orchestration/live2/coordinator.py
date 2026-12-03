@@ -57,6 +57,7 @@ import bodies as B                                                      # noqa: 
 import streamscout_prompted as SSP                                      # noqa: E402
 import offload_policy as OP                                             # noqa: E402
 import e43_pred_log as E43                                               # noqa: E402
+import e45_prep_w as E45                                                 # noqa: E402
 import d162_price as DP                                                 # noqa: E402
 # ---- D179 (4) RELEASE RE-CHECK (session B), import. BEGIN --------------------------------------
 import release_recheck as RR                                            # noqa: E402
@@ -363,6 +364,15 @@ class Live2Coordinator:
         # names in `self.counts` and these rows never substitute for them.
         self.release_infeasible_events: List[Dict[str, Any]] = []
         # ---- END D179 (4) block ---------------------------------------------------------------
+        # E45b: ARM-SCOPED INSTANCE attribute, default off; read at the ALERT re-check only
+        # (`_recheck_alert_w`). Off, `_e45_rows` stays None: no counter, no row, no file.
+        self._alert_w_excl_prep = E45.arm_enables(arm)
+        self._e45_rows: Optional[List[Dict[str, Any]]] = None
+        if self._alert_w_excl_prep:
+            if "alert" not in self._release_recheck_types:
+                raise E45.PrepWSwitchError("%s needs the alert release re-check on arm %r"
+                                           % (E45.SWITCH, getattr(arm, "name", arm)))
+            self._e45_rows = []
         # the third term of the price: uncached tokens the engine is already working on. Tracked
         # here because only the coordinator knows what is in flight, and it is what makes the
         # planner's harm and this charge the same arithmetic rather than two similar ones.
@@ -895,6 +905,38 @@ class Live2Coordinator:
         import json
         with gzip.open(Path(self.logs.out_dir) / "pred_log.jsonl.gz", "wt") as f:
             for r in self._pred_rows.values():
+                f.write(json.dumps(r, sort_keys=True) + "\n")
+
+    def _e45_note(self, o, device_id: str, t: float, rr: Dict[str, Any]) -> Dict[str, Any]:
+        """E45b record of ONE alert re-check evaluation: W with and without preparation tokens and
+        the verdict under each. `rr` is the verdict that decides; the old-W one is for the log."""
+        w, prep = int(self._w.total()), int(self._w.total_background())
+        old = RR.decide(qtype="alert", uncached=rr["uncached"], queued_uncached_ahead=w,
+                        remaining_s=rr["remaining_s"])
+        c = self.counts
+        c["e45_alert_recheck_evals"] += 1
+        c["e45_alert_recheck_evals_with_prep"] += int(prep > 0)
+        c["e45_alert_recheck_refused"] += int(not rr["feasible"])
+        c["e45_alert_recheck_flipped"] += int(rr["feasible"] and not old["feasible"])
+        c["e45_alert_released_old_w_refused"] += 0
+        c["e45_alert_w_prep_tokens_sum"] += prep
+        row = dict(t=round(float(t), 6), opportunity_id=o.opp_id, device_id=device_id,
+                   uncached=rr["uncached"], remaining_s=rr["remaining_s"], w_with_prep=w,
+                   w_prep=prep, w_used=rr["queued_uncached_ahead"],
+                   est_with_prep_s=old["est_first_token_s"], est_used_s=rr["est_first_token_s"],
+                   feasible_old_w=old["feasible"], feasible_used=rr["feasible"], released=False)
+        self._e45_rows.append(row)
+        return row
+
+    def write_e45_log(self) -> None:
+        """SIDECAR `e45_prepw.jsonl.gz` (E45b), one row per alert re-check evaluation. LOGGING ONLY.
+        No file unless the arm declares `live2_alert_recheck_excludes_prep`."""
+        if self.logs is None or self._e45_rows is None:
+            return
+        import gzip
+        import json
+        with gzip.open(Path(self.logs.out_dir) / E45.LOG_NAME, "wt") as f:
+            for r in self._e45_rows:
                 f.write(json.dumps(r, sort_keys=True) + "\n")
 
     def write_cu_value_decisions(self) -> None:
@@ -1470,7 +1512,11 @@ class Live2Coordinator:
         # behaves, and the outcome row below says `served_by="device"` with the device's own
         # delivery time, which `_device_answer` appended at ingest (this method is never reached
         # for an instant the device did not already answer locally).
+        _e45 = None
         if self._release_recheck and "alert" in self._release_recheck_types:
+            _qw = self._w.total()
+            if self._alert_w_excl_prep:
+                _qw -= self._w.total_background()
             _rr = RR.decide(qtype="alert", uncached=_uncached,
                             # D187 r2: W, NOT _uncached_in_flight. The D162 fit builds its queue regressor over the
                             # interval t_submit to t_submit + first_token_s (cost_model_gate_d162.py:97, summing
@@ -1479,8 +1525,10 @@ class Live2Coordinator:
                             # fitted regressor and overestimating the predicted first token, which refuses work
                             # that would have fitted. 25 of the 34 residual recall skips at seed 4 were
                             # queue-refused with a u that already fits the slack.
-                            queued_uncached_ahead=self._w.total(),
+                            queued_uncached_ahead=_qw,
                             remaining_s=o.deadline_abs() - t)
+            if self._alert_w_excl_prep:
+                _e45 = self._e45_note(o, device_id, t, _rr)
             if not _rr["feasible"]:
                 RR.note_infeasible(self.counts, "alert")
                 o.state = "declined"
@@ -1515,6 +1563,10 @@ class Live2Coordinator:
             return
         self.st.budget.spend(cost)
         self._bud_charge("monitor", t, cost)
+        if _e45 is not None:
+            _e45["released"] = True
+            if not _e45["feasible_old_w"]:
+                self.counts["e45_alert_released_old_w_refused"] += 1
         self._uncached_in_flight += int(_uncached)
         self._uncached_last_charged = int(_uncached)
         o.state = "in_flight"
@@ -2990,6 +3042,7 @@ class Live2Coordinator:
         guard_log = self.write_guard_log()
         self.write_booking_log()
         self.write_pred_log()
+        self.write_e45_log()
         self.write_la_decisions()
         self.write_ssp_log()
         self.write_cu_value_decisions()
