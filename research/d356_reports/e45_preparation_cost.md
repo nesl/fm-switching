@@ -186,3 +186,17 @@ old-W-refused 9, refusals 272. cand-tl: no header key, no `e45_*` counter, no si
 `research/d356_lists/review_10_e45b_n32_half.txt`: `covex-v6-fair-final-cand-tl-noprepw` n32 seeds 4, 5, 7, half.
 Read per cell: header switch, `e45_alert_released_old_w_refused` > 0, alert attainment and on-time instants together
 with released-late, recall beside them, `submitted_touch`.
+
+## E45a LIVE RESULT (flash, 2026-12-03): n32 half memory, seeds 4, 5, 7
+
+Pre-registered in the E45 row before any cell ran. Comparator: same-seed cand-tl _qp_cmp cell. Separation bar: the E41 half bars (39, 12, 21) on all three seeds. Scored with figdata.cell_core; all cells err None, run_valid, digests_equal (request errors: comparator s5 4 httpx ReadError, others 0). The no-planner cells submitted no touches (H100 counts); the comparators submitted 3,363, 5,239 and 1,472.
+
+| seed | comparator gain / recall / alert | no planner (rule warming kept) | planner-off, earlier-tree cell (beside) | no planner minus comparator, gain (bar) | alert difference |
+|---|---|---|---|---|---|
+| 4 | +67 / 102 of 242 / .140 | +65 / 99 / .144 | +78 / 111 / .272 | -2 (39) | +.004 |
+| 5 | +70 / 88 of 193 / .157 | +52 / 81 / .172 | +90 / 98 / .272 | -18 (12) | +.015 |
+| 7 | +47 / 64 of 211 / .161 | +53 / 68 / .174 | +58 / 72 / .257 | +6 (21) | +.013 |
+
+Reading, as pre-registered: alert attainment stays near cand-tl without the planner on all three seeds (differences .004 to .015, against gaps of .096 to .132 to planner-off). The warming rule alone carries most of the alert cost; planner refresh and hold actions do not. Gain: removing the planner does not separate (signs mixed).
+
+Limits: planner-off cells ran on an earlier tree and are not part of the pre-registered comparison; one run per arm and seed; the comparator at s5 is 18 to 22 above the earlier-tree cand-tl and A/A gains, so run-to-run spread at half memory is large.
