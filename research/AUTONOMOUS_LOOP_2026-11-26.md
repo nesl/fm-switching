@@ -3088,3 +3088,6 @@ cand-tl-noprepw n32 s4 half valid (5,687 requests, 1 ReadError; 18f6f0a0). Switc
 
 ### 2026-12-03 01:05 (host clock, system clock) CELL 38 OF 39 VALID: E45b s5; QUEUE B FOLDED INTO MAIN KEEPING THE COMPLETED s4 FILES; H100 B CLONE gc.auto 0 ON THE USER'S OK (H100 relay plus flash)
 Cell 38: cand-tl-noprepw n32 s5 half valid (8,380 requests, 0 errors; 724 alerts released that the old estimate refused; 49d93595a). Fold c9919d5f: the four files the aborted s4 attempt shared with A's completed s4 run kept A's versions (cell.json is main's, which carries the D209 proof-load record appended at 00:55). H100: the user OK'd git auto gc off in B's clone (gc.auto 0). B idle; last cell noprepw s7 half on A, end about 01:14.
+
+### 2026-12-03 01:19 (host clock, system clock) QUEUE COMPLETE, 39 OF 39 VALID; E45b DOES NOT HELP (WORSE ON ALL THREE SEEDS); ROWS, INDEX AND STATUS UPDATED (H100 relay plus flash scoring)
+Last cell: noprepw n32 s7 half valid (5,688 requests, 464 alerts released that the old estimate refused; 24b62973). E45b minus comparator, gain -30, -13, -18 (bars 39, 12, 21), alert -.040, -.021, -.029. Both H100 queues idle; drivers, supervisors and watchdogs still polling (H100); stopping them put to the user.

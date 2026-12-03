@@ -1641,3 +1641,9 @@ E-id: **StudyD258-DEVLAT** (research/EXPERIMENTS.md). Commits 6dfbb8c4 (rescore)
 | result files | results/orchestration/live2/frozen_test/runs/mooncake-v3{,-slk050,-slk150}_n32_s{4,5,7}_1200s_h27_3t_L3_epg_rq30{,_rep,_aa}_d356; research/d356_reports/r2_mooncake_tuning.md |
 | script, model, device, n | experiments/orchestration/live2 (arms_mooncake_v3.py), as the D356 cells, h100nvl, 32 devices |
 | headline | slack 0.5 minus same-tree default gain +23, +24, +16 on seeds 4, 5, 7; slack 1.5 -4 at seed 4; COVEX remains far above |
+
+## E45 preparation cost at half memory, n32 (2026-12-03, H100)
+| field | value |
+|---|---|
+| result files | results/orchestration/live2/frozen_test/runs/covex-v6-fair-final-{cand-tl _qp_cmp, loo-noplantl, cand-tl-noprepw}_n32_s{4,5,7}_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30*_d356; research/d356_reports/e45_preparation_cost.md |
+| headline | rule warming, not the planner, carries the alert cost; removing preparation from the alert estimate makes gain and alerts worse on all three seeds |

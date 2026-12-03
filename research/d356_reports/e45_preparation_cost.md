@@ -200,3 +200,15 @@ Pre-registered in the E45 row before any cell ran. Comparator: same-seed cand-tl
 Reading, as pre-registered: alert attainment stays near cand-tl without the planner on all three seeds (differences .004 to .015, against gaps of .096 to .132 to planner-off). The warming rule alone carries most of the alert cost; planner refresh and hold actions do not. Gain: removing the planner does not separate (signs mixed).
 
 Limits: planner-off cells ran on an earlier tree and are not part of the pre-registered comparison; one run per arm and seed; the comparator at s5 is 18 to 22 above the earlier-tree cand-tl and A/A gains, so run-to-run spread at half memory is large.
+
+## E45b LIVE RESULT (flash, 2026-12-03): preparation tokens left out of the alert re-check, n32 half memory
+
+Same comparator and bar as E45a. All cells err None, run_valid, digests_equal (request errors: noprepw s4 1, comparator s5 4, others 0). The switch acted live: 524, 724 and 464 alerts released that the old estimate refused (e45_prepw.jsonl.gz, H100 counts).
+
+| seed | comparator gain / recall / alert | noprepw gain / recall / alert | gain difference (bar) | alert difference |
+|---|---|---|---|---|
+| 4 | +67 / 102 of 242 / .140 | +37 / 94 / .100 | -30 (39) | -.040 |
+| 5 | +70 / 88 of 193 / .157 | +57 / 76 / .136 | -13 (12) | -.021 |
+| 7 | +47 / 64 of 211 / .161 | +29 / 57 / .132 | -18 (21) | -.029 |
+
+Verdict: does not separate under the all-three rule (beyond the bar at s5 only); gain, recall correct and alert attainment are LOWER with the switch on all three seeds. Rule 2: fired and did not help. Reading: queued preparation work does delay alerts, so counting it in the release estimate is not what costs alerts; the load itself does. The one-step counterfactual in prep_cost.md (62 to 100 percent of excess refusals admissible) did not translate into on-time answers. Limits: one run per arm and seed; the comparator ran on the tree before the switch (off-switch byte identity shown dry); dry showed far fewer flips than live.
