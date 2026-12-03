@@ -3052,3 +3052,6 @@ planner-off minus same-seed comparator, gain: -6, 0, -1 (bars 15, 3, 3); alert a
 
 ### 2026-12-02 23:02 (host clock, system clock) H100 CELL 27 OF 39 VALID: mooncake-v3-slk050 n32 s5 FULL (E42) (H100 relay; scored with the seed 5 and 7 set)
 run_valid, digests_equal, SA OK; 1,262 requests (monitor 787 plus recall 475), 4 httpx ReadError on reused connections (t 208 to 261 s; cause not established) plus 1 abandoned at end of run, lateness p99 0.18 ms (max 72.3 ms); H100 counts cbd 55/193, robot_on_time 6, ss_on_time 464; 8e08c87d on overnight-results-b. Queue B started slk050 n32 s7 22:59:42; A on mooncake-v3 _rep s5; df 75 G; ETA about 01:05.
+
+### 2026-12-02 23:08 (host clock, system clock) R2 (E42) SEED 5 SCORED: SLACK 0.5 +24 OVER SAME-TREE DEFAULT; CELL 28 OF 39 VALID (H100 relay plus flash scoring)
+Cell 28: mooncake-v3 _rep n32 s5 valid (2,092 requests, 7 httpx ReadError on reused connections, cause not established; 2e743d38). SCORES n32 s5 full (floor 424), gain / recall of 193 / SS of 712 / alert attainment: default _rep +6 (55/375/.004); slack 0.5 +30 (55/399/.004); older default +1 (56/369/.004); COVEX cand-tl +93 (102/415/.246). Slack 0.5 minus _rep +24 (seed 4: +23; seed-4 noise 1). Seed 7 running; first E45a cell about 23:20.
