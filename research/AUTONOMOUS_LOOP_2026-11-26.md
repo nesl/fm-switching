@@ -3040,3 +3040,6 @@ H100: E45b applied to both clones at cell boundaries (B restarted 21:54:37, A 21
 
 ### 2026-12-02 22:19 (host clock, system clock) H100 DISK AT THE 75 G REPORT LINE; CELL 23 OF 39 VALID; NEW ETA ABOUT 01:05 DEC 3 (H100 relay)
 df 75 G at 22:19, projected about 70 G at the end; supervisor stop at 60 G; nothing deleted. Cell 23: cmp cand-tl n16 s7 (pre-E45b tree) valid, 12,320 requests, 0 errors, lateness p99 0.15 ms (max 46.8 ms), 17c845e7; A/A pairs cbd: s4 80 vs 84 of 132, s5 54 vs 53 of 127, s7 50 vs 50 of 105. Queue B started planoff n16 s5 22:16:30 (tree 6c9de0a9); A on planoff n16 s4. ETA for all 39 about 01:05 plus or minus 10 min.
+
+### 2026-12-02 22:25 (host clock, system clock) H100 CELL 24 OF 39 VALID: r1-planoff n16 s4 (FIRST E41b CELL) (H100 relay; scored when the n16 set is complete)
+E45b tree; run_valid, digests_equal, SA OK; 10,484 requests (monitor 10,017 plus recall 467; no touches), 0 errors, lateness p99 0.18 ms (max 38.0 ms), be2628fc on main; H100 counts cbd 78/132, robot_on_time 109, ss_on_time 342 (cmp s4: 84/124/341). Queue A pushes to main again; cmp n16 s5 now on main. A on planoff n16 s7, B on s5; df 75 G; ETA about 01:05.
