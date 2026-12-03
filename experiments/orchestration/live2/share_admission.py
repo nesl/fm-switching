@@ -134,6 +134,9 @@ class WTracker:
     def total(self) -> int:
         return int(sum(self._w.values()))
 
+    def total_background(self) -> int:
+        return int(sum(self._bg.values()))
+
     def as_dict(self) -> Dict[str, Any]:
         return {"w_by_type": dict(self._w), "w_background_by_type": dict(self._bg),
                 "w_total": self.total(), "tracked_requests": len(self._per_request)}
