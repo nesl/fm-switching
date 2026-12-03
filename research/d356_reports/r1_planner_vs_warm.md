@@ -157,3 +157,233 @@ About 21.5 minutes per cell (confirmation reports); 17 cells are about 3 h 15 mi
 
 ## Paper-ready summary (preparation only, no result)
 We isolate evidence preparation with two variants of COVEX that keep admission, the residency belief, booking, deficit weights and the query-first uplink unchanged. The first never prepares evidence and the second prepares the history of every recall device whose next query is expected within the planning horizon without weighing its value. Their results are not yet available.
+
+
+---
+
+# Results (E41), appended 2026-12-02. Everything above is the pre-registration and preparation text as committed, unchanged
+
+Its status lines ("Nothing run on a GPU", "results are not yet available") describe the state before the sweep.
+
+Register: full table of observed counts, one run per cell, n32, 40:40:20, 1,200 s, h100nvl, seeds 4, 5, 7. Cells read from origin/main a3f9d0f4 and rescored independently with figdata.cell_core. All 12 R1 cells and all 12 cand-tl comparators have err null, run_valid true, digests_equal true.
+
+## R.1 Scores and the pre-registered bar
+
+Gain is pooled recall plus assistance correct by deadline minus the same seed's device-only floor (441, 424, 423). Alert attainment in brackets (not part of the bar).
+
+| memory, seed | cand-tl `_qp` | `_qp_aa` | PLAN-OFF | SIMPLE-WARM | bar 3 x A/A | PLAN-OFF minus cand-tl | SIMPLE-WARM minus cand-tl |
+|---|---|---|---|---|---|---|---|
+| full s4 | +91 (.212) | +93 (.234) | +102 (.299) | +74 (.140) | 6 | +11 above | -17 above |
+| full s5 | +93 (.246) | +93 (.244) | +90 (.321) | +81 (.178) | 0 (degenerate) | -3 above | -12 above |
+| full s7 | +69 (.241) | +67 (.218) | +75 (.322) | +53 (.158) | 6 | +6 equal, not above | -16 above |
+| half s4 | +62 (.139) | +75 (.149) | +78 (.272) | +17 (.056) | 39 | +16 below | -45 above |
+| half s5 | +52 (.159) | +48 (.159) | +90 (.272) | +8 (.055) | 12 | +38 above | -44 above |
+| half s7 | +47 (.160) | +40 (.178) | +58 (.257) | +28 (.069) | 21 | +11 below | -19 below by 2 |
+
+Mismatch against the E41 entries of research/AUTONOMOUS_LOOP_2026-11-26.md (19:07, 19:10, 20:16, 20:37, 20:59): none in any gain, floor, bar or alert value.
+
+| verdict under the registered bar (all three seeds) | full memory | half memory |
+|---|---|---|
+| PLAN-OFF against cand-tl | does not separate (signs +, -, +) | does not separate (all three positive, above the bar at s5 only) |
+| SIMPLE-WARM against cand-tl | separates, below cand-tl | does not separate (all three negative, s7 misses by 2) |
+
+Switch counters required by the bar: PLAN-OFF has 0 MATERIALIZE, 0 KEEP_GPU_WARM, 0 state decisions in 6 of 6 cells. SIMPLE-WARM has MATERIALIZE above 0 and 0 state decisions in 6 of 6. Both met.
+
+Secondary, descriptive only.
+
+| three-seed means | cand-tl | `_qp_aa` | PLAN-OFF | SIMPLE-WARM |
+|---|---|---|---|---|
+| full pooled gain | 84.3 | 84.3 | 89.0 | 69.3 |
+| full recall gain | 40.3 | 40.0 | 45.0 | 33.3 |
+| full assistance gain | 44.0 | 44.3 | 44.0 | 36.0 |
+| full alert attainment | .233 | .232 | .314 | .158 |
+| half pooled gain | 53.7 | 54.3 | 75.3 | 17.7 |
+| half recall gain | 19.7 | 23.3 | 34.3 | 9.7 |
+| half assistance gain | 34.0 | 31.0 | 41.0 | 8.0 |
+| half alert attainment | .153 | .162 | .267 | .060 |
+
+- SIMPLE-WARM minus PLAN-OFF: full -28, -9, -22; half -61, -82, -30.
+- Against the A/A twin instead of the registered comparator: PLAN-OFF minus `_qp_aa` full +9, -3, +8, half +3, +42, +18. SIMPLE-WARM minus `_qp_aa` full -19, -12, -14, half -58, -40, -12. The half-memory s4 PLAN-OFF difference depends strongly on which repeat is the comparator.
+- Alert attainment, PLAN-OFF minus cand-tl: full +.087, +.075, +.081, half +.133, +.113, +.097. Absolute A/A differences: full .022, .002, .023, half .011, .000, .018.
+- Per-type and token breakdown at full memory is in research/d356_reports/a5_r1_breakdown.md. The recall gain means above agree with it.
+
+## R.2 Mechanism verification, Steps 0 to 5, as actually done
+
+| step | before the sweep | after the sweep | not done |
+|---|---|---|---|
+| 0 invalidation list | section 5 above | outcomes in R.3 checks 4 and 7 | |
+| 1 causal chain | section 5 above | | link-by-link anchoring to numbered FORMULATION claims |
+| 2 links | dry table, with Refresh, budget and eviction ABSENT dry | live table below | |
+| 2b switch reaches decisions | dry diffs, seed 4 (PLAN-OFF 20,870, SIMPLE-WARM 27,285 differing decisions), section 4 above | live counters differ in all 12 cells | a live decision-log diff (live logs differ by timing even between repeats, so none was scored) |
+| 3 traced unit | one dry unit without TTFT or outcome | one live unit below, selected after the results | a pre-sweep unit with TTFT and outcome |
+| 4 negative control | dry only: SIMPLE-WARM with the rule forced empty collapses to PLAN-OFF (digest 1d280b38400bd80c) | none | any live control. No kv-infinite or budget control |
+| 5 alternatives | section 5 above | read against existing cells below | loo-noplantl at half memory |
+
+DEVIATION: CLAUDE.md makes an ABSENT link a stopping condition. The sweep was launched with three links ABSENT in the dry table, on the stated condition that they be shown live before any conclusion.
+
+### Step 2, live values (6 cells per arm, ranges over seeds)
+
+| link | quantity | cand-tl full / half | PLAN-OFF | SIMPLE-WARM full / half | status live |
+|---|---|---|---|---|---|
+| rule warm pieces | submitted_piece | 275-287 / 294-299 | 0 | 3,548-4,196 / 1,102-1,628 | present |
+| horizon rule | candidates, beyond horizon | none | none | 88,129-114,344, 2,952-6,052 / 16,701-33,518, 279-1,150 | present, rarely binds |
+| planner | state decisions, enacted holds | 108,118-119,766, 7-12 / 93,563-104,872, 5-13 | 0 | 0 | present |
+| Refresh | touches issued | 1,442-5,457 / 2,069-4,354 | 0 | 0 | present (ABSENT dry) |
+| preparation enters booking | 0b pieces | equals submitted pieces | none | equals submitted pieces | present |
+| admission | recall REJECT | 59-121 / 237-296 | 49-78 / 86-131 | 211-292 / 485-575 | present, varies |
+| accelerator budget binds | refusals of 1,200 GPU-s | 0 (spent 941-954 / 924-973) | 0 (953-963 / 876-910) | 0 (867-1,145 / 552-703) | ABSENT in all 27 cells read |
+| memory pressure | coordinator evictions; engine cached fraction on recall requests | 4-8 / 20-27; .68-.70 / .48-.53 | 0; about .64-.73 / .56-.60 | 20-22 / 26-27; .71-.76 / .51-.57 | present |
+| saturation guard | shed epochs of about 11,995 | 66-500 / 1,015-2,593 | none | 2,897-4,615 / 8,540-9,509 | present |
+
+No claim here may rest on the accelerator budget. Preparation competes with queries through the booked queue and the engine, not through a budget refusal.
+
+### Does preparation reach the query path (live, descriptive)
+
+Robot recall requests answered HTTP 200 in both cells of a pair, matched by opportunity id. The common set is selected by each arm's admission, so this is not an unbiased effect.
+
+| mem | seed | pair (A minus B) | robot recall sent A / B / both | mean uncached tok A / B on common | share of common with A<B / A>B | median TTFT A / B (s) |
+|---|---|---|---|---|---|---|
+| full | 4 | planoff - cand-tl | 204 / 183 / 163 | 2257 / 2208 | 0.10 / 0.26 | 1.11 / 1.07 |
+| full | 4 | simplewarm - cand-tl | 158 / 183 / 127 | 1617 / 1980 | 0.59 / 0.20 | 1.19 / 0.99 |
+| full | 4 | cand-tl A/A - cand-tl | 186 / 183 / 164 | 2213 / 2413 | 0.13 / 0.09 | 1.06 / 1.09 |
+| full | 5 | planoff - cand-tl | 127 / 149 / 120 | 2401 / 1783 | 0.07 / 0.29 | 1.11 / 0.91 |
+| full | 5 | simplewarm - cand-tl | 132 / 149 / 109 | 1706 / 1779 | 0.68 / 0.17 | 1.20 / 0.91 |
+| full | 5 | cand-tl A/A - cand-tl | 151 / 149 / 148 | 2063 / 2038 | 0.05 / 0.06 | 1.02 / 0.93 |
+| full | 7 | planoff - cand-tl | 142 / 154 / 125 | 2374 / 2354 | 0.10 / 0.30 | 1.09 / 0.93 |
+| full | 7 | simplewarm - cand-tl | 120 / 154 / 107 | 1726 / 2313 | 0.64 / 0.19 | 1.35 / 0.93 |
+| full | 7 | cand-tl A/A - cand-tl | 161 / 154 / 139 | 2488 / 2299 | 0.10 / 0.16 | 0.97 / 0.93 |
+| half | 4 | planoff - cand-tl | 130 / 119 / 94 | 3205 / 4579 | 0.33 / 0.26 | 1.39 / 1.71 |
+| half | 4 | simplewarm - cand-tl | 84 / 119 / 52 | 3929 / 4482 | 0.44 / 0.33 | 2.33 / 1.64 |
+| half | 4 | cand-tl A/A - cand-tl | 132 / 119 / 93 | 3901 / 4419 | 0.19 / 0.18 | 1.85 / 1.74 |
+| half | 5 | planoff - cand-tl | 124 / 93 / 81 | 3214 / 3870 | 0.25 / 0.42 | 1.44 / 1.41 |
+| half | 5 | simplewarm - cand-tl | 66 / 93 / 36 | 5224 / 3407 | 0.25 / 0.53 | 2.10 / 1.37 |
+| half | 5 | cand-tl A/A - cand-tl | 86 / 93 / 69 | 3172 / 3876 | 0.16 / 0.12 | 1.38 / 1.41 |
+| half | 7 | planoff - cand-tl | 127 / 86 / 69 | 3738 / 4293 | 0.26 / 0.39 | 1.49 / 1.44 |
+| half | 7 | simplewarm - cand-tl | 75 / 86 / 42 | 3175 / 4123 | 0.62 / 0.29 | 1.84 / 1.46 |
+| half | 7 | cand-tl A/A - cand-tl | 94 / 86 / 77 | 4189 / 4092 | 0.14 / 0.14 | 1.61 / 1.45 |
+
+At full memory more common queries have more uncached tokens without preparation than less (.26 to .30 against .07 to .10), while the A/A pairs are closer to balanced (first arm lower .05 to .13, higher .06 to .16). The mean difference is clear only at s5. At half memory PLAN-OFF does not have more uncached tokens than cand-tl in the mean on any seed. So the benefit link (prepared state lowers query-path prefill) is visible on a minority of queries at full memory and is not shown at half memory.
+
+### Step 3, one live unit (one unit, not a table)
+
+opp0006521, device robo006, seed 4 full memory. Selected as the only robot recall answered in all three arms where PLAN-OFF had over 5,000 more uncached tokens than cand-tl, so it is not representative. Deadline 3.0 s, context 16,592 prompt tokens, representation D2.
+
+| | cand-tl | PLAN-OFF | SIMPLE-WARM |
+|---|---|---|---|
+| prior pieces / recalls of the session in request log | 7 / 3 | 0 / 3 | 49 / 0 |
+| engine cached tokens (uncached) | 16,016 (576) | 7,072 (9,520) | 16,288 (304) |
+| booked uncached tokens | 453 | 8,725 | 5,093 |
+| booked queue ahead, tokens | 0 | 0 | 11,656 |
+| requests in flight at submit (pieces) | 0 (0) | 0 (0) | 19 (15) |
+| load-aware estimate, s (decision) | 0.15 (CLOUD) | 1.66 (CLOUD) | 2.79 (CLOUD) |
+| submit to first token, s | 0.70 | 2.64 | 3.27 |
+| delivered (deadline 311.19) | 309.00, on time | 310.96, on time | 311.61, late |
+| scored (device wrong, cloud right) | correct | correct | not correct by deadline |
+| booked GPU-s up to this submit (constructed, tokens x 0.18243 ms), of 1,200 | 243 | 247 | 242 |
+| what bound | nothing | rebuild prefill, within deadline | queueing behind pieces in flight (inferred), although its prefix was cached. No budget or KV refusal |
+
+### Step 5, alternatives against existing cells
+
+- PLAN-OFF removes rule warming and the planner together. loo-noplantl (rule warm, no planner), full memory only: gain +110, +85, +60. Minus cand-tl: +19, -8, -9. PLAN-OFF minus loo-noplantl: -8, +5, +15. Neither step has a consistent sign. Half memory not run.
+- SIMPLE-WARM against loo-noplantl (both without planner, trigger differs), full memory: -36, -4, -7. Descriptive.
+- Queueing and engine behaviour rather than choice of what to warm: not separable here (see check 2).
+- Tree and GPU differences: all PLAN-OFF cells ran on queue B and all SIMPLE-WARM cells on queue A, comparators on both. Arm is confounded with GPU for the arm-against-arm secondary.
+- PLAN-OFF's higher alert attainment is consistent with preparation prefill displacing alerts: alerts sent full 6,123-7,001 (cand-tl) against 8,431-8,822, half 4,124-4,724 against 7,395-7,690; alerts skipped at release 4,863-6,442 against 3,402-4,202 (full) and 7,222-8,919 against 4,278-4,478 (half). Not tested by a control.
+
+### Rule 2 classification
+
+| step | class | qualification |
+|---|---|---|
+| PLAN-OFF, full | fired and did not help, on pooled gain | preparation operated in the comparator and was removed. Not equivalence and not a settled negative: no live Step 4, s5 bar is 0, s4 and s5 exceed their bars with opposite signs |
+| PLAN-OFF, half | fired and did not help, on pooled gain | not settled. The benefit link is not shown at half memory, all three differences favour no preparation, s5 exceeds its bar |
+| SIMPLE-WARM, full | not a null: separates below cand-tl | attribution to "no valuation" is not available (COVEX warms are not valued either, and the planner is also removed) |
+| SIMPLE-WARM, half | null only under the all-three rule: fired, gain lower on all seeds | s7 misses by 2. Not equivalence. Entangled with the slow piece requests below |
+
+## R.3 Results consistency check (seven)
+
+### 1. Cross-check against committed measurements
+
+| quantity | this reading | prior | source | ratio | verdict |
+|---|---|---|---|---|---|
+| cand-tl `_qp` and `_qp_aa` gains, 12 cells | rescored | section 6 pre-registration table | this file | 1.00 | agree exactly |
+| R1 gains and alert attainment, 12 cells | rescored | E41 loop entries | AUTONOMOUS_LOOP | 1.00 | agree exactly |
+| cand-tl pieces, s4 full | 275 | 275 dry | section 4 | 1.0 | agree |
+| SIMPLE-WARM pieces, s4 full | 3,548 | 3,936 dry | section 4 | 0.90 | agree |
+| guard-shed epochs s4, cand-tl / SIMPLE-WARM | 402 / 4,615 | 52 / 3,217 dry | section 4 | 7.7 / 1.4 | cand-tl disagrees |
+| recall REJECT s4, cand-tl / PLAN-OFF / SIMPLE-WARM | 121 / 49 / 292 | 168 / 134 / 222 dry | section 4 | 0.72 / 0.37 / 1.3 | PLAN-OFF disagrees by 2.7 x |
+| touches submitted s4 cand-tl | 4,580 | 0 dry (all refused) | section 4 | n/a | expected |
+
+The two disagreements above 2 x are dry against live. The dry runner models neither engine completion times nor the engine cache, and both quantities depend on the in-flight queue. That explanation is not separately tested. Dry magnitudes were declared not to be effects.
+
+### 2. Physical plausibility
+
+- Highest per-request uncached tokens over submit-to-first-token time, requests with at least 4,000 uncached tokens, over the 27 cells read: about 5,790 tok/s, against the committed H100 saturated prefill rate of 5,600 tok/s (costs.PREFILL_TOK_S). Ratio 1.03, no flag. results/cost/cost_matrix.csv has no H100 row.
+- Caching: engine prefix caching enabled in all cells (cached tokens reported, engine log lines in the loop entries). Warm and cold requests are mixed by design. Engine counters at the first snapshot show 0 to 15 completed requests, consistent with a fresh server per cell (inferred).
+- Engine context limit honoured: the 400 messages state 32,768 (full) and 31,472 (half). GPU KV 62,944 and about 31,488 tokens.
+- SIMPLE-WARM at half memory is SLOW and LOW VOLUME:
+
+| s4 / s5 / s7 | SIMPLE-WARM half | cand-tl half | SIMPLE-WARM full |
+|---|---|---|---|
+| requests (cand-tl without touches) | 3,193 / 3,371 / 4,161 | 5,076 / 5,655 / 5,671 | 8,293 / 9,963 / 9,344 |
+| alerts sent | 1,712 / 1,680 / 2,093 | 4,124 / 4,688 / 4,724 | 4,083 / 5,073 / 4,699 |
+| piece first token, median s | 13.9 / 9.1 / 6.7 | 2.2 / 1.5 / 1.8 | 1.8 / 1.5 / 1.4 |
+| piece first token, p75 s | 29.6 / 32.1 / 13.7 | 3.7 / 2.7 / 3.4 | 4.8 / 3.7 / 3.4 |
+| recall first token, p90 s | 13.8 / 13.8 / 9.3 | 2.4 / 1.9 / 1.8 | 3.0 / 1.9 / 1.9 |
+| mean total latency with a piece in the mix, s | 19.1 / 21.3 / 10.8 | 2.4 / 1.6 / 1.8 | 3.6 / 2.1 / 2.1 |
+| time-average requests in flight | 24.0 / 27.0 / 19.9 | 7.8 / 8.0 / 5.9 | 17.4 / 12.9 / 12.2 |
+| longest interval with no submission, s | 111.6 / 117.5 / 117.8 | 13.9 / 6.7 / 22.5 | 44.0 / 10.6 / 15.9 |
+| requests without HTTP status | 29 / 84 / 47 | 4 / 7 / 4 | 4 / 28 / 11 |
+
+  Alert first-token median stays about 0.39 to 0.40 s. Median uncached tokens of a half-memory piece are only 643, 199 and 109, so the long waits are not prefill of the piece itself. In s4 half, during the interval from about 953 to 1065 s with no submission, about 70 requests were in flight (72 at 955 s), the engine's prompt token counter advanced by about 0.72 M and GPU KV use moved between 0.26 and 0.78, so the engine was working. Waiting for KV blocks in a halved pool is a candidate cause. It is NOT traced (running and waiting request counts are not logged). The last submission of s4 half is at 1118 s. Cells are valid and coordinator lateness p99 is about 0.2 ms.
+
+- HTTP 400 warm pieces, both SIMPLE-WARM s7 cells:
+
+| | full | half |
+|---|---|---|
+| rows with HTTP 400 (n_errors of the cell) | 121 (122) | 58 (58) |
+| device, kind | robo004, all warm pieces, no opportunity id | same |
+| time of submission, s | 515 to 919 | 519 to 748 |
+| image parts | 374 to 588 | 352 to 503 |
+| uncached tokens booked for them (share of all piece booking) | 595,153 (21 percent of 2.82 M) | 297,191 (14 percent of 2.08 M) |
+| GPU-s at 0.18243 ms per token, constructed | about 109 | about 54 |
+| robo004 recall queries, on-time cloud / correct, in cand-tl, PLAN-OFF, SIMPLE-WARM | 0 / 0 of 18 in all three | 0 / 0 of 18 in all three |
+
+  SIMPLE-WARM as built applies no context limit to warm pieces. No scored robo004 query differs. Indirect effects through the booked queue, budget charge and admission are UNVERIFIED. No budget refusal occurred. Both cells are kept (error share about 1.3 and 1.4 percent, under the 5 percent line).
+
+### 3. Distribution sanity
+
+Per-seed values are given everywhere. The A/A absolute differences range from 0 to 13, so the bar ranges from 0 to 39 across seeds and conditions, and one repeat per seed is a weak noise estimate. Equal pooled totals occur (cand-tl s5 full and its twin 517, PLAN-OFF s5 full and half 514) with different recall and assistance components. Touch counts vary widely (1,442 to 5,457).
+
+### 4. Definitions
+
+- cand-tl means covex-v6-fair-final-cand-tl with the `_qp` tag. PLAN-OFF is covex-v6-fair-final-r1-planoff (no planner and no rule warming). SIMPLE-WARM is covex-v6-fair-final-r1-simplewarm.
+- Half memory is `kv0.5r_h0.5` with the block override 1968 and max model length 31,472.
+- A warm piece is a submitted request (decision release_piece). In live cells session_MATERIALIZE counts asks and differs strongly from pieces in SIMPLE-WARM (32,805 asks, 3,548 pieces at s4 full). The dry table above equates the two, which holds dry only.
+- Alert attainment is figdata dash_attain_per_episode. Assistance timing carries the known mm_gate FAIL (all 27 cells read).
+
+### 5. Claim linkage
+
+- research/CLAIMS.md C5 (joint representation, placement and timing under a quality SLO) is untested and stays untested. These arms do not compare joint and decomposed policies.
+- FORMULATION.md Decisions (provision, refresh policy) and Constraints (ready capacity, serving feasibility) are the objects varied. C4 is not retested.
+- Reviewer Q1. The numbers do not show that COVEX's evidence preparation raises pooled gain over no preparation at 32 devices, at either memory size, and they show lower alert attainment with preparation. They show that the unvalued horizon rule is below COVEX at full memory. They do not show the value of the planner's valuation of warms.
+
+### 6. Proxy validity
+
+Gain is correctness by deadline on recall and assistance only, with emulated device answers (D87) as the floor, and omits alerts. Alert attainment measures timely cloud coverage of episodes, not alert correctness. Engine cached tokens are a proxy for retained evidence. Booked tokens are the coordinator's charge model, not engine work.
+
+### 7. Control validation
+
+- All 12 comparators valid. Fairness digest identical across all arms within each seed (89ad411c, 47bf7695, 2ab8a883) and device-only floors identical. Harness environment identical in all 27 cells read.
+- TREE CAVEAT: the R1 arms ran on orchestration 9330db12 / live2 cbaad4f8. Comparators ran on earlier trees:
+
+| comparator | orchestration / live2 |
+|---|---|
+| full s4 `_qp` | b9a0fbf4 / 70188991 |
+| full s4 `_qp_aa`, s5 and s7 both repeats, loo-noplantl | 617f1799 / 4b9d6a93 |
+| half, all six cand-tl cells | fde3879a / 0800009a |
+
+  So the half-memory A/A pairs and the full s5 and s7 pairs are same-tree pairs, full s4 is not, and no comparator shares a tree with the R1 arms. The pre-sweep switches-off dry identity covered n32 seed 4 only, unpatched against patched. A later n16 dry check found identical cand-tl decisions on trees b9a0fbf4 and 617f1799 against cbaad4f8. It did not cover fde3879a, half memory or n32, and dry identity says nothing about engine behaviour. The E43 prediction-log cell (cand-tl on the new tree, n32 s4 full) was not in the fetched refs when this was written. No cand-tl cell on cbaad4f8 has been scored here.
+
+## R.4 Summary (claims limited to the numbers)
+
+At 32 devices and three seeds, removing all evidence preparation did not separate from COVEX on pooled recall and assistance gain under the registered bar at either memory size (differences +11, -3, +6 at full and +16, +38, +11 at half memory) and had higher alert attainment in all six cells. Replacing COVEX's preparation with a horizon rule that warms without valuation separated below COVEX at full memory (-17, -12, -16) and was lower in all three half-memory seeds without meeting the bar (-45, -44, -19). These results do not establish equivalence, compare against comparators from earlier code trees and rest on one repeat per seed as the noise measure.

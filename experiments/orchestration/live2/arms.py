@@ -887,6 +887,13 @@ for _k in R3_ARMS:
         raise RuntimeError("arms_v6r3 would shadow the registered arm %r" % (_k,))
 ARMS.update(R3_ARMS)
 
+# E45b: cand-tl with preparation tokens left out of the alert re-check's W. A new name, additively.
+from arms_v6e45 import E45_ARMS                                         # noqa: E402
+for _k in E45_ARMS:
+    if _k in ARMS:                                                      # pragma: no cover
+        raise RuntimeError("arms_v6e45 would shadow the registered arm %r" % (_k,))
+ARMS.update(E45_ARMS)
+
 
 def _register_v6_aliases() -> None:
     """Rungs 0, 1 and 4, which alias committed arms. Deferred into a function because the rung-0

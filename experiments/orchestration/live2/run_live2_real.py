@@ -237,7 +237,9 @@ _SWITCH_KEYS_ON_ONLY = ("live2_catchup_prefill_paced", "live2_catchup_prefill_bu
                          "live2_catchup_prefill_value",
                          # step 3 on F0 (D331): header record only; ON-only, so every other arm is unchanged
                          "live2_cf_protect_defer", "live2_cf_forfeit_admit", "live2_cf_resident_set",
-                         "live2_cf_harm_arrivals", "live2_cf_s2_netting")
+                         "live2_cf_harm_arrivals", "live2_cf_s2_netting",
+                         # E45b: header record only; ON-only
+                         "live2_alert_recheck_excludes_prep")
 
 
 def _switch_record(arm) -> Dict[str, bool]:

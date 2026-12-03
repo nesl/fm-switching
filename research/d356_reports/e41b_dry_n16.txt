@@ -1,0 +1,54 @@
+## cross-tree cand-tl identity, n16 (dry, forced qp)
+| s4 | acd297cc (recorded commit of s4 _qp_actionfix) | fce6601742d3bc34 (14397) | new tree fce6601742d3bc34 (14397) | rows identical True | counts identical True |
+| s4 | ee320174 (trees listed in its harness.json) | fce6601742d3bc34 (14397) | new tree fce6601742d3bc34 (14397) | rows identical True | counts identical True |
+| s5 | 625be4fb (s5 _qp_d356) | 22bda3e73f8d715d (12108) | new tree 22bda3e73f8d715d (12108) | rows identical True | counts identical True |
+| s7 | 0d0c9d4f (s7 _qp_d356) | 293c00cdbf6f7f0b (14169) | new tree 293c00cdbf6f7f0b (14169) | rows identical True | counts identical True |
+
+## Step 2b n16 s4 PLAN-OFF vs cand-tl forced qp
+rows 11386 14397 digests 76496cf34282c8c2 fce6601742d3bc34
+differing (committed key setwise) 7319 only planoff 2154 only candtl 5165 positional 14397
+first by t (0.1, 'release_piece', (), None, None) in candtl
+first positional idx 0 (6.2, 'release_monitor', ['opp0000000']) (0.1, 'release_piece', [])
+  session_MATERIALIZE 0 149
+  submitted_piece 0 149
+  session_KEEP_GPU_WARM 0 2466
+  touch_considered 0 2466
+  touch_refused_no_confirmed_prefix 0 2466
+  recall_CLOUD 452 431
+  recall_DEFER 7 16
+  recall_REJECT 37 58
+  submitted_monitor 10359 10707
+  state_decisions 0 66349
+  state_hold_back_enacted 0 -
+  la_arrival_evals 496 505
+  la_decision_changed_vs_isolated 59 75
+  book0b_pieces - 149
+  book0b_recalls 101 83
+  warm tokens 0 139031
+  budget spent 191.06317726586877 222.45832005488086 {} {}
+
+## Step 2b n16 s4 PLAN-OFF vs cand-tl no qp
+rows 11386 14398 digests abf51fa427ba037b 505f233eb87c7dec
+differing (committed key setwise) 7354 only planoff 2171 only candtl 5183 positional 14398
+first by t (0.1, 'release_piece', (), None, None) in candtl
+first positional idx 0 (6.2, 'release_monitor', ['opp0000000']) (0.1, 'release_piece', [])
+  session_MATERIALIZE 0 150
+  submitted_piece 0 150
+  session_KEEP_GPU_WARM 0 2466
+  touch_considered 0 2466
+  touch_refused_no_confirmed_prefix 0 2466
+  recall_CLOUD 452 431
+  recall_DEFER 7 16
+  recall_REJECT 37 58
+  submitted_monitor 10359 10689
+  state_decisions 0 66349
+  state_hold_back_enacted 0 -
+  la_arrival_evals 496 505
+  la_decision_changed_vs_isolated 59 75
+  book0b_pieces - 150
+  book0b_recalls 101 83
+  warm tokens 0 140055
+  budget spent 191.0620826783101 223.8546489172237 {} {}
+
+## addendum: s4 gpuB tree (cfbf7733 has the same orchestration b9a0fbf4 and live2 70188991 trees as 625be4fb)
+625be4fb tree, cand-tl n16 s4 forced qp: fce6601742d3bc34 (14397), rows and counts identical to the new tree and to the acd297cc and ee320174 trees. Dry decisions only; not a same-tree proof.
