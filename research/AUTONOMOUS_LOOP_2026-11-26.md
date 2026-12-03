@@ -2983,3 +2983,9 @@ H100: the 20:15:30 supervisor flag is its size check reading 0 B because coordin
 
 ### 2026-12-02 20:17 (host clock, system clock) USER: 'Option A': R2 (E42) SEEDS 5 AND 7 QUEUED, 4 CELLS (flash)
 mooncake-v3-slk050 and a fresh default mooncake-v3 (_rep tag) at n32 full memory, seeds 5 and 7, list research/d356_lists/review_8_e42_n32_s57.txt, AFTER E41b (review_5), same tree cbaad4f8. Reading: slack 0.5 gain minus same-seed _rep gain, per seed, with the seed-4 noise (1) quoted and the older default cells listed beside it; no further settings.
+
+### 2026-12-02 20:18 (host clock, system clock) H100: E42 SEEDS 5 AND 7 GATED LAST; 30 CELLS, 12 DONE, ETA ABOUT 23:25 (H100 relay)
+review_8 gated after review_5; origin/main 3b96f460; list sha16 89e491265a3e2953; gate identical both clones (172 lines, sha16 8f4b918e0646ffcc); CELLS 319 lines (sha16 304de39916acd240). Remaining order: R1 half (planoff s5, simplewarm s5 running, then s7 pair), predlog, A/A n16 x3, cmp n16 x3, planoff n16 x3, E42 s5/s7 x4. df 78 G, projected 70 to 71 G.
+
+### 2026-12-02 20:30 (host clock, system clock) H100 CELL 13 OF 30 VALID: r1-planoff n32 s5 HALF (H100 relay; scored when the seed's trio is complete)
+run_valid, digests_equal, SA OK; 8,509 requests (monitor 7,690 plus recall 819; no pieces), 1 error, no 400s, lateness p99 0.19 ms (max 95.8 ms); H100 counts cbd 98/193, robot_on_time 108, ss_on_time 570; 2ad4c1e9 on overnight-results-b. Queue B started planoff n32 s7 half 20:27:56 (flag live); A on simplewarm n32 s5 half; df 77 G; ETA about 23:25.
