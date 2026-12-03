@@ -185,3 +185,203 @@ For admitted recall and assistance queries, the median absolute error of the fir
 
 - Figure: A2_ttft_error_cdf.pdf, .pgf, .png, .rows.json (CDF of signed error, 9.5 pt Libertinus, no error bars; 28 points below -1 s and 20 above 2 s of 3,892 are outside the axis). Colour departs from the arm palette because the lines are query types of one arm (COVEX blue for recall, ink for assistance). The PGF was not test-compiled in the paper.
 - Scripts: a2.py, strata.py, alerts.py, fig.py. Data: a2_results.json, a2_summary.json, a2_strata.json, a2_alerts.json.
+
+
+## R3 additions (E43): one instrumented cand-tl cell, alert prediction and alert belief
+
+This section closes the A2 STOP on the alert predicted first-token time and the alert residency belief. The before-versus-after telemetry-correction STOP stays open (the tracker was dropped by the user and not built). **Register: observed counts over a full table of one cell (n32, seed 4, full memory, 40:40:20, 1,200 s, h100nvl GPU 3, engine model tag 32BI, engine prefix and multimodal caching on, so every time is a warm-engine time, not a cold prefill).** CPU-only analysis of committed files, read from origin/main 5ebd01204477f05c579f97e8c7aa4baa3fdb0863. Cell: `covex-v6-fair-final-cand-tl-predlog_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356`, run commit 5af72ce5.
+
+### Headline
+
+- **Admitted alerts (6,065 with a first token):** predicted against measured first-token time has a median absolute error of 0.071 s, 90th percentile 0.247 s, 99th 0.612 s, maximum 6.64 s. The median signed error is -0.007 s from wire time and +0.026 s from the decision instant. 62.0% are within 0.1 s and 98.4% within 0.5 s.
+- **Alert deadline:** all 6,070 admitted were predicted to meet. 5,452 (89.8%) returned the first token by the deadline. The met fraction falls from 98.9% when the prediction used under half of the remaining time to 57.2% when it used 90% or more. The test carries no margin.
+- **Alert residency belief:** median absolute difference from the engine's cached fraction 0.0067, 90th percentile 0.018, 99th 0.023, maximum 0.46. 7 of 6,065 differ by more than 256 tokens. **No alert decision reads this belief** (see below).
+- **Recall and assistance** reproduce the A2 picture: recall optimistic (148 of 185 slower than predicted, median absolute error 0.246 s), assistance centred (median signed -0.007 s, median absolute 0.110 s).
+- **Pre-registered score match is not met as written:** gain +96 against +91 and +93, difference 5 and 3, bound 2. The look at it (below) finds no sign of a logging effect, but one cell cannot show equivalence.
+- **No completion time is predicted anywhere:** the logger records a first-token prediction only, and decision.jsonl `predicted.ttft_s` and `completion_s` are null on all 23,180 rows. No completion error is reported.
+
+### Coverage
+
+11,815 rows in pred_log.jsonl.gz, 11,815 unique request_id, matched one to one with request.jsonl.gz and booking.jsonl.gz. kind, device_id, session_id, opportunity_id, decision_id, t_submit, est_tokens and booked_uncached agree on every row. Every row has an estimate and all five belief fields. The logged deadline_abs equals t_opportunity + deadline_s from outcomes.jsonl.gz on all 6,908 rows that have one (maximum difference 2e-13 s).
+
+| type (log kind) | rows | null fields and why | no first token (excluded from time error) | no engine usage block (excluded from belief) |
+|---|---|---|---|---|
+| alert (monitor) | 6,070 | session_id 6,070: alerts are not session sends | 5 (1 ReadError, 4 with no HTTP status) | 5 |
+| recall (recall, robo) | 185 | none | 0 | 0 |
+| assistance (recall, asst) | 653 | none | 0 | 1 (HTTP 200) |
+| touch | 4,625 | opportunity_id and deadline_abs: background work | 0 | 0 |
+| piece | 282 | opportunity_id and deadline_abs: background work | 0 | 0 |
+
+Not in the log: refused requests. 6,604 alerts were refused at release (release_infeasible_events) and never sent, so they have a prediction and no outcome. The errors below are for admitted alerts only, a population truncated by the admission test itself.
+
+### Does the logger record the value the coordinator used
+
+Line numbers on origin/main 5ebd0120, experiments/orchestration/live2/. The log dict `_pred_rows` is read only by its writer (coordinator.py:897).
+
+| quantity | value the decision reads | what the logger records | verdict |
+|---|---|---|---|
+| alert first-token estimate | release_recheck.py:231 (estimate) and :236 (`feasible`), called at coordinator.py:1474 with u from :1428; the decision read is `if not _rr["feasible"]` at coordinator.py:1484 | a recomputation at coordinator.py:2048-2054: same function, same u (copied at :1519), same `_w.total()` accessor before `on_submit`, same t | same inputs by code reading; not the same variable |
+| recall and assistance first-token estimate | the arrival gate: hybrid_arm.py:553-554, called at :427, read at :439 and :441; logged in la_decisions.jsonl.gz | the release-time recomputation, with the coordinator's W instead of the gate's in-flight queue | **not the decision value.** Use la_decisions |
+| touch and piece estimate | no deadline test reads it | analysis value | not a decision value |
+| recall residency belief | coordinator.py:1859-1861 (booked u) and the gate roster at :1227 | a second `p_cached_fraction` at :2152, recorded at :2156-2160 | equal: logged p_cached_tokens equals est_tokens - booked u on 185 of 185 (assistance 653 of 653) and equals the gate row's p_cached_tokens on 185 of 185 |
+| alert residency belief | none: alert u is `B.epg_prompt_tokens(n_new)`, the newly appended frames (coordinator.py:1428) | layer P pre-send shadow value | a diagnostic quantity; it does not enter the alert estimate |
+
+Checks on the data:
+- The D162 formula reproduces all 11,815 logged estimates exactly.
+- Alerts: 0 of 6,070 admitted rows have estimate > deadline_abs - t_submit (smallest margin 0.35 ms, 71 within 10 ms). All 6,604 refused events have estimate > remaining (smallest excess 0.29 ms), match the formula exactly, and none was sent.
+- The admitted alerts' re-check values are not saved, so equality cannot be compared row by row. The first-token drain runs from the backend I/O thread (procsplit.py:455-463), so a change of W between :1474 and :2048 is not excluded.
+- W rebuilt from request.jsonl (booked u of earlier requests still before first token) equals the logged value on 10,191 of 11,815 rows at the decision instant and on 11,271 at wire time. The logged value is never below the wire-time rebuild. This is consistent with W being read between the two instants. It is a plausibility check, with failed requests dropped from the rebuild at once.
+- Recall and assistance: u is identical to the gate's on 185 and 653 rows. The estimate is identical (to 2 us) on 105 and 244. Absolute difference median / p90 / max: recall 0.000 / 0.154 / 1.70 s, assistance 0.005 / 0.162 / 2.37 s. At release, 1 recall and 2 assistance rows had a logged estimate above the remaining time; these types have no release re-check in this arm.
+
+### (a) Predicted against measured first-token time, per type
+
+Predicted: logged est_first_token_s = 0.06780 + 0.00018243 u + 0.00015358 U. Measured: t_first_token - request t_submit (wire time), the A2 definition. Error: measured - predicted. Percentiles by numpy linear interpolation. The "slower" column counts measured above predicted.
+
+| type | n | predicted median s | measured median s | abs err median | p90 | p99 | max | mean abs | signed median | signed mean | slower / faster | within 0.1 / 0.25 / 0.5 s | within factor 2 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| alert | 6,065 | 0.445 | 0.420 | 0.071 | 0.247 | 0.612 | 6.64 | 0.119 | -0.007 | +0.013 | 2,876 / 3,189 | .620 / .903 / .984 | .956 |
+| recall (release estimate) | 185 | 0.818 | 1.015 | 0.252 | 0.903 | 1.753 | 1.83 | 0.372 | +0.200 | +0.234 | 149 / 36 | .254 / .497 / .751 | .908 |
+| assistance (release estimate) | 653 | 0.663 | 0.599 | 0.099 | 0.467 | 1.544 | 5.37 | 0.205 | -0.039 | -0.059 | 231 / 422 | .504 / .779 / .911 | .904 |
+| touch | 4,625 | 0.629 | 0.538 | 0.153 | 0.851 | 2.176 | 6.43 | 0.319 | -0.043 | -0.086 | 1,821 / 2,804 | .382 / .650 / .822 | .856 |
+| piece | 282 | 0.893 | 1.160 | 0.332 | 1.327 | 6.172 | 7.02 | 0.652 | +0.244 | +0.362 | 194 / 88 | .177 / .369 / .624 | .826 |
+
+Signed error quantiles (s), percentiles 1 / 5 / 25 / 50 / 75 / 95 / 99: alert -0.378 / -0.235 / -0.076 / -0.007 / +0.065 / +0.264 / +0.591; recall -1.110 / -0.541 / +0.024 / +0.200 / +0.418 / +1.121 / +1.753; assistance -1.252 / -0.578 / -0.150 / -0.039 / +0.043 / +0.306 / +1.328; touch -1.894 / -1.069 / -0.207 / -0.043 / +0.089 / +0.604 / +1.652; piece -2.740 / -0.681 / -0.054 / +0.244 / +0.575 / +1.692 / +6.172.
+
+Recall and assistance with the **decision value** (gate estimate, as A2):
+
+| type | n | abs err median | p90 | p99 | max | mean abs | signed median | slower / faster | from the evaluation instant: median / p90 / p99 |
+|---|---|---|---|---|---|---|---|---|---|
+| recall | 185 | 0.246 | 0.898 | 1.772 | 2.41 | 0.376 | +0.198 | 148 / 37 | 0.285 / 0.948 / 1.824 |
+| assistance | 653 | 0.110 | 0.468 | 1.546 | 5.37 | 0.212 | -0.007 | 302 / 351 | 0.117 / 0.468 / 1.552 |
+
+Sensitivity, measured from the decision instant (pred_log t_submit, which the deadline test uses; wire delay median 39 ms, p99 157 ms, max 3.2 s), median / p90 / p99 abs error and signed median: alert 0.077 / 0.253 / 0.697, +0.026; recall 0.291 / 0.995 / 1.793, +0.238; assistance 0.097 / 0.449 / 1.531, -0.006; touch 0.149 / 0.839 / 2.162, +0.005; piece 0.365 / 1.824 / 6.246, +0.290.
+
+By 300 s window, alert median abs error 0.064, 0.069, 0.075, 0.078 s; recall 0.174, 0.276, 0.344, 0.268 s (40 to 54 rows each); assistance 0.072, 0.103, 0.107, 0.111 s.
+
+### Calibration of the first-token prediction
+
+The prediction is a point value, so calibration is measured against predicted bins and against the deadline.
+
+Alert, ten equal-count bins by predicted time (about 607 rows each):
+
+| predicted median s | measured median s | predicted mean | measured mean | measured p90 | share slower |
+|---|---|---|---|---|---|
+| 0.195 | 0.182 | 0.172 | 0.196 | 0.266 | .702 |
+| 0.254 | 0.242 | 0.249 | 0.264 | 0.357 | .468 |
+| 0.312 | 0.301 | 0.311 | 0.345 | 0.482 | .465 |
+| 0.364 | 0.352 | 0.364 | 0.382 | 0.540 | .453 |
+| 0.416 | 0.401 | 0.418 | 0.427 | 0.600 | .415 |
+| 0.474 | 0.478 | 0.475 | 0.505 | 0.691 | .495 |
+| 0.533 | 0.517 | 0.536 | 0.550 | 0.723 | .454 |
+| 0.604 | 0.591 | 0.605 | 0.616 | 0.803 | .454 |
+| 0.689 | 0.681 | 0.693 | 0.690 | 0.906 | .452 |
+| 0.812 | 0.740 | 0.818 | 0.794 | 1.023 | .384 |
+
+The lowest bin is slower than predicted in 70% of rows. Least-squares fit measured = a + b predicted (b, a): alert 0.93, 0.046; recall 1.09, 0.146; assistance 0.63, 0.211; touch 0.80, 0.092; piece 1.05, 0.291. Rank correlation: alert .79, recall .80, assistance .68, touch .77, piece .69.
+
+Recall, five bins (37 rows each), predicted median to measured median (share slower): 0.29 to 0.40 (.84), 0.60 to 0.83 (.86), 0.82 to 1.01 (.78), 1.12 to 1.46 (.89), 1.89 to 2.02 (.65). Assistance (about 131 each): 0.37 to 0.33 (.34), 0.54 to 0.52 (.44), 0.66 to 0.62 (.41), 0.83 to 0.74 (.33), 1.14 to 0.89 (.25).
+
+Deadline calibration, met / n by (logged estimate / time remaining at the decision instant):
+
+| ratio | alert | recall | assistance |
+|---|---|---|---|
+| under 0.25 | 590/593 (99.5%) | 77/77 | 140/140 |
+| 0.25 to 0.5 | 1,952/1,978 (98.7%) | 70/70 | 399/401 |
+| 0.5 to 0.75 | 1,922/2,065 (93.1%) | 22/26 | 74/81 |
+| 0.75 to 0.9 | 667/873 (76.4%) | 5/9 | 14/16 |
+| 0.9 to 1.0 | 321/561 (57.2%) | 0/2 | 11/13 |
+| above 1.0 | none (refused) | 0/1 | 2/2 |
+
+Deadline totals: alert 5,452 of 6,070 met (89.8%), 5 with no first token, median miss 0.105 s past the deadline; recall 174 of 185 (94.1%), median miss 0.40 s; assistance 640 of 653 (98.0%), median miss 0.56 s. The scorer's on_time agrees with the first-token test on every recall and assistance row, and differs on 1 alert (5,453 against 5,452).
+
+### (b) Residency belief against engine cached fraction, per type
+
+b = logged p_cached_tokens / p_prompt_tokens. f = engine cached_tokens / prompt_tokens. Engine prompt minus belief prompt, median tokens: alert 0, recall +87, assistance +3, touch -360, piece -20, so only the alert comparison shares a denominator exactly. Token error is |believed cached - engine cached|.
+
+| type | n | abs err median | p90 | p99 | max | mean signed (b - f) | b above f by > 0.01 / below | within 0.01 / 0.05 | token err median | p90 | p99 | rows > 256 tokens | mean b / mean f |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| alert | 6,065 | 0.0067 | 0.0185 | 0.0230 | 0.463 | +0.0081 | 2,150 / 4 | .645 / .999 | 32 | 32 | 32 | 7 | .780 / .772 |
+| recall | 185 | 0.0062 | 0.0188 | 0.303 | 0.429 | +0.0050 | 35 / 10 | .757 / .941 | 16 | 128 | 5,016 | 18 | .829 / .824 |
+| assistance | 652 | 0.0000 | 0.0000 | 0.0000 | 0.225 | -0.0003 | 0 / 1 | .998 / .998 | 0 | 0 | 0 | 0 | .000 / .000 |
+| touch | 4,625 | 0.0006 | 0.0008 | 0.035 | 0.129 | -0.0011 | 0 / 88 | .981 / .998 | 352 | 400 | 432 | 4,547 | .998 / .999 |
+| piece | 282 | 0.0014 | 0.102 | 0.728 | 0.947 | +0.0084 | 27 / 20 | .833 / .883 | 0 | 1,102 | 12,092 | 43 | .403 / .394 |
+
+- Assistance is zero on both sides on all but one row by construction of single-shot requests. It is not evidence of accuracy.
+- The touch token error mostly follows the 360-token prompt definition gap and should not be read as a cache error.
+- Alert strata: engine f < 0.5 (722 rows) median 0.000, p90 0.007, max 0.46, and 25 of them were believed at or above 0.5. f >= 0.5 (5,343) median 0.0072, p90 0.018, max 0.074. b < 0.9 (3,497) median 0.012, p90 0.018; b >= 0.9 (2,568) median 0.0055, maximum 0.0078. Believed zero on 638, engine zero on 637.
+- Recall strata: b < 0.9 (71) median 0.0065, p90 0.092; b >= 0.9 (114) median 0.0060, p90 0.011, maximum 0.019. 7 of 185 rows differ by more than 0.1.
+- Piece belief is the weakest: 11 of 153 engine-cold rows were believed at or above 0.5, and 7 of 129 the reverse.
+
+Alert belief calibration (bin of b: n, mean b, mean f): 0: 638, .000, .001; (0, .25): 8, .199, .203; .25 to .5: 51, .385, .376; .5 to .75: 230, .633, .622; .75 to .85: 1,134, .800, .783; .85 to .9: 1,436, .879, .869; .9 to .95: 2,174, .929, .923; .95 and above: 394, .951, .947. The belief sits 0.005 to 0.017 above the engine in the bins from 0.25 up. Recall bins are similar with fewer rows, except 0.5 to 0.75 (7 rows, .633 against .686); 0.95 and above: 78, .980, .974.
+
+Booked uncached u against engine uncached (prompt - cached), medians in tokens: alert 380 against 374 (p90 abs difference 14; cell sums 3,418,748 against 3,437,788), so the alert time error does not come from u. Recall 915 against 1,024 (median difference +103, which the model prices at about 0.019 s, small beside the +0.20 s bias). Assistance 1,166 against 1,169. Touch 15 against 3 (sums 69,375 against 26,807). Piece 1,034 against 1,006 (p90 abs difference 1,079). For alerts the layer P belief would have given u = 346 at the median, 32 below the engine.
+
+### Mechanism verification (logging run, no causal claim)
+
+Steps 0, 2 (dry), 2b (dry), 3 (dry) and 4 were drafted in r3_prep.md before the run. The live record:
+
+| step | outcome |
+|---|---|
+| 0 invalidators | Sidecar written and committed (ca8c5097): yes. Switch changes a decision: dry digests identical (below). Tree differs from the reference: yes, 9f288366 to 5af72ce5 adds the logger blocks, new arm files and a copy-retry in share_admission.WTracker.items; offline identity of cand-tl is recorded in r1_planner_vs_warm.md section 4. Score within A/A noise: **not met** (see score look). Lateness p99 0.194 ms against 0.194 (qp) and 0.201 (A/A); epoch decision time p50 / p99 5.16 / 8.20 ms against 5.26 / 7.80 and 5.68 / 8.33; epoch overruns 0 in all three; errors 1 against 2 and 1 |
+| 1 chain | none tested |
+| 2 quantities, live | alert estimate 0.080 to 0.944 s, 2,200 distinct values, read at release_recheck.py:231-236 and coordinator.py:1484 (the logged copy is analysis only). Alert belief 127 distinct values, read by no decision. Recall estimate 0.10 to 2.93 s (184 distinct), assistance 0.11 to 2.82 s (623), both analysis copies; decision values at hybrid_arm.py:439. Recall belief read at coordinator.py:1861 |
+| 2b switch reaches no decision | dry only (review_dry_proofs.txt, not re-run here): cand-tl and predlog digests identical without qp (08b7933efa1a6b92) and with forced qp (52ecd30c3fcd850b), counts and arm stats identical. Dry digests depend on the interpreter (r1 report). Live logs differ by timing, so no live diff |
+| 3 traced unit, live | below |
+| 4 negative control | the committed cand-tl cells (qp and qp_aa) contain no pred_log.jsonl.gz. No live decision comparison is possible |
+| 5 alternative explanations | not applicable to a logging run. Measured time includes upload, server scheduling and cache effects that the first-token model omits |
+
+Traced unit, alert r14, device dash010, first admitted alert with a non-empty queue: prompt 2,070 tokens (KV bytes are not logged), booked u = 380, queued ahead U = 1,056. Predicted 0.067798 + 0.000182431 x 380 + 0.000153581 x 1,056 = 0.2993 s. Decision instant 6.310 s, deadline 7.235 s, remaining 0.925 s: admitted. Wire time 6.3146 s, first token 6.5791 s: measured 0.2645 s, met. Belief 1,728 of 2,070 (0.835), engine 1,696 of 2,070 (0.819). No accelerator budget refusal and no KV figure bound it; the feasibility test passed. Quality score is not part of this unit. Same device at 4.91 s, refused: u = 1,056, U = 5,461, predicted 1.099 s against 0.825 s remaining.
+
+### Pre-registered score match: not met as written
+
+| cell | run commit | pooled | gain (floor 441) | robot of 242 | SS of 712 | alert attainment |
+|---|---|---|---|---|---|---|
+| predlog | 5af72ce5 | 537 | +96 | 127 | 410 | .209 |
+| cand-tl qp | 9f288366 | 532 | +91 | 121 | 411 | .212 |
+| cand-tl qp_aa | 920c90e1 | 534 | +93 | 120 | 414 | .234 |
+
+All three valid (err none, run_valid, digests_equal, harness env OK). r3_prep.md required a match within the A/A difference of 2. The differences are 5 and 3. The look it asked for: per-question flips over 812 common questions are 23 up / 15 down against qp (95% bootstrap CI of the net, -4 to +20), 25 / 20 against qp_aa (-8 to +18), and 20 / 23 between qp and qp_aa (-16 to +10). These unit sums cover questions with a row in both cells, so their net (+8, +5, -3) is not the pooled difference. Logging churn is of the same size as repeat churn, both intervals include zero, and lateness and epoch time match. The A/A bound of 2 comes from one repeat pair (other seeds' full-memory pairs 0 and 2, half-memory 13, 4 and 7). No logging effect is indicated and none is excluded. The robot count is 6 and 7 above the two references. The registered criterion is reported as failed, not relaxed.
+
+### Results consistency check
+
+1. Cross-check:
+
+| quantity | this run | prior | source | ratio | agree |
+|---|---|---|---|---|---|
+| recall abs err median / p90 (gate) | 0.246 / 0.898 | 0.311 / 1.016 | A2 n32 s4 | 0.79 / 0.88 | agree |
+| recall signed median; slower share | +0.198; 80% | +0.206; 79% | A2 n32 s4 | 0.96 | agree |
+| recall p99 | 1.772 | 3.373 | A2 n32 s4 | 0.53 | agree (within 2x) |
+| assistance abs err median / p90 / signed median | 0.110 / 0.468 / -0.007 | 0.111 / 0.529 / +0.000 | A2 n32 s4 | 0.99 / 0.88 | agree |
+| recall belief median / p90 | 0.0062 / 0.0188 | 0.0063 / 0.0174 | A2 n32 s4 | 0.98 / 1.08 | agree |
+| recall belief p99 | 0.303 | 0.116 (s4); 0.43 pooled, 0.86 s7 | A2 | 2.6 | **disagree with the same seed**: set by the three largest of 185 rows (0.43, 0.32 and 0.30, at 311.5, 283.9 and 299.2 s). qp has 3 rows above 0.1, qp_aa 2, this cell 7. Inside A2's seed range. Cause of those rows not traced |
+| alert met fraction; admitted | .898; 6,070 | .901; 6,123 (A2 s4), .908 pooled | A2 | 1.00 | agree |
+| alert measured first-token median | 0.420 | 0.421 | A2 s4 | 1.00 | agree |
+| alerts refused | 6,604 | 6,442 (qp), 5,615 (qp_aa) | cells | 1.03 / 1.18 | agree |
+| gain | +96 | +91, +93 | r3_prep.md | 1.05 / 1.03 | within 2x, **fails the registered bound of 2** |
+| first-token mean abs error, alert | 0.119 | 0.059 (fit rows), 0.064 (held-out seed 5), warm | cost_model_gate_d162.json | 2.0 / 1.9 | **disagree** against the fit rows |
+| same, recall / assistance (gate) | 0.376 / 0.212 | 0.059 | same | 6.4 / 3.6 | **disagree**, as A2 found |
+
+Alerts have no prior per-request prediction error. The D162 figures come from earlier cells, other populations and mostly short warm requests; that this explains the gap is UNVERIFIED. The offline figure should not be quoted as online accuracy.
+
+2. Plausibility: median (u + U) / measured time is 5.2k (alert), 4.4k (recall), 5.8k (assistance) tok/s against 5,600 tok/s cold prefill cited in d162_price.py. 1.9% of alerts and 8.1% of assistance exceed 11,200, as in A2, because U counts a request's whole uncached work until its first token. A request's own engine uncached count over its time never exceeds 11,200 tok/s in any type.
+3. Distribution: quantiles and extremes above. Predictions vary (2,200 distinct alert values). Assistance belief is a constant zero by construction and touch belief is nearly constant (15 values, about 0.998). The recall and piece belief medians hide long tails, which are reported.
+4. Definitions: as stated in (a) and (b). Types by log kind and device prefix; the log's `recall` kind holds both recall and assistance. The belief denominator is the logged p_prompt_tokens, which for recall equals est_tokens, so it matches A2's b.
+5. Claim linkage: research/CLAIMS.md has no entry on prediction, belief or admission. Bears on paper sections 3.3 (Eq. 2), 4.3 and 4.5. It supports usable accuracy of the alert estimate and belief, shows that admitted alerts near the limit often miss, and qualifies sections 4.3 and 4.5: **the alert first-token estimate does not use the residency belief** (u is the newly appended frames).
+6. Proxy: the belief is a shadow of the engine cache, compared directly with the engine's own report. booked u as predicted uncached work is checked against engine uncached above. mm_gate reads FAIL in this cell (multimodal cache hits; "SS timing column not usable"), as in other cells, so the assistance time rows carry that flag.
+7. Control: the same script applied to the committed qp cell reproduces A2's n32 s4 numbers (recall 0.311 / 1.016 / 3.373, signed +0.206, 145 / 38; assistance 0.111 / 0.529 / 1.295; recall belief 0.0063 / 0.0174 / 0.116; alerts 5,519 of 6,123, median 0.421). la_decisions rows equal arm_stats la_arrival_evals (974), summed estimate within 1 ms, formula within 0.5 us. No null is claimed, so Rule 2 does not apply.
+
+### Limits
+
+- One cell, one seed, one fleet size, full memory, one host. No variance across seeds or conditions; n16 and half memory are not covered.
+- Admitted requests only. Nothing shows whether a refused or deferred request would have missed.
+- Recall has 185 rows; its p99 rests on two or three rows.
+- The alert logged estimate is a recomputation of the re-check value (see above).
+- Before-versus-after correction is still not measured.
+
+### Paper-ready sentences (one instrumented run)
+
+In one instrumented run with 32 devices, the predicted first-token time of admitted alert queries has a median absolute error of 0.07 s (90th percentile 0.25 s), and 89.8% return the first token before the deadline: 98.9% when the prediction used less than half of the remaining time and 57% when it used 90% or more. The residency belief logged for alerts differs from the cached fraction that the engine reports by a median of 0.007 (99th percentile 0.023); the alert admission estimate itself prices the newly appended frames and does not read this belief.
+
+### Files
+
+Scripts and data (scratch): r3.py, r3b.py (scores, flips, lateness), r3c.py (recall belief tail), r3d.py (W rebuild), r3_results.json. Commands: `python3 -I scripts/<name>.py` from the a2r3 folder after extracting the three cells (predlog, qp, qp_aa) with `git archive origin/main` into data/ (the extract was deleted after the run to save disk). block_score.py is research/d356_reports/block_score_v2.py from origin/main. The W-rebuild entry `W_reconstruction` inside r3_results.json is superseded by r3d.py (it left failed requests in the queue for ever).
