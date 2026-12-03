@@ -298,3 +298,129 @@ Confidence: ESTABLISHED (code); the dry-proof digest is quoted.
 - My split of the same ratio by outcome kind (observed, not an explanation; PARTIAL): n32 monitor rows hit .192/.178/.149 (n16: .876/.886/.886); recall rows .000/.000/.052 on 89/78/92 rows (n16 .234/.164/.121). n32 s4 counts: session_KEEP_GPU_WARM 1918, session_OFFLOAD_TO_HOST 898, recall_CLOUD 89, recall_REJECT 865. Pool slots N = 4 (a1_baselines.md:18). No causal test exists.
 
 Confidence: ESTABLISHED (source and headers); NOT ESTABLISHED (cause of the 0.17).
+
+## Follow-ups (2026-12-03)
+
+Read-only audit. No run, no GPU, no project code executed; committed files were parsed with plain `git show` plus small scripts. Refs: origin/main 2b9d21e0, origin/figs-v416-appendix ab26f998, origin/live-experiment-d356, origin/param-sweeps 62d3ac3e. `L` = `experiments/orchestration/live2`. `RUNS` = `results/orchestration/live2/frozen_test/runs`. Line numbers are origin/main unless a ref is given. "cand-tl" = `covex-v6-fair-final-cand-tl` (full COVEX).
+
+### 1. The 1,200 GPU-second budget
+
+**Same value and same refusal rule for cand-tl: YES. Same price per request as the baselines: NO. Confidence HIGH.**
+
+- Value: an explicit coordinator input, default `window_s x 1.0` = 1,200 for a 1,200 s run, identical for every arm (`L/coordinator.py:519-528`; `--gpu-budget-s` default None, `L/run_live2_real.py:188`). All 59 COVEX-family cells read carry `budget_gpu_s` 1200.0.
+- Meaning: cumulative per run, priced GPU-seconds, no refill (`experiments/orchestration/baselines/interface.py:508-530`: admit if `spent + cost <= budget`).
+- Consumers: alerts ("monitor", `L/coordinator.py:1559-1565`), warm pieces ("build", :1800-1806), touch (:1721-1727), recall AND assistance through `_submit_recall` (:1983-1994). Example, cand-tl n20 s4 spent by path: monitor 794.8, recall 110.3, build 41.3, touch 3.7. n32 s4: monitor 619.0, recall 181.3, build 128.1, touch 12.5.
+- Price: arms declaring `live2_d162_pricing` are charged 0.00018243 s per predicted UNCACHED token, no intercept or queue term (`L/d162_price.py`, ruled "uncached-only"; sites `L/coordinator.py:1471-1477, 1718-1720, 1783-1799, 1919-1920`). cand-tl, + Evidence (fair-final) and the eager-warming arm declare it (`L/arms_v6c5.py:53-54`). Base and B7 do not, and are charged the table price (`C.PREFILL_TOK_S["32BI"]`, `C.episodic_gpu_s`, `C.recall_gpu_s`).
+
+**Does COVEX reach it in any reported cell: NO for cand-tl. Confidence HIGH.** All 40 cand-tl cells and the 1 cand-tl-predlog cell behind the panels have no budget refusal (empty `budget_log.refusals_by_path` and/or no `budget_refusal*` count). No cell was unreadable.
+
+| cell group (cand-tl) | spent, GPU-s | budget refusals |
+|---|---|---|
+| teaser / n20 L3 (s4, s5, s7) | 950.1, 945.5, 954.8 | 0 |
+| scaling n16 L3 | 933.7, 930.0, 929.9 | 0 |
+| scaling n24 | 933.6 to 941.9 | 0 |
+| scaling n32 full memory | 940.9, 953.8, 954.0 | 0 |
+| deadline sweep n16 L1.5 / 2.5 / 4 / 5 | 922.2 to 945.5 | 0 |
+| n32 half memory | 923.6, 949.7, 972.8 (maximum of any cand-tl cell) | 0 |
+| n16 half memory | 845.3, 878.5, 865.2 | 0 (the s7 cell, tag `_qp` without `_d356`, has no `budget_log`; total from `budget_spent_gpu_s`, no budget refusal in counts) |
+| outage n20 (outage / no outage; s4, s7) | 759.1 / 792.9, 740.3 / 794.5 | 0 |
+| testbed, 6 realnet cand-tl cells (live and twin) | 912.8 to 942.5 | 0 |
+| predlog n32 s4 | 952.9 | 0 |
+
+`touch_refused_guard` counts in some cells are guard refusals, not budget refusals (no `touch_refused_budget`).
+
+**Other plotted arms (needed to read the comparison):**
+
+| group | spent | budget refusals |
+|---|---|---|
+| Base n32 full (Fig7_a) s4 / s5 / s7 | 1200.0 (s4) | monitor 859 + recall 13; monitor 419 + recall 8; monitor 25. First at 1181 to 1199 s |
+| Base n32 half | 1178.1 to 1188.1 | 0 |
+| + Evidence n32 full / half | 874.9 to 919.0 / 672.2 to 685.1 | 0 |
+| eager warming n32 full / half | 866.9, 942.3, 1144.8 / 552.2, 554.8, 703.4 | 0 |
+| B7 n20 s4 (teaser) | alerts charged 13,326 of 15,673 | monitor 12,221 + recall 83 refusal events; first at 1022.65 s |
+| B7 n32 s4 / s5 / s7 (AppC_all_a) | alerts charged 13,168 / 13,636 / 13,870 of about 25,500 | monitor 64,235 / 61,862 / 60,449; recall 370 / 355 / 346; first monitor refusal at 628.8 / 647.5 / 660.4 s |
+
+So the budget never binds COVEX but does bind B7 heavily (from about half-way through the n32 runs) and Base late in n32 full memory. Refusal counts are events (a refused alert can be re-offered and refused again), not distinct queries. Not checked here: budget state of the other baselines (LLF, cascade, Mooncake).
+
+**What happens to a refused query. Confidence HIGH.**
+
+- Recall and assistance (`L/coordinator.py:1983-1992`): final. Opportunity state "declined", answer `DEVICE-on-refusal`, served by device at time t. Build/touch refusal returns without sending; no query is answered or declined by it.
+- Alert (:1559-1564): the refusal is counted and the function returns; the instant stays open. The device had already answered locally. If never sent, `_expire` (from :2883) marks it late, `NOT-TAKEN`, served by device, `on_time` False. Unsent B-arm rows checked: `t_delivered` null, `within_L` false, no `cloud_payload`, `presented` true.
+- Scorer, recall: `L/scorer/score.py:860-871` (`_standing_by_deadline`: cloud if delivered within L, else the device answer if the device is within L, else a miss); headline read by `experiments/analysis/episodic/episodic_lib.py:89-97` (`robot_correct_in_time`).
+- Scorer, assistance: `experiments/analysis/episodic/episodic_lib.py:195-229` (`ss_correct_in_time`: with no cloud delivery the device correctness counts, with no device latency check).
+- Scorer, alert: `experiments/analysis/canon/canon.py:85-146` (`dash_attainment`: only an on-time cloud answer counts as served; otherwise the device value is used for correctness). Pooled gain (`figdata.cell_core`) excludes alerts.
+
+### 2. "Displaced loss scaled by expected correctness advantage" in cand-tl
+
+**No such factor on any displaced query's loss, in the state planner, the harm sum or admission. Confidence HIGH for the code path, MEDIUM for "nothing anywhere at run time".**
+
+- Chain: `L/arms_v6cfr3.py:832` to `L/arms_final_ladder.py:475` (`make_rung3`), class = planner feed + alert recheck + deficit feed over `V6StateFinal` / `C5.V6StateUoC5AttrArm` over `V6StateArm`, whose rules base is `HybridArm` config `hybrid-F-lhreq-noc3`.
+- Harm sum: `L/v5/cf_objective.py:809` (`harm_warm_from_queue_delay`), `option_value` :661-680 returns `weight * p`; accuracy arguments are passed by `L/arms_v6state.py:662-700` but not used.
+- Gain: `L/v5/cf_planner.py:679-682` `w * p_question * (p_warm - p_cold) - harm`, comment "NO ACCURACY FACTOR (D177 (1))". `accuracy` is only recorded (`accuracy_enters_value: False`). KEEP / HOLD_BACK / deviate: :728, :743, :772.
+- Margin: `MARGIN_CF / A_D2_DEV` (0.16456 / 0.250, then times w_d) uses the cloud accuracy constant as a unit conversion of the bar. It does not multiply any displaced query's loss, but it is an accuracy constant inside a decision threshold, so "no accuracy number anywhere" would be too strong.
+- Recall/assistance admission: `L/hybrid/hybrid_arm.py:411-442` plus load-aware estimate: over-limit test, then estimate against slack. No value or harm term. `c3_value_reader` is False (`L/hybrid/hybrid_arm.py:951` config, :192 default).
+- Alert release re-check and load-aware arrival: feasibility only. `live2_value_aware_admission` False and `live2_catchup_prefill` False in the cand-tl cell headers. Share admission is carried only by the shares arms, not this chain (`L/coordinator.py:394`; `L/arms_v6rr.py` description "share_admission OFF").
+- Deficit weight w_d: from on-time CLOUD answer shortfalls, no accuracy table (`L/deficit_feed.py:175`, `L/arms_v6fairfeed.py:352`). It is the first sort key (`L/arms_v6fairfeed.py:154-190`; live `order_key_resolved` 96,725 at n20 s4).
+- **Where an accuracy-advantage number does enter ordering:** `L/hybrid/hybrid_arm.py:502-508`, `idx = value / max(slack, 0.1) / max(work, 1e-3)`, third sort key after (-w_d, not risk). `value` (:89-110, :405, :495-496) is cloud-minus-device accuracy: a mix-weighted constant for recall, a per-dataset difference for assistance, 0.090 for alerts. It scales the CANDIDATE's own order key, never another query's loss. All alerts share one value, so it cancels among alerts, and the C5 cap holds only alerts while keeping every recall item (`_cap_dashcam_only`). It can change relative order among recall and assistance sends emitted in the same decision epoch (`L/coordinator.py:1328` iterates that list). Whether that ever changed an outcome: NOT ESTABLISHED.
+- Drift: for all cand-tl cells, the arm, planner, objective, cost, margin, hybrid, deficit, load-aware, recheck and price files at each cell's header commit are byte-identical to origin/main. `coordinator.py` differs; on lines mentioning accuracy, horizon, budget, price, over-limit or share admission, 37 of 38 commits are identical and the one older commit only lacks the `budget_log` recording and related lines.
+- A static read cannot exclude: runtime attribute or method overrides beyond those traced; effects through w_d or engine state; and there is no per-decision value log or with/without decision diff for the ordering factor.
+
+Appendix wording consequence: as written ("loss of a displaced query scaled by its expected correctness advantage") it does not describe the evaluated cand-tl.
+
+### 3. The 120 s horizon and next-query arrival
+
+**cand-tl: `HORIZON_WARM_CAP_S` = 120 s is computed and logged, read by no decision. Confidence HIGH.**
+
+- `L/v5/cf_cost.py:126`. cand-tl's planner computes `horizon_s` at `L/v5/cf_planner.py:672` and puts it only in candidate detail / trace (:689, :786-787); the gain at :680-682 does not take it. `:175` is a description string.
+- Other readers: `arms_v6cfstep3.py` (:109, :201, :235, :343-377; separate arm factories, `L/arms_v6cfr3.py:862`); `cf_forfeit.py` (imported only by cfstep3, :34); `catchup_value.py:136,158` (reached only through catch-up switches, `L/catchup_prefill.py:193,312`; cand-tl catch-up False); `future_horizon.py` (receives the cap from those callers); `arms_v6r1.py:60` (E41 arms, below). None is in the cand-tl chain.
+- Their record agrees: `origin/param-sweeps:research/study_param_sweeps_kappa_planner.md` lines 12-15 and 145-159 report a dry proof with caps 0, 60, 120, 240 s giving the identical decision digest `52ecd30c3fcd850b` over 18,018 rows, classed ABSENT (cited as theirs; not re-run).
+
+**The eager-warming comparator in Fig 7a DOES read the cap in a decision. Confidence HIGH.** `L/arms_v6r1.py:42-66` (`horizon_candidates`, replaces `_candidates`): a robot session with unbuilt tail is a warm candidate only if `max(last_question + gap - now, 0) <= 120 s`. In the 6 plotted cells it was live: n32 full s4 `r1_horizon_candidates` 88,129 vs `r1_beyond_horizon` 2,952; half s4 16,701 vs 279 (s5, s7 likewise non-zero). So "the 120 s horizon is only logged" must not be said of that arm.
+
+**Next-query arrival in cand-tl's benefit: YES, through `p_question`. Confidence HIGH.**
+
+- Gap estimate: causal EWMA of inter-question gaps, `new = 0.3 * gap + 0.7 * old`, first observed gap initialises it (`L/arms_v5rules2.py:428-445`, :444).
+- `p_question = min(elapsed since last question / gap, 1)` (`L/arms_v6state.py:742-761`); no estimate means the state candidate is skipped (:754, :798). It multiplies the on-time-probability gain (`L/v5/cf_planner.py:682`).
+- The predicted next-question TIME otherwise only feeds the recorded `horizon_s`. It is an elapsed-fraction proxy, not a probability fitted to arrivals.
+
+### 4. Over-length threshold, B7 alerts, eager warming and `_qp`
+
+**Threshold is 32,768 tokens only in full-memory cells; it is 31,472 in half-memory cells. Confidence HIGH.**
+
+- Rule: reject if `readiness_tokens > CL.limit_tokens()` (strictly greater), recall/assistance only (`L/hybrid/hybrid_arm.py:428-438`).
+- Limit = the LAST `--max-model-len` in the server argv (`L/context_limit.py:15-27, 68-104`). Cell headers `context_limit.context_limit_tokens`: full 32,768; half 31,472 (second flag appended).
+- Applies to the covex-v6 arms (`L/arm_names_v6.py:39, 158-165`), including cand-tl and the eager arm; counter `over_limit_infeasible` at n32 s4/s5/s7 is 0 / 1 / 18 in both full and half (largest 34,051 and 52,861 tokens). B7 and Mooncake carry no such counter.
+- Base paper text should say "the server's configured context limit (32,768; 31,472 in the half-memory condition)".
+
+**"EDF + feasibility (B7) sends every alert frame to the cloud": TRUE of the policy's request, FALSE of what was sent. Confidence HIGH.**
+
+- Policy: every stream marked "cloud" every epoch (`experiments/orchestration/baselines/constructed.py:163-194`, :192-193); recall is CLOUD / DEFER / REJECT by estimate against slack.
+- Executed: the 1,200 GPU-s budget stops it. Alerts charged: n20 s4 13,326 of 15,673 (s5 13,665, s7 13,970 charges); n32 s4/s5/s7 13,168 of 25,485, 13,636 of 25,513, 13,870 of 25,469. Outcome rows with a delivered cloud answer are fewer still (n20 s4 7,730; n32 12,553 / 12,606 / 12,541).
+- Safe wording: "B7 requests the cloud for every alert frame; the shared GPU budget then refuses the rest once exhausted."
+
+**Eager warming uses uplink question priority, like full COVEX: YES. Confidence HIGH.** Headers of all 6 `covex-v6-fair-final-r1-simplewarm` cells in `Fig7_a.rows.json` (n32, s4/s5/s7, full and half) have `uplink_question_priority: true`; so do all 6 cand-tl cells. The Base, + Evidence and Mooncake cells in the same panel have no such header field and no `_qp` tag. So the eager arm vs COVEX contrast is matched on `_qp`; COVEX vs + Evidence is not (`_qp` changes together with the planner).
+
+### 5. What the testbed link emulates
+
+**A constant added one-way delay on the uplink, applied in the client software; no tc/netem, no Mininet-WiFi, no rate cap, loss or jitter. Confidence HIGH.**
+
+- `research/d356_reports/live_latency_sweep.md:3-11, 68-76`: per level (20, 44.8, 250 ms RTT) each client host (three Orins and the A6000 host of the 13 virtual devices) delays every outbound data message by `target RTT - measured floor p50`; `d_down = 0`; "The H100 was not shaped"; "No `tc`/netem was used". Registration and the final done message are not delayed. Verified RTT p50 within 5 percent of target (table at :79 on). Raw lab LAN underneath.
+- Client code: `origin/live-experiment-d356:experiments/realnet/device_agent.py:146-151, 222-232` (one timer thread, release at offer time + delay, FIFO order kept); flags `--added-delay-up-ms` / `--added-delay-down-ms` (:689, :692), passed by `stage1_launch.sh:49,59` and `stage2_launch.sh:65,72`. Virtual devices: `emulated_fleet_client.py:104-120`.
+- What the coordinator and the in-process twins are told: the level's RTT and uplink = downlink = 1e6 Mbit/s (`experiments/realnet/mnwifi_profiles.py`, profiles `sweep-20ms`, `sweep-250ms`, `wifi6-8clients-delay`, about :91-120; `run_live2_real.py:872, 894-905` `--uniform-link-rtt-ms`, on the live branch / cell commits, not on origin/main).
+- Bandwidth cap: NONE configured on either side. The only limit is the physical LAN path; its capacity is NOT ESTABLISHED from these records.
+- Mininet-WiFi / tc: `mnwifi_profiles.py:190` `tc_commands` can generate netem + tbf commands, but the only callers found are tests; the file name and the `mnwifi` fields in resolved cell configs are not evidence of use. `research/prereg_studyrealnet_2026-11-30.md` D-L4 (:19) and :24, :65: stages 1 and 2 unshaped by tc, Mininet-WiFi excluded, NetWaggle deferred to a later stage. Server side: no shaping found in the notes, launch scripts or server code searched; there is no system-level `tc qdisc show` capture that I found, so absence on the hosts rests on the notes (Jetson kernels lack netem, no passwordless sudo).
+- Paper impact: a "Links emulated via Mininet-WiFi" label is wrong (already flagged at `research/d356_reports/a7_paper_numbers.md:36`). "Emulated wireless link" (`figures/paper/selected_v4/latex/FIGURE_KEY_v416.md:70`, figs branch) should read as "constant added uplink delay at three RTT levels, no throughput limit".
+
+### Corrections and additions to earlier answers
+
+1. Path error in `q4_q10.md` (Q5) and my earlier report: the in-time readers are in `experiments/analysis/episodic/episodic_lib.py`, not `L/episodic_lib.py`.
+2. "120 s horizon is recorded only" holds for cand-tl only. The Fig 7a eager-warming arm uses it as a candidate filter.
+3. Alert send-order accuracy constants: refine to "a correctness-advantage factor in the candidate's own third-level order key; no effect among alerts (common constant); can only reorder recall against assistance within an epoch; never scales a displaced query's loss".
+4. The over-length threshold is not 32,768 everywhere (31,472 in half memory).
+5. The shared budget is a binding constraint for B7 and, late in n32 full memory, for Base, and the COVEX arms are priced differently (uncached-only per token) from Base and B7 (table price). Any text calling the budget non-binding or identically priced across arms needs this qualifier.
+
+### Notes added by the main session
+
+- Corrects Part 2: the in-time readers are in experiments/analysis/episodic/episodic_lib.py. The statement that the 120 s horizon is only recorded holds for cand-tl, not for the eager-warming arm.
+- research/d356_reports/a1_baselines.md (sections 0 and 7) records that Mooncake, LLF and COVEX are never refused under the budget; the three plotted baselines are never refused at n16, n20, n24 or in the deadline, half-memory, composition and outage cells; only the confidence cascade at n32 is (last 112 to 249 s). It also records that the two price rules agree within 4 percent per engine-computed token on non-refused cells.
+- User ruling 2026-12-03: the paper keeps first-token scoring for assistance.
