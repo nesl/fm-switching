@@ -3016,3 +3016,6 @@ CORRECTION to the flash note of cell 17 ('no sign of code drift'): E43 pre-regis
 
 ### 2026-12-02 21:25 (host clock, system clock) USER: 'Do it run whatever you need run extras if needed': E45 OPENED; E43 CELL ACCEPTED FOR ACCURACY NUMBERS WITH ITS FAILED CHECK STATED (flash's reading of that word)
 Flash reads this as approving the recommended option A on the preparation cost, extra cells as needed (including option B as a default-off experimental arm, not an adoption into the paper system), and the E43 recommendation. E45a list research/d356_lists/review_9_e45a_n32_half.txt: 3 cand-tl half-memory comparator cells on the current tree (_qp_cmp) interleaved with 3 loo-noplantl half cells, appended after the 30-cell queue. E45 row and reading pre-registered before any E45 cell ran. E45b build to follow on a working branch, merged only after the hash check.
+
+### 2026-12-02 21:26 (host clock, system clock) H100: E45a GATED LAST; 36 CELLS, 18 DONE, ETA ABOUT 00:30 DEC 3 (H100 relay)
+review_9 gated after review_8; origin/main c019ed61; list sha16 0965bc73bddaaa6e; gate identical both clones (173 lines, sha16 09dcd6c8c631ad59); CELLS 325 lines (sha16 7f5f6c7828e08343). Remaining: A/A n16 s5 and s7 running, cmp n16 x3, planoff n16 x3, E42 s5/s7 x4, E45a x6. df 76 G, projected about 70 G.
