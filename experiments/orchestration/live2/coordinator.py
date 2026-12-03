@@ -56,6 +56,7 @@ from interface import Budget, check_fairness                            # noqa: 
 import bodies as B                                                      # noqa: E402
 import streamscout_prompted as SSP                                      # noqa: E402
 import offload_policy as OP                                             # noqa: E402
+import e43_pred_log as E43                                               # noqa: E402
 import d162_price as DP                                                 # noqa: E402
 # ---- D179 (4) RELEASE RE-CHECK (session B), import. BEGIN --------------------------------------
 import release_recheck as RR                                            # noqa: E402
@@ -425,6 +426,10 @@ class Live2Coordinator:
         self._pb_last: Dict[Any, Any] = {}
         self._pb_log: List[Dict[str, Any]] = []
         self._booking_rows: List[Dict[str, Any]] = []     # sidecar: booked uncached tokens per request
+        # E43 PREDICTION LOG. ARM-SCOPED INSTANCE attribute, default off. LOGGING ONLY: rows keyed by
+        # request_id, written to pred_log.jsonl.gz at the end, never read by any decision.
+        self._pred_log = E43.pred_log(arm)
+        self._pred_rows: Dict[str, Dict[str, Any]] = {}
         self._d261_unlatch_log: List[Dict[str, Any]] = []
         self._share_held_instants: Dict[str, set] = {t: set() for t in SA.TYPES}
         self._share_events: List[Dict[str, Any]] = []
@@ -879,6 +884,17 @@ class Live2Coordinator:
         import json
         with gzip.open(Path(self.logs.out_dir) / "booking.jsonl.gz", "wt") as f:
             for r in self._booking_rows:
+                f.write(json.dumps(r, sort_keys=True) + "\n")
+
+    def write_pred_log(self) -> None:
+        """SIDECAR `pred_log.jsonl.gz` (E43): predicted first-token time and pre-send residency
+        belief, one row per request. No file unless the arm declares `live2_pred_log`."""
+        if self.logs is None or not self._pred_log:
+            return
+        import gzip
+        import json
+        with gzip.open(Path(self.logs.out_dir) / "pred_log.jsonl.gz", "wt") as f:
+            for r in self._pred_rows.values():
                 f.write(json.dumps(r, sort_keys=True) + "\n")
 
     def write_cu_value_decisions(self) -> None:
@@ -2025,6 +2041,18 @@ class Live2Coordinator:
                                        session_id=session_id, decision_id=decision_id,
                                        t_submit=round(float(t), 6), est_tokens=int(est_tokens),
                                        booked_uncached=int(self._uncached_last_charged)))
+        if self._pred_log:
+            # BEFORE `_w.on_submit` below, so W is the work queued AHEAD of this request: the same
+            # two inputs the wire-time release re-check gives the D162 first-token model.
+            _po = self.st.opps.get(opportunity_id) if opportunity_id else None
+            _pq = int(self._w.total())
+            self._pred_rows[rid] = dict(
+                request_id=rid, kind=kind, device_id=device_id, session_id=session_id,
+                opportunity_id=opportunity_id, decision_id=decision_id, t_submit=round(float(t), 6),
+                est_tokens=int(est_tokens), booked_uncached=int(self._uncached_last_charged),
+                queued_uncached_ahead=_pq,
+                est_first_token_s=DP.first_token_s(int(self._uncached_last_charged), _pq),
+                deadline_abs=(None if _po is None else round(float(_po.deadline_abs()), 6)))
         # ---- D179 (1) to (3) SHARE ADMISSION, W TRACKING. BEGIN contiguous block --------------
         # Tracked HERE, at the single point where a request id exists for every kind, rather than
         # at the four release sites, so the id W is keyed on is exactly the id the drain pops.
@@ -2125,6 +2153,11 @@ class Live2Coordinator:
         self._pb.observe_send(sub.request_id, key, n, sub.sent_s, sh,
                               robot=(self.st.devices[device_id].type == "robot"))
         self._pb_last[key] = (list(sub.mm_uuids), n)
+        if self._pred_log and sub.request_id in self._pred_rows:
+            # the pre-send residency belief computed above, recorded as it is; no extra belief call
+            self._pred_rows[sub.request_id].update(
+                p_key=str(key), p_prompt_tokens=int(n), p_shared_tokens=int(sh),
+                p_cached_tokens=int(ptok), p_cached_frac=round(float(pf), 6))
         if session_id is not None and key == session_id:
             tier = self.st.sessions[session_id].believed_tier()
             self._pb_log.append(dict(t=float(sub.sent_s), session=session_id, kind=kind, tokens=n,
@@ -2956,6 +2989,7 @@ class Live2Coordinator:
         # caller of `_result` gets it, and it is a no-op for every arm without a guard log.
         guard_log = self.write_guard_log()
         self.write_booking_log()
+        self.write_pred_log()
         self.write_la_decisions()
         self.write_ssp_log()
         self.write_cu_value_decisions()

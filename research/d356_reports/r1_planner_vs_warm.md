@@ -1,13 +1,12 @@
-# R1 preparation: PLAN-OFF and SIMPLE-WARM against full COVEX (cand-tl `_qp`). Nothing run on a GPU, no repository change.
+# R1 preparation (E41): PLAN-OFF and SIMPLE-WARM against full COVEX (cand-tl `_qp`). Nothing run on a GPU, no change in the repository.
 
-Committed state origin/main b6a955f3. Status: PROPOSED, needs owner decisions (section 1) and an E-id (E40 is provisional) before any run.
+Status updated 2026-12-02: E41 approved (provisional row on branch review-d356). The arms are now part of one integrated patch with E42 and E43: `build/deliver/e41_e43_integrated.patch` (applies with `git apply` to origin/main 7ea20c14, experiments trees identical to 04fe424b). E44 is cancelled by the user's ruling and removed from the tree and the lists.
 
-## 1. Decisions the owner has to take
-1. PLAN-OFF definition. "Evidence action = Keep always" in the paper's sense means no Refresh, Warm, Reload or Hold. The existing `loo-noplantl` does not do that: it keeps the rule warm-ahead (291 to 298 warms per committed n32 full cell). The patch implements the paper sense. If the owner instead means "counterfactual layer off", `loo-noplantl` already is that arm (n32 full exists on seeds 4, 5, 7; only 3 half cells would be new).
-2. SIMPLE-WARM trigger. The patch REPLACES the chunk and just-in-time triggers by the horizon rule. It does not add the rule on top of them.
-3. Horizon. Used: the planner's own constant `HORIZON_WARM_CAP_S` = 120 s on (last question + gap EWMA - now), overdue counted as inside, sessions without a gap estimate (fewer than two questions seen) excluded. Note the committed planner records this cap but does not use it in its value (a6 report, flag 3).
-4. Bar. The given rule has no sign condition. The existing loo-noplantl step would "separate" under it with mixed signs (-19, +8, +9). Proposed addition, not applied silently: also require the same sign on all three seeds.
-5. Comparator. The 12 cells reuse committed cand-tl `_qp` and `_qp_aa` cells run on earlier commits. `git diff` from the seed-4 `_qp` cell's run_meta commit to origin/main over `experiments/orchestration` shows only `arms_v6loo.py`, its test, `d356_items_retry_proof.py` and the `WTracker.items` retry in `share_admission.py` (no policy change). The other cells' diffs over the core policy files listed in my check were empty. The actual run trees remain UNVERIFIED.
+## 1. Rulings and choices
+1. PLAN-OFF = evidence action Keep always, literally: rule warming off too. Confirmed by the user (relayed by the main session, 2026-12-02).
+2. Bar as in the E41 row. Signs are reported beside the verdict. No sign condition (user ruling). Note for the reader of a verdict: under this bar the existing loo-noplantl step would count as separating while its sign differs between seeds (-19, +8, +9).
+3. SIMPLE-WARM as built: the horizon rule REPLACES the chunk and just-in-time triggers. Horizon = the planner's constant `HORIZON_WARM_CAP_S` = 120 s on (last question + gap EWMA - now), overdue inside, sessions without a gap estimate excluded. The committed planner records this cap but does not use it in its value (a6 report, flag 3).
+4. Comparator: committed cand-tl `_qp` and `_qp_aa` cells, run on earlier commits. `git diff` from the seed-4 `_qp` run_meta commit to origin/main over `experiments/orchestration` showed no policy change; actual run trees UNVERIFIED. The E43 cell is one fresh cand-tl-equivalent run on the new tree at seed 4.
 
 ## 2. Candidate existing switches
 
@@ -23,17 +22,18 @@ Committed state origin/main b6a955f3. Status: PROPOSED, needs owner decisions (s
 | `arms_v5rules.py` (`v5-rules`) | asks for every robot session every epoch, no horizon, no guard. | No. |
 | hybrid arm configs (`hybrid/hybrid_arm.py` CONFIGS) | `HybridArm.decide` emits no session actions; no warming switch. | No. |
 
-## 3. Proposed patch
-Files: `patch/r1_arms.patch` (applies to origin/main with `patch -p1`, dry-run checked), `patch/arms_v6r1.py`. Two new names, 7 added lines in `arms.py`.
+## 3. Patch (E41 part of the integrated patch)
+Files: new `live2/arms_v6r1.py`, registration block in `live2/arms.py`. Both names resolve with a plain `import arms` (`build/deliver/arm_resolution.txt`).
 - `covex-v6-fair-final-r1-planoff` = cand-tl flags + `plan_state=False` + the four derived flags True + `warm_ahead=False`.
 - `covex-v6-fair-final-r1-simplewarm` = same with `warm_ahead=True` and `V5Rules2Arm._candidates` replaced on the instance by `horizon_candidates` (robot sessions, unbuilt tail > 0, predicted next query within 120 s). Unchanged: 1,024-token slices, one piece per session per epoch, saturation guard, deadline-work yield, pending-question exclusion, accelerator budget, booking.
 - Unchanged on both: admission B, residency belief P with resync, wire tokens and host engine model, booking 0b, deficit feed ordering, release re-check, D162 pricing, offload controls, state-priced costs, belief apply. qp is the `_qp` cell tag (`study_frozen_grid_driver_v45.sh:179`).
 - Dead by construction on both: tl, planner deficit weights, qcache key fix (all below the planner's early return).
 - Neither arm can re-warm already built evidence that the engine evicted (MATERIALIZE builds only the unbuilt tail, `coordinator.py` `_advance_build`). Of the committed actions only Refresh keeps built evidence resident.
-- Not done: unit tests, H100 name resolution, gate hash.
+- Not done: new unit tests, H100 name resolution, gate hash.
 
 ## 4. CLAUDE.md Step 2b: dry decision-log diffs, seed 4, n32, 40:40:20, 1,200 s
-Method copied from `scratchpad/ablation/step2b` into `a6/dry/` (dry_cell.py, dry_cell_qp.py). "qp" rows use the forced `uplink_question_priority=True` instrument, not the committed dry path. "Differing" = committed decision key (t, kind, opportunity ids, representation, defer_s), setwise. Full tables `dry/r1report_py313.txt` and `dry/r1report_py310.txt`.
+Re-run on the final integrated tree with the committed cell environment (FM_SS_FORMAT=B, FAIR_TABLE=v2, LIVE2_SS_TEXT_LOG=1), Python 3.13: all differing-decision counts and digests of the qp and no-qp rows below reproduce (qp 20,870 and 27,285 and 21,105; no qp 20,457 and 27,059; control digest 1d280b38400bd80c). Full output `build/deliver/dry_proofs.txt`. With the switches off, cand-tl is identical between unpatched origin/main (08b7933efa1a6b92, and 52ecd30c3fcd850b with forced qp) and the patched tree. No accelerator budget refusal occurs in any of these dry cells (spent 258 to 461 of 1,200 priced GPU-seconds).
+First-pass method copied from `scratchpad/ablation/step2b` into `a6/dry/` (dry_cell.py, dry_cell_qp.py). "qp" rows use the forced `uplink_question_priority=True` instrument, not the committed dry path. "Differing" = committed decision key (t, kind, opportunity ids, representation, defer_s), setwise. Full tables `dry/r1report_py313.txt` and `dry/r1report_py310.txt`.
 
 Positive control: under the miniconda Python 3.13 interpreter the cand-tl dry digest reproduces the earlier STEP2B digest exactly (08b7933efa1a6b92, 18,025 rows). Under the repo `.venv` Python 3.10 the same tree (also the unpatched copy and the old STEP2B copy) gives d17502503916466b, 18,092 rows, first row difference at t = 244.0. So dry digests depend on the interpreter (cause UNVERIFIED). Primary numbers below are Python 3.13; each pair is compared within one interpreter. Repeats of cand-tl qp (3.10) and SIMPLE-WARM qp (3.13) were identical.
 
@@ -69,9 +69,9 @@ What the dry run cannot exercise: Refresh (all 4,650 dry touches are refused `to
 ### Step 0: what would invalidate the run
 | risk | state |
 |---|---|
-| PLAN-OFF meaning | owner decision 1 |
-| comparator cells from older trees | policy diff check in section 1; actual run trees UNVERIFIED. Safer: add fresh cand-tl `_qp` cells (6, optional) |
-| patch not on the run tree, name not resolving on the H100, gate | needs commit by the user, V6_GATE_OK hash of the list and CELLS lines |
+| PLAN-OFF meaning | ruled: literal (no warming) |
+| comparator cells from older trees | policy diff check in section 1; actual run trees UNVERIFIED |
+| patch not on the run tree, name not resolving on the H100, pins, gate | needs commit by the user, new supervisor pins (hashes in the hand-back), V6_GATE_OK hashes of the lists and CELLS lines |
 | a default restored: warm_ahead or the four derived flags | constructor reads all back and raises |
 | half memory flags | use the conf2 grammar; confirm `max_seq_len=31472` in the engine log (prefix caching ENABLED in all reference cells; same required here) |
 | seed-5 full A/A is 0 | the bar is degenerate there |
@@ -114,7 +114,7 @@ SIMPLE-WARM with its candidate list forced empty (`dry/dry_cell_qp_nocand.py`) g
 - Whatever the outcome, SIMPLE-WARM against COVEX is not "valuation versus no valuation of warming", because COVEX's warms are not valued either (a6 report, structural finding).
 
 ## 6. Pre-registered bar
-Gain over the device-only floor, figdata.cell_core, valid cells only. For each new arm and each memory condition the step (gain(cand-tl `_qp`) minus gain(arm)) separates only if |difference| > 3 x that seed's and condition's A/A difference |gain(`_qp`) - gain(`_qp_aa`)|, on all three seeds. Proposed addition (owner decision 4): with the same sign. Also required: the arm's counters show the intended switch (PLAN-OFF: 0 MATERIALIZE, 0 KEEP_GPU_WARM, state_decisions 0; SIMPLE-WARM: MATERIALIZE > 0, state_decisions 0). Non-separating steps are classified under Rule 2. Secondary, descriptive only: SIMPLE-WARM minus PLAN-OFF; recall and assistance split; alert attainment.
+Gain over the device-only floor, figdata.cell_core, valid cells only. For each new arm and each memory condition the step (gain(cand-tl `_qp`) minus gain(arm)) separates only if |difference| > 3 x that seed's and condition's A/A difference |gain(`_qp`) - gain(`_qp_aa`)|, on all three seeds. The three signs are reported beside the verdict; there is no sign condition. Also required: the arm's counters show the intended switch (PLAN-OFF: 0 MATERIALIZE, 0 KEEP_GPU_WARM, state_decisions 0; SIMPLE-WARM: MATERIALIZE > 0, state_decisions 0). Non-separating steps are classified under Rule 2. Secondary, descriptive only: SIMPLE-WARM minus PLAN-OFF; recall and assistance split; alert attainment.
 
 | n32 | floor | cand-tl `_qp` | `_qp_aa` | A/A | bar 3 x A/A |
 |---|---|---|---|---|---|
@@ -125,22 +125,26 @@ Gain over the device-only floor, figdata.cell_core, valid cells only. For each n
 | half s5 | 424 | +52 | +48 | 4 | 12 |
 | half s7 | 423 | +47 | +40 | 7 | 21 |
 
-## 7. Cell list (12 lines, also in `r1_cells.txt`)
+## 7. Cell lists (queue order: R1 full, R2, R1 half, R3; 17 cells on GPUs 2 and 3)
+`build/deliver/lists/1_e41_n32_full.txt` (sha256 9c7dad25984e077db8c9bbdbfa661da5ae4820e19d3a4f0a470c62cded745fa1)
 ```
 covex-v6-fair-final-r1-planoff 32 4 _L3_epg_rq30_qp_d356
 covex-v6-fair-final-r1-simplewarm 32 4 _L3_epg_rq30_qp_d356
-covex-v6-fair-final-r1-planoff 32 4 _kv0.5r_h0.5_L3_epg_rq30_qp_d356 --num-gpu-blocks-override 1968 --max-model-len 31472
-covex-v6-fair-final-r1-simplewarm 32 4 _kv0.5r_h0.5_L3_epg_rq30_qp_d356 --num-gpu-blocks-override 1968 --max-model-len 31472
 covex-v6-fair-final-r1-planoff 32 5 _L3_epg_rq30_qp_d356
 covex-v6-fair-final-r1-simplewarm 32 5 _L3_epg_rq30_qp_d356
-covex-v6-fair-final-r1-planoff 32 5 _kv0.5r_h0.5_L3_epg_rq30_qp_d356 --num-gpu-blocks-override 1968 --max-model-len 31472
-covex-v6-fair-final-r1-simplewarm 32 5 _kv0.5r_h0.5_L3_epg_rq30_qp_d356 --num-gpu-blocks-override 1968 --max-model-len 31472
 covex-v6-fair-final-r1-planoff 32 7 _L3_epg_rq30_qp_d356
 covex-v6-fair-final-r1-simplewarm 32 7 _L3_epg_rq30_qp_d356
+```
+`build/deliver/lists/3_e41_n32_half.txt` (sha256 e6439f75b69ef328f67764ad8ad6efc41712344fa3a7114dd5fe7049cceee9cd)
+```
+covex-v6-fair-final-r1-planoff 32 4 _kv0.5r_h0.5_L3_epg_rq30_qp_d356 --num-gpu-blocks-override 1968 --max-model-len 31472
+covex-v6-fair-final-r1-simplewarm 32 4 _kv0.5r_h0.5_L3_epg_rq30_qp_d356 --num-gpu-blocks-override 1968 --max-model-len 31472
+covex-v6-fair-final-r1-planoff 32 5 _kv0.5r_h0.5_L3_epg_rq30_qp_d356 --num-gpu-blocks-override 1968 --max-model-len 31472
+covex-v6-fair-final-r1-simplewarm 32 5 _kv0.5r_h0.5_L3_epg_rq30_qp_d356 --num-gpu-blocks-override 1968 --max-model-len 31472
 covex-v6-fair-final-r1-planoff 32 7 _kv0.5r_h0.5_L3_epg_rq30_qp_d356 --num-gpu-blocks-override 1968 --max-model-len 31472
 covex-v6-fair-final-r1-simplewarm 32 7 _kv0.5r_h0.5_L3_epg_rq30_qp_d356 --num-gpu-blocks-override 1968 --max-model-len 31472
 ```
-Estimated time about 21.5 minutes per cell (from the confirmation reports), about 4 h 20 min on one queue or 2 h 10 min on two.
+About 21.5 minutes per cell (confirmation reports); 17 cells are about 3 h 15 min on two queues (9 on the longer one).
 
 ## Results consistency check for the dry runs
 1. Cross-check: cand-tl py3.13 digest equals the earlier STEP2B digest (pass); py3.10 differs (flagged above).

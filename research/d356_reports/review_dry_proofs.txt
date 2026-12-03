@@ -1,0 +1,129 @@
+## 1. default-off identity (pristine origin/main experiments vs patched tree), seed 4 n32
+| arm | pristine digest | rows | patched digest | rows | identical | counts identical |
+|---|---|---|---|---|---|---|
+| covex-v6-fair-final-cand-tl | 08b7933efa1a6b92 | 18025 | 08b7933efa1a6b92 | 18025 | yes | yes |
+| covex-v6-fair-final-cand-tl (forced qp) | 52ecd30c3fcd850b | 18018 | 52ecd30c3fcd850b | 18018 | yes | yes |
+| mooncake-v3 | 2b12bf1b749cff68 | 26464 | 2b12bf1b749cff68 | 26464 | yes | yes |
+| confidence-cascade | 03a641d03521a5bb | 8110 | 03a641d03521a5bb | 8110 | yes | yes |
+| simplestream | 86f2af6e11474872 | 26438 | 86f2af6e11474872 | 26438 | yes | yes |
+| streamscout-prompted-uni25 | cbf83a9a2e9d4d2a | 26438 | cbf83a9a2e9d4d2a | 26438 | yes | yes |
+| eco-llm-slo | 1cd909e671923e14 | 26438 | 1cd909e671923e14 | 26438 | yes | yes |
+
+## 2. E43 logging arm vs cand-tl (patched)
+no qp: cand-tl 08b7933efa1a6b92 predlog 08b7933efa1a6b92 identical=True counts_identical=True arm_stats_identical=True budget_spent 360.761830|360.761830
+qp: cand-tl 52ecd30c3fcd850b predlog 52ecd30c3fcd850b identical=True counts_identical=True arm_stats_identical=True budget_spent 329.523395|329.523395
+pred rows 11666 booking rows 11666
+monitor 10605 with belief and prediction 10605 with deadline 10605 dash rows 10605 est_first_token_s min/med/max 0.0755 0.1013 0.9197 p_cached_frac min/med/max 0.0 0.897721 0.952381 distinct 138
+recall 786 with belief and prediction 786 with deadline 786 dash rows 0 est_first_token_s min/med/max 0.0744 0.337 2.9423 p_cached_frac min/med/max 0.0 0.0 0.999633 distinct 103
+piece 275 with belief and prediction 275 with deadline 0 dash rows 0 est_first_token_s min/med/max 0.1028 0.2933 2.6628 p_cached_frac min/med/max 0.0 0.109696 0.987267 distinct 10
+touch 0
+rows off the D162 formula (rounded coefficients): 0
+one alert row: {"booked_uncached": 42, "deadline_abs": 34.648467, "decision_id": "d253", "device_id": "dash011", "est_first_token_s": 0.08191009412423544, "est_tokens": 4774, "kind": "monitor", "opportunity_id": "opp0000371", "p_cached_frac": 0.928362, "p_cached_tokens": 4432, "p_key": "dev:dash011", "p_prompt_tokens": 4774, "p_shared_tokens": 4436, "queued_uncached_ahead": 42, "request_id": "r227", "session_id": null, "t_submit": 33.8}
+
+## 3. Step 2b (A vs B)
+| pair | differing decisions (counters A / B) | only A / only B | first |
+|---|---|---|---|
+| E41 PLAN-OFF vs cand-tl, qp | 20870 | 7760 / 13110 | t=0.1 release_piece [] only in B |
+|   counter session_MATERIALIZE | 0 / 275 | | |
+|   counter session_KEEP_GPU_WARM | 0 / 4650 | | |
+|   counter submitted_piece | 0 / 275 | | |
+|   counter recall_CLOUD | 820 / 786 | | |
+|   counter recall_DEFER | 44 / 52 | | |
+|   counter recall_REJECT | 134 / 168 | | |
+|   counter submitted_monitor | 10640 / 10605 | | |
+|   counter submitted_recall | 820 / 786 | | |
+|   arm stat state_decisions | 0 / 124534 | | |
+|   arm stat guard_shed_warming_epochs | - / 52 | | |
+|   budget spent GPU-s | 258.3 / 329.5 | refusals {} / {} | |
+| E41 SIMPLE-WARM vs cand-tl, qp | 27285 | 13884 / 13401 | t=0.1 release_piece [] only in B |
+|   counter session_MATERIALIZE | 3936 / 275 | | |
+|   counter session_KEEP_GPU_WARM | 0 / 4650 | | |
+|   counter submitted_piece | 3936 / 275 | | |
+|   counter recall_CLOUD | 729 / 786 | | |
+|   counter recall_DEFER | 86 / 52 | | |
+|   counter recall_REJECT | 222 / 168 | | |
+|   counter submitted_monitor | 9838 / 10605 | | |
+|   counter submitted_recall | 729 / 786 | | |
+|   arm stat state_decisions | 0 / 124534 | | |
+|   arm stat r1_horizon_candidates | 92745 / - | | |
+|   arm stat r1_beyond_horizon | 3296 / - | | |
+|   arm stat r1_no_question_estimate | 30982 / - | | |
+|   arm stat guard_shed_warming_epochs | 3217 / 52 | | |
+|   budget spent GPU-s | 432.5 / 329.5 | refusals {} / {} | |
+| E41 SIMPLE-WARM vs PLAN-OFF, qp | 21105 | 13469 / 7636 | t=35.0 release_piece [] only in A |
+|   counter session_MATERIALIZE | 3936 / 0 | | |
+|   counter submitted_piece | 3936 / 0 | | |
+|   counter recall_CLOUD | 729 / 820 | | |
+|   counter recall_DEFER | 86 / 44 | | |
+|   counter recall_REJECT | 222 / 134 | | |
+|   counter submitted_monitor | 9838 / 10640 | | |
+|   counter submitted_recall | 729 / 820 | | |
+|   arm stat state_decisions | 0 / 0 | | |
+|   arm stat r1_horizon_candidates | 92745 / - | | |
+|   arm stat r1_beyond_horizon | 3296 / - | | |
+|   arm stat r1_no_question_estimate | 30982 / - | | |
+|   arm stat guard_shed_warming_epochs | 3217 / - | | |
+|   budget spent GPU-s | 432.5 / 258.3 | refusals {} / {} | |
+| E41 PLAN-OFF vs cand-tl, no qp | 20457 | 7564 / 12893 | t=0.1 release_piece [] only in B |
+|   counter session_MATERIALIZE | 0 / 275 | | |
+|   counter session_KEEP_GPU_WARM | 0 / 4650 | | |
+|   counter submitted_piece | 0 / 275 | | |
+|   counter recall_CLOUD | 817 / 788 | | |
+|   counter recall_DEFER | 45 / 49 | | |
+|   counter recall_REJECT | 137 / 166 | | |
+|   counter submitted_monitor | 10624 / 10633 | | |
+|   counter submitted_recall | 817 / 788 | | |
+|   arm stat state_decisions | 0 / 124478 | | |
+|   arm stat guard_shed_warming_epochs | - / 59 | | |
+|   budget spent GPU-s | 292.1 / 360.8 | refusals {} / {} | |
+| E41 SIMPLE-WARM vs cand-tl, no qp | 27059 | 13797 / 13262 | t=0.1 release_piece [] only in B |
+|   counter session_MATERIALIZE | 3919 / 275 | | |
+|   counter session_KEEP_GPU_WARM | 0 / 4650 | | |
+|   counter submitted_piece | 3919 / 275 | | |
+|   counter recall_CLOUD | 721 / 788 | | |
+|   counter recall_DEFER | 83 / 49 | | |
+|   counter recall_REJECT | 229 / 166 | | |
+|   counter submitted_monitor | 9827 / 10633 | | |
+|   counter submitted_recall | 721 / 788 | | |
+|   arm stat state_decisions | 0 / 124478 | | |
+|   arm stat r1_horizon_candidates | 95160 / - | | |
+|   arm stat r1_beyond_horizon | 3394 / - | | |
+|   arm stat r1_no_question_estimate | 30972 / - | | |
+|   arm stat guard_shed_warming_epochs | 3112 / 59 | | |
+|   budget spent GPU-s | 461.3 / 360.8 | refusals {} / {} | |
+| E42 slk050 vs mooncake-v3 | 4622 | 2920 / 1702 | t=6.9 decline ['opp0000008'] only in A |
+|   counter session_KEEP_GPU_WARM | 1451 / 1542 | | |
+|   counter recall_CLOUD | 737 / 802 | | |
+|   counter recall_REJECT | 217 / 152 | | |
+|   counter submitted_monitor | 25192 / 23728 | | |
+|   counter submitted_recall | 737 / 802 | | |
+|   arm stat monitor_REJECT | 4836 / 16484 | | |
+|   arm stat recall_REJECT_load | 8 / 46 | | |
+|   arm stat recall_REJECT_isolated | 209 / 106 | | |
+|   budget spent GPU-s | 364.8 / 474.2 | refusals {} / {} | |
+| E42 slk150 vs mooncake-v3 | 5509 | 1947 / 3562 | t=7.1 release_monitor ['opp0000009'] only in A |
+|   counter session_KEEP_GPU_WARM | 1470 / 1542 | | |
+|   counter recall_CLOUD | 799 / 802 | | |
+|   counter recall_REJECT | 155 / 152 | | |
+|   counter submitted_monitor | 22243 / 23728 | | |
+|   counter submitted_recall | 799 / 802 | | |
+|   arm stat monitor_REJECT | 28041 / 16484 | | |
+|   arm stat recall_REJECT_load | 103 / 46 | | |
+|   arm stat recall_REJECT_isolated | 52 / 106 | | |
+|   budget spent GPU-s | 575.4 / 474.2 | refusals {} / {} | |
+| E42 slk050 vs slk150 | 7831 | 5332 / 2499 | t=6.9 decline ['opp0000008'] only in A |
+|   counter session_KEEP_GPU_WARM | 1451 / 1470 | | |
+|   counter recall_CLOUD | 737 / 799 | | |
+|   counter recall_REJECT | 217 / 155 | | |
+|   counter submitted_monitor | 25192 / 22243 | | |
+|   counter submitted_recall | 737 / 799 | | |
+|   arm stat monitor_REJECT | 4836 / 28041 | | |
+|   arm stat recall_REJECT_load | 8 / 103 | | |
+|   arm stat recall_REJECT_isolated | 209 / 52 | | |
+|   budget spent GPU-s | 364.8 / 575.4 | refusals {} / {} | |
+
+## 4. E41 Step 4 control
+SIMPLE-WARM with empty rule 1d280b38400bd80c 12668 PLAN-OFF 1d280b38400bd80c 12668 identical True
+patched_planoff_qp warm tokens 0 digest 1d280b38400bd80c python 3.13.11
+patched_simplewarm_qp warm tokens 1014243 digest 6598eb162aea3239 python 3.13.11
+patched_candtl_qp warm tokens 256316 digest 52ecd30c3fcd850b python 3.13.11

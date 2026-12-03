@@ -62,10 +62,14 @@ ALERT_DEADLINE_S = float(SA.DEADLINE_S["alert"])
 
 
 class MooncakeV3Arm(MooncakeV2DedupArm):
-    def __init__(self, *a: Any, reject: bool = True, **kw: Any) -> None:
+    def __init__(self, *a: Any, reject: bool = True, slack_scale: float = 1.0, **kw: Any) -> None:
         super().__init__(*a, **kw)
         self.name = "mooncake-v3" + ("" if reject else "-noreject")
         self.reject_on = bool(reject)
+        # Admission slack multiplier: reject when predicted TTFT > slack_scale x slack. 1.0 is mooncake-v3.
+        self.slack_scale = float(slack_scale)
+        if self.slack_scale != 1.0:
+            self.name += "-slk%03d" % int(round(self.slack_scale * 100))
         self.arm_version = MOONCAKE_V3_VERSION
         self.live2_d249_queue_visibility = bool(reject)
         self._v3_reset()
@@ -126,8 +130,9 @@ class MooncakeV3Arm(MooncakeV2DedupArm):
             own = C.recall_ttft_s(max(q.readiness_tokens, 1), q.readiness)
             pred = ahead_s + own
             self._pred(pred, "recall")
-            if pred > q.slack_s(now):
-                self.stats["recall_REJECT_isolated" if own > q.slack_s(now) else "recall_REJECT_load"] += 1
+            limit = self.slack_scale * q.slack_s(now)
+            if pred > limit:
+                self.stats["recall_REJECT_isolated" if own > limit else "recall_REJECT_load"] += 1
                 rec.append(RecallAction(q.query_id, "REJECT"))
                 self.stats["recall_REJECT"] += 1
                 self._note("recall", now)
@@ -143,7 +148,7 @@ class MooncakeV3Arm(MooncakeV2DedupArm):
         pred_m = ahead_s + self._alert_tokens() / PREFILL_TOK_S
         streams: List[StreamAction] = []
         for s in obs.streams:
-            if pred_m > slack:
+            if pred_m > self.slack_scale * slack:
                 streams.append(StreamAction(s.stream_id, "local"))
                 self.stats["monitor_REJECT"] += 1
                 self._note("monitor", now)
@@ -166,10 +171,14 @@ class MooncakeV3Arm(MooncakeV2DedupArm):
             monitor_prior_tokens=MONITOR_PRIOR_TOKENS, reject_by_class=dict(self.reject_by_class),
             reject_by_minute={k: dict(v) for k, v in sorted(self.reject_by_minute.items(), key=lambda kv: int(kv[0]))},
             stats=dict(self.stats))
+        if self.slack_scale != 1.0:
+            d["mooncake_v3"]["slack_scale"] = self.slack_scale
         return d
 
 
 MOONCAKE_V3_ARMS = {
     "mooncake-v3": (lambda **kw: MooncakeV3Arm(**kw)),
     "mooncake-v3-noreject": (lambda **kw: MooncakeV3Arm(reject=False, **kw)),
+    "mooncake-v3-slk050": (lambda **kw: MooncakeV3Arm(slack_scale=0.5, **kw)),
+    "mooncake-v3-slk150": (lambda **kw: MooncakeV3Arm(slack_scale=1.5, **kw)),
 }
