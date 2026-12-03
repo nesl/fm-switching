@@ -3046,3 +3046,6 @@ E45b tree; run_valid, digests_equal, SA OK; 10,484 requests (monitor 10,017 plus
 
 ### 2026-12-02 22:41 (host clock, system clock) H100 CELL 25 OF 39 VALID: r1-planoff n16 s5 (E41b) (H100 relay; scored when the n16 set is complete)
 run_valid, digests_equal, SA OK; 10,347 requests (monitor 9,887 plus recall 460), 0 errors, lateness p99 0.16 ms (max 77.6 ms), 5e6ee74f on overnight-results-b; H100 counts cbd 53/127, robot_on_time 104, ss_on_time 343 (cmp s5 53/127, 122, 338). Queue B started mooncake-v3-slk050 n32 s5 22:38:06 (E42); A on planoff n16 s7; df 75 G; ETA about 01:05.
+
+### 2026-12-02 22:46 (host clock, system clock) E41b COMPLETE: AT n16 FULL MEMORY PLANNER-OFF DOES NOT SEPARATE FROM cand-tl ON GAIN; ALERT ATTAINMENT HIGHER WITHOUT PREPARATION ON ALL SEEDS (flash scoring); CELL 26 OF 39 VALID
+planner-off minus same-seed comparator, gain: -6, 0, -1 (bars 15, 3, 3); alert attainment +.067, +.074, +.056 (A/A .008, .014, .012). Report research/d356_reports/e41b_planoff_n16.md; E41b row updated. Queue A on mooncake-v3 _rep n32 s5, B on slk050 n32 s5; df 75 G; ETA about 01:05.
