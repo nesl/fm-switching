@@ -1626,3 +1626,11 @@ E-id: **StudyD258-DEVLAT** (research/EXPERIMENTS.md). Commits 6dfbb8c4 (rescore)
 | script / model / device / n | `experiments/orchestration/live2/arms_v6r1.py` (trees orchestration 9330db12, live2 cbaad4f8); model as in the other `_d356` cells (see each cell's run_meta); h100nvl GPU 2 and 3; 32 devices, 40:40:20, 1,200 s, seeds 4, 5, 7, full and half memory |
 | headline | 12 of 12 valid. Gain over device-only against cand-tl `_qp`, seeds 4, 5, 7: planner-off +11, -3, +6 (full), +16, +38, +11 (half), does not separate under the 3 x A/A all-seed bar; simple warming -17, -12, -16 (full, separates below), -45, -44, -19 (half, does not separate, one seed short by 2). Alert attainment higher with planner-off in 6 of 6. Caveats: comparators on earlier trees; no live negative control; accelerator budget never binds; simple warming at half memory has slow piece requests (median 7 to 14 s, cause not traced) and low volume; 121 and 58 HTTP 400 warm pieces in its s7 cells; one A/A repeat per seed, zero at full s5. |
 | old name | none |
+
+## E43 (R3) prediction log: one instrumented cand-tl cell, n32 seed 4 (2026-12-02, H100)
+| field | value |
+|---|---|
+| result files | `results/orchestration/live2/frozen_test/runs/covex-v6-fair-final-cand-tl-predlog_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356` (with `pred_log.jsonl.gz`, 11,815 rows); `research/d356_reports/a2_prediction_accuracy.md` (R3 additions); `research/d356_reports/r3_prep.md`; list `research/d356_lists/review_4_e43_n32_s4.txt` |
+| script / model / device / n | `experiments/orchestration/live2/arms_v6r3.py`, `e43_pred_log.py` (run commit 5af72ce5); engine model tag 32BI; h100nvl GPU 3; 32 devices, 40:40:20, 1,200 s, seed 4, full memory; one cell |
+| headline | Admitted alerts: predicted first-token abs error median 0.071 s, p90 0.247 s, 89.8% met the deadline. Alert residency belief vs engine cached fraction median 0.0067 (not read by the alert estimate). Recall abs error median 0.246 s (optimistic), assistance 0.110 s. Gain +96 vs committed +91 / +93: the registered match within 2 is not met; churn equals repeat churn. One seed, no variance estimate. |
+| old name | none |
