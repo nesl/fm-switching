@@ -3061,3 +3061,6 @@ slk050 n32 s7 full valid (1,428 requests, 2 httpx ReadError, lateness p99 0.18 m
 
 ### 2026-12-02 23:29 (host clock, system clock) E42 (R2) COMPLETE: SLACK 0.5 BEATS DEFAULT MOONCAKE BY 23, 24, 16 ON SEEDS 4, 5, 7; CELL 30 OF 39 VALID (flash scoring)
 Seed 7 (floor 423): default _rep +10, slack 0.5 +26, COVEX +69. Means: slack 0.5 +26.3, default +5.3, COVEX +84.3. Report section 9 of research/d356_reports/r2_mooncake_tuning.md; E42 row and INDEX updated. E45a running in both queues with the half-memory engine; 9 cells left; ETA about 01:10.
+
+### 2026-12-02 23:45 (host clock, system clock) H100 CELL 31 OF 39 VALID: E45a cand-tl _qp_cmp n32 s4 HALF (H100 relay)
+run_valid, digests_equal, SA OK; 8,525 requests (monitor 4,195, pieces 294, recall 673, touches 3,363: the comparator does touch), 0 errors, lateness p99 0.19 ms (max 86.1 ms); H100 counts cbd 102/242, robot_on_time 100, ss_on_time 434 (earlier-tree cand-tl s4 half: 98, 90, 416); 5dbe0fd8. Queue B started cmp s5 half 23:42:55 (flag live); A on loo-noplantl s4 half; df 74 G; ETA about 01:10.
