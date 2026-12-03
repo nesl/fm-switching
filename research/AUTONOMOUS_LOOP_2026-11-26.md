@@ -3058,3 +3058,6 @@ Cell 28: mooncake-v3 _rep n32 s5 valid (2,092 requests, 7 httpx ReadError on reu
 
 ### 2026-12-02 23:24 (host clock, system clock) H100 CELL 29 OF 39 VALID: slk050 n32 s7; FIRST E45a HALF CELL LIVE WITH THE HALF-MEMORY FLAG (H100 relay)
 slk050 n32 s7 full valid (1,428 requests, 2 httpx ReadError, lateness p99 0.18 ms; H100 counts cbd 52/211, robot_on_time 1, ss_on_time 399; 666b964b). E45a first cell: cand-tl n32 s4 half _qp_cmp on B, started 23:21:17, tree 6c9de0a9; server argv carries 32768 then 31472, server log shows max_model_len 31472 and num_gpu_blocks_override 1968. A on mooncake-v3 _rep n32 s7; df 75 G; ETA about 01:05.
+
+### 2026-12-02 23:29 (host clock, system clock) E42 (R2) COMPLETE: SLACK 0.5 BEATS DEFAULT MOONCAKE BY 23, 24, 16 ON SEEDS 4, 5, 7; CELL 30 OF 39 VALID (flash scoring)
+Seed 7 (floor 423): default _rep +10, slack 0.5 +26, COVEX +69. Means: slack 0.5 +26.3, default +5.3, COVEX +84.3. Report section 9 of research/d356_reports/r2_mooncake_tuning.md; E42 row and INDEX updated. E45a running in both queues with the half-memory engine; 9 cells left; ETA about 01:10.

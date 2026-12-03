@@ -28,3 +28,19 @@ No method change was applied.
 
 ## 8. What was run
 python3 -I -B score_cells.py (45 cells n32 into ./root via block_score_copy.py helpers, git show only; figdata.cell_core), budget_an.py, budget_all.py (figure cells), prerefusal.py, n20_check.py, mk.py. Files: cells_n32.cells.txt, cells_n32.json, budget_n32.json, budget_figcells.json, table_n32.md, r2_mooncake_v3_slack.patch, unit_slack.py (needs r2/patched plus results inputs, which I removed to save disk). No figure panel produced. Known cell note: eco-llm-slo seed 5 is the _rerun cell; n16 seed 4 mooncake-v3 in figures is the older non-d356 cell.
+
+## 9. E42 RESULTS (flash, 2026-12-02): n32 full memory, seeds 4, 5, 7
+
+Bar approved by the user before scoring: noise = |gain(_rep) - gain(_aa)| at seed 4 = 1; a setting goes to seeds 5 and 7 if it beats _rep by more. Scored with figdata.cell_core (block_score.py). All cells err None, run_valid, digests_equal.
+
+| seed | floor | default _rep gain (recall, SS, alert) | slack 0.5 gain (recall, SS, alert) | slack 0.5 minus _rep | default older (beside) | COVEX cand-tl |
+|---|---|---|---|---|---|---|
+| 4 | 441 | +0 (72/242, 369/712, .004) | +23 (71/242, 393/712, .004) | +23 | +7 | +91 (.212) |
+| 5 | 424 | +6 (55/193, 375/712, .004) | +30 (55/193, 399/712, .004) | +24 | +1 | +93 (.246) |
+| 7 | 423 | +10 (54/211, 379/714, .002) | +26 (52/211, 397/714, .004) | +16 | +9 | +69 (.241) |
+
+Slack 1.5 (seed 4 only): -4, minus _rep -4; not carried forward. Seed 4 default _aa: -1.
+
+Verdict: slack 0.5 beats the same-tree default on all three seeds (+23, +24, +16). Mean gain: slack 0.5 +26.3, default _rep +5.3, COVEX +84.3. The added correct answers are single-shot (alert and assistance) ones; recall is unchanged within 2 and alert attainment stays at .002 to .004.
+
+Checks. Step 2b: the switch reaches decisions live (requests at seed 4: 1,446 slack 0.5 against 2,087 default _rep, recall requests sent 382 against 89) and in the dry proofs of section 8. Cross-check: older default cells +7, +1, +9 against _rep +0, +6, +10 (largest difference 7, above the seed-4 noise of 1, so the noise figure understates run-to-run spread; the +16 to +24 effect exceeds both). Distribution: three seeds listed. Definitions: slack scale multiplies mooncake-v3's admission slack; gain is over the same-seed device-only floor. Errors: 0 to 7 httpx ReadError per cell on reused connections, cause not established. Limits: two settings only, n32 full memory only; slack 0.5 is the edge of the range tried, so a better value may exist; no half-memory or other fleet size.

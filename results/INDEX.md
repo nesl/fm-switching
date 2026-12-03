@@ -1634,3 +1634,10 @@ E-id: **StudyD258-DEVLAT** (research/EXPERIMENTS.md). Commits 6dfbb8c4 (rescore)
 | script / model / device / n | `experiments/orchestration/live2/arms_v6r3.py`, `e43_pred_log.py` (run commit 5af72ce5); engine model tag 32BI; h100nvl GPU 3; 32 devices, 40:40:20, 1,200 s, seed 4, full memory; one cell |
 | headline | Admitted alerts: predicted first-token abs error median 0.071 s, p90 0.247 s, 89.8% met the deadline. Alert residency belief vs engine cached fraction median 0.0067 (not read by the alert estimate). Recall abs error median 0.246 s (optimistic), assistance 0.110 s. Gain +96 vs committed +91 / +93: the registered match within 2 is not met; churn equals repeat churn. One seed, no variance estimate. |
 | old name | none |
+
+## E42 (R2) mooncake-v3 admission slack, n32 full memory (2026-12-02, H100)
+| field | value |
+|---|---|
+| result files | results/orchestration/live2/frozen_test/runs/mooncake-v3{,-slk050,-slk150}_n32_s{4,5,7}_1200s_h27_3t_L3_epg_rq30{,_rep,_aa}_d356; research/d356_reports/r2_mooncake_tuning.md |
+| script, model, device, n | experiments/orchestration/live2 (arms_mooncake_v3.py), as the D356 cells, h100nvl, 32 devices |
+| headline | slack 0.5 minus same-tree default gain +23, +24, +16 on seeds 4, 5, 7; slack 1.5 -4 at seed 4; COVEX remains far above |
