@@ -182,7 +182,7 @@ GX, SLOT = (0.540, 0.890, 1.290, 1.660), 0.075
 TICKX = (0.540, 0.870, 1.310)
 
 
-def fig1_main(data):
+def fig1_main(data, name="Fig7_ablation"):
     """Main-text panel: the v4.15 Fig08_d grouping at its exact size, with eager warming as a fourth group.
 
     Four horizontal tick labels at 9.5 pt do not fit this width, so the eager label sits inside the axes above its group."""
@@ -235,7 +235,7 @@ def fig1_main(data):
     if min(gaps) < 2.0 or zero.overlaps(order[1]):
         raise RuntimeError("STOP: tick labels collide at the v4.15 panel size")
     must("main panel size in", tuple(round(float(v), 6) for v in fg.get_size_inches()), (MW, MH))
-    save_panel(fg, "Fig7_ablation", dict(figure="Fig7_ablation", seeds=list(SEEDS), metric="gain over the device-only floor (figdata.cell_core), mean of seeds 4, 5, 7",
+    save_panel(fg, name, dict(figure=name, seeds=list(SEEDS), metric="gain over the device-only floor (figdata.cell_core), mean of seeds 4, 5, 7",
                                          source_cells=sorted({r["cell"] for r in rows if r.get("cell")}), rows=rows,
                                          notes=["main-text ablation panel at the v4.15 Fig08_d size", "solid bars full memory, hatched bars half memory, dashed lines Mooncake at each memory",
                                                 "Eager is COVEX with eager warming; its label is inside the axes because four tick labels do not fit the width"]),

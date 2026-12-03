@@ -1,19 +1,27 @@
-% Legend macros for the v4.16 figures. Needs \usepackage{tikz} and \usetikzlibrary{patterns} in the preamble.
-% Every definition uses \provide..., so a legend.tex of the paper that is loaded first takes precedence.
-\providecolor{covex}{rgb}{0.164706,0.435294,0.858824}
-\providecolor{moon}{rgb}{0.878431,0.482353,0.121569}
-\providecolor{cascade}{rgb}{0.000000,0.619608,0.450980}
-\providecolor{llfc}{rgb}{0.800000,0.474510,0.654902}
-\providecolor{ablbase}{rgb}{0.862745,0.905882,0.972549}
-\providecolor{ablevid}{rgb}{0.560784,0.690196,0.917647}
-\providecolor{predassist}{rgb}{0.431373,0.431373,0.431373}
-\providecolor{predrecall}{rgb}{0.101961,0.101961,0.101961}
+% legend.tex of selected_v4. Needs \usepackage{tikz} and \usetikzlibrary{patterns} in the preamble.
+%
+% Part 1. SUBSTITUTES for the definitions of the v4.15 figure key, which was not available when this file was
+% written. Everything in part 1 uses \provide..., so definitions loaded earlier (the paper's legend.tex) win.
+\providecolor{ccovex}{rgb}{0.164706,0.435294,0.858824}
+\providecolor{cmoon}{rgb}{0.878431,0.482353,0.121569}
+\providecolor{ccasc}{rgb}{0.000000,0.619608,0.450980}
+\providecolor{cllf}{rgb}{0.800000,0.474510,0.654902}
+\providecolor{cgrey}{rgb}{0.333333,0.333333,0.333333}
+\providecolor{cgreyfull}{rgb}{0.431373,0.431373,0.431373}
 \providecommand\lgfont{\normalfont\fontsize{9.5}{11.5}\selectfont}
-\providecommand\lgsep{\hspace{0.9em}}
-\providecommand\lgline[1]{\tikz[x=1in,y=1in,baseline=-0.6ex]{\draw[#1,solid,line width=1.2pt] (0,0)--(0.15,0);}\,}
-\providecommand\lgdash[1]{\tikz[x=1in,y=1in,baseline=-0.6ex]{\draw[#1,dash pattern=on 4pt off 1.8pt,line width=1.2pt] (0,0)--(0.15,0);}\,}
-\providecommand\lgdot[1]{\tikz[x=1in,y=1in,baseline=-0.6ex]{\draw[#1,dash pattern=on 1.5pt off 1.5pt,line width=1.4pt] (0,0)--(0.15,0);}\,}
-\providecommand\lgbar[1]{\tikz[x=1in,y=1in,baseline=-0.6ex]{\filldraw[fill=#1,draw=covex,line width=0.5pt] (0,-0.04) rectangle (0.16,0.06);}\,}
-\providecommand\lghatch[1]{\tikz[x=1in,y=1in,baseline=-0.6ex]{\draw[#1,line width=0.5pt,pattern=north east lines,pattern color=#1] (0,-0.04) rectangle (0.16,0.06);}\,}
-\providecolor{ablhalf}{rgb}{0.788235,0.850980,0.960784}
-\providecommand\lghalf{\tikz[x=1in,y=1in,baseline=-0.6ex]{\filldraw[fill=ablhalf,draw=covex,line width=0.5pt] (0,-0.04) rectangle (0.16,0.06);\path[pattern=north east lines,pattern color=covex] (0,-0.04) rectangle (0.16,0.06);}\,}
+\providecommand\lgsep{\hspace{0.55em}}
+\providecommand\lgline[2]{{\lgfont\tikz[baseline=-0.6ex]{\draw[#1,line width=1.2pt](0,0)--(0.4,0);\fill[#1](0.2,0)circle(0.05);}~#2}}
+\providecommand\lgsolid[2]{{\lgfont\tikz[baseline=-0.6ex]{\draw[#1,line width=1.2pt](0,0)--(0.4,0);}~#2}}
+\providecommand\lgdash[2]{{\lgfont\tikz[baseline=-0.6ex]{\draw[#1,line width=1.2pt,dash pattern=on 3.5pt off 1.7pt](0,0)--(0.4,0);}~#2}}
+\providecommand\lgdot[2]{{\lgfont\tikz[baseline=-0.6ex]{\draw[#1,line width=1.4pt,dash pattern=on 1.4pt off 1.5pt](0,0)--(0.4,0);}~#2}}
+\providecommand\lgbar[2]{{\lgfont\tikz[baseline=-0.6ex]{\fill[#1](0,-0.09)rectangle(0.2,0.09);}~#2}}
+\providecommand\lghatch[1]{{\lgfont\tikz[baseline=-0.6ex]{\draw[cgreyfull,line width=0.4pt,pattern=north east lines,pattern color=cgreyfull](0,-0.09)rectangle(0.25,0.09);}~#1}}
+%
+% Part 2. Section A of FIGURE_KEY_v416, as written there.
+% Neutral line styles for the prediction-error CDF (query types, not policies)
+\definecolor{cblack}{rgb}{0.10,0.10,0.10}
+\definecolor{cmid}{rgb}{0.45,0.45,0.45}
+% Filled grey box and hatched box for no outage / outage
+\newcommand{\lgfull}[1]{{\lgfont\tikz[baseline=-0.6ex]{\fill[cgreyfull](0,-0.09)rectangle(0.25,0.09);}~#1}}
+% Thin rule that introduces a sub-legend, e.g. "(d)"
+\newcommand{\lgpanel}[1]{{\lgfont\textbf{#1}~}}

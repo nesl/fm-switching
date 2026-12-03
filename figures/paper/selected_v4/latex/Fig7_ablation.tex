@@ -1,9 +1,0 @@
-% Figure 1 of v4.16, ablation with eager warming (main-text panel). Load legend.tex in the preamble.
-\providecommand\panelpath{../panels}
-\begin{figure}[t]
-{\centering\lgfont
-\mbox{\lgbar{covex}Full memory}\lgsep\mbox{\lghalf Half memory}\lgsep\mbox{\lgdash{moon}Mooncake}\par}
-\vspace{3pt}
-\noindent\hfil\input{\panelpath/Fig7_ablation.pgf}\hfil
-\caption{Gain, the additional correct responses over device-only, with 32 devices as mechanisms are added from Base through + Evidence to COVEX, with full and half cloud memory, as the mean of seeds 4, 5 and 7. The group labelled Eager is not a further step: it is COVEX with its evidence planning replaced by eager warming, which prepares the history of every recall device whose next query is expected within 120~s without weighing its value. The dashed lines mark Mooncake with full and with half memory.}
-\end{figure}

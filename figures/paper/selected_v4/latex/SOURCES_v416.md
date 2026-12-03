@@ -1,158 +1,496 @@
-# Sources of the v4.16 figures
+# Sources of the v4.16b panels
 
-Built from branch figs-selected-v4 (0e138ed35). Cells and scorer code were read with `git show` / `git archive` from origin/main at 2b9d21e08587c8cbbe0080239b590e51d7cdb13d into a private mirror outside the branch. No result cell is added to this branch. The E41 (SIMPLE-WARM) and E43 (predlog) cells and the reports r1_planner_vs_warm.md, a2_prediction_accuracy.md (with its R3 section) and a4_per_device.md exist on main only; to rebuild, fetch origin/main and run the command below.
+Layout and styling only. Branch figs-v416-appendix. Rebuilt panels read cells and scorer code with git from origin/main at 2b9d21e08587c8cbbe0080239b590e51d7cdb13d into a private mirror; no result cell is added to this branch. Rows or curve values of every rebuilt panel are compared with the committed panel it replaces and any difference raises. Copied panels are byte copies of the pgf, pdf and png.
 
-Command: `FIGS_REPO=<checkout> FIGS_WORK=<empty dir> TEX_BIN=<TeX bin> FIGS_FONT_DIR=<Libertinus static/OTF> python3 -I experiments/analysis/figures/appendix_v416/build_v416.py [--a4-rows <a4_rows.json>]`
+Build: `FIGS_REPO=<checkout> FIGS_WORK=<empty dir> TEX_BIN=<TeX bin> FIGS_FONT_DIR=<Libertinus static/OTF> python3 -I experiments/analysis/figures/appendix_v416/build_v416b.py [--a4-rows <a4_rows.json>]`, then `python3 -I experiments/analysis/figures/appendix_v416/test_v416b.py figures/paper/selected_v4 <empty dir> --break-fig7`.
 
-Scripts a4_per_device.py and a4_rows.json named by the A4 report are not committed on any branch. build_v416.py restates the A4 definitions, and its 576 per-device rows were compared with the uncommitted a4_rows.json of the A4 run (0 units differ in query count, on-time count or target flag).
+FIGURE_KEY_v416.md is the user's file, unchanged. legend.tex part 1 holds substitutes for the v4.15 key definitions that were not available (colours ccovex, cmoon, ccasc, cllf, cgrey, cgreyfull and macros lgfont, lgsep, lgline, lgsolid, lgdash, lgdot, lgbar, lghatch); part 2 is section A of the key. The test harness alone defines sys and replaces includegraphics by a placeholder box.
 
-No legend.tex was found on any branch, so latex/legend.tex was written for v4.16 (all definitions use \provide, an earlier loaded legend.tex wins).
+The A4 script and a4_rows.json of the A4 report are not committed on any branch; the 576 per-device rows were compared with the uncommitted a4_rows.json (0 differ).
 
-Every cell listed has err null, run_valid true and digests_equal true. n_errors is given where above zero.
+## Panels
 
-## Figure 1, ablation with eager warming (main-text panel Fig7_ablation, 1.744352 x 1.138529 in, the v4.15 Fig08_d size; extras Fig7_ablation_full and Fig7_ablation_half, not in the main snippet)
+| panel | origin | size in | cells |
+|---|---|---|---|
+| Fig5_a | Fig05_a, rebuilt at row size | 1.576250 x 1.277479 | 4 |
+| Fig5_b | data of AppDev_a, rebuilt at row size | 1.576250 x 1.277479 | 12 |
+| Fig5_c | data of AppDev_b, rebuilt at row size | 1.576250 x 1.277479 | 12 |
+| Fig5_d | Fig11_b, rebuilt at row size | 1.576250 x 1.277479 | 12 |
+| Fig7_a | data of Fig08_d plus eager warming, Fig08_d size | 1.744352 x 1.138529 | 30 |
+| Fig7_b | copy of Fig08_b | 1.542326 x 1.277479 | 24 |
+| Fig7_c | copy of Fig08_c | 1.607708 x 1.277479 | 24 |
+| Fig7_d | data of AppPred_a, rebuilt at row size | 1.576250 x 1.277479 | 4 |
+| Fig8_a | Fig05_b, letter changed | 1.576250 x 1.277479 | 48 |
+| Fig8_b | Fig05_c, rebuilt at row size | 1.576250 x 1.277479 | 48 |
+| Fig8_c | Fig05_d, rebuilt at row size | 1.576250 x 1.277479 | 60 |
+| Fig8_d | Fig08_a, rebuilt at row size, legend removed | 1.576250 x 1.277479 | 16 |
+| AppX_belief | data of AppPred_b, column width | 3.330000 x 1.720000 | 4 |
+| AppZ_memory | Fig06_d_memory, column width, letter removed | 3.330000 x 1.650000 | 24 |
+| Fig01_teaser | copy of the v4.15 Fig01_teaser | 3.331764 x 2.267103 | 15 |
 
-Fig7_ablation replaces the earlier alternate Fig08_d_eager_alt. Its left edge, plot box bottom and top, y range, y label and panel letter positions are those of the v4.15 Fig08_d pgf; the plot box is widened to 1.300 in. The label Eager sits inside the axes above its group, because four horizontal tick labels at 9.5 pt do not fit the width.
+Cells read by this build have err null, run_valid true and digests_equal true (list of the build output below). The live and emulated cells of Fig5_d come from research/d356_reports/live_latency_sweep.csv; no per-cell cell.json for them was checked.
 
-30 cells under results/orchestration/live2/frozen_test/runs/.
+## Source cells
 
-| cell | n_errors |
-|---|---|
-| covex-v6-base_n32_s4_1200s_h27_3t_L3_epg_rq30_d356 | 0 |
-| covex-v6-base_n32_s4_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_d356 | 0 |
-| covex-v6-base_n32_s5_1200s_h27_3t_L3_epg_rq30_d356 | 0 |
-| covex-v6-base_n32_s5_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_d356 | 2 |
-| covex-v6-base_n32_s7_1200s_h27_3t_L3_epg_rq30_d356 | 0 |
-| covex-v6-base_n32_s7_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_d356 | 1 |
-| covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356 | 2 |
-| covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_qp_d356 | 1 |
-| covex-v6-fair-final-cand-tl_n32_s5_1200s_h27_3t_L3_epg_rq30_qp_d356 | 0 |
-| covex-v6-fair-final-cand-tl_n32_s5_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_qp_d356 | 1 |
-| covex-v6-fair-final-cand-tl_n32_s7_1200s_h27_3t_L3_epg_rq30_qp_d356 | 1 |
-| covex-v6-fair-final-cand-tl_n32_s7_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_qp_d356 | 0 |
-| covex-v6-fair-final-r1-simplewarm_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356 | 0 |
-| covex-v6-fair-final-r1-simplewarm_n32_s4_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_qp_d356 | 0 |
-| covex-v6-fair-final-r1-simplewarm_n32_s5_1200s_h27_3t_L3_epg_rq30_qp_d356 | 1 |
-| covex-v6-fair-final-r1-simplewarm_n32_s5_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_qp_d356 | 0 |
-| covex-v6-fair-final-r1-simplewarm_n32_s7_1200s_h27_3t_L3_epg_rq30_qp_d356 | 122 |
-| covex-v6-fair-final-r1-simplewarm_n32_s7_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_qp_d356 | 58 |
-| covex-v6-fair-final_n32_s4_1200s_h27_3t_L3_epg_rq30_d356 | 0 |
-| covex-v6-fair-final_n32_s4_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_d356 | 0 |
-| covex-v6-fair-final_n32_s5_1200s_h27_3t_L3_epg_rq30_d356 | 0 |
-| covex-v6-fair-final_n32_s5_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_d356 | 0 |
-| covex-v6-fair-final_n32_s7_1200s_h27_3t_L3_epg_rq30_d356 | 2 |
-| covex-v6-fair-final_n32_s7_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_d356 | 0 |
-| mooncake-v3_n32_s4_1200s_h27_3t_L3_epg_rq30_d356 | 4 |
-| mooncake-v3_n32_s4_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_d356 | 4 |
-| mooncake-v3_n32_s5_1200s_h27_3t_L3_epg_rq30_d356 | 3 |
-| mooncake-v3_n32_s5_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_d356 | 2 |
-| mooncake-v3_n32_s7_1200s_h27_3t_L3_epg_rq30_d356 | 5 |
-| mooncake-v3_n32_s7_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_d356 | 4 |
+### Fig5_a
 
-## Figure 2, prediction accuracy (AppPred_a, AppPred_b)
+- confidence-cascade_n32_s4_1200s_h27_3t_L3_epg_rq30_d356
+- covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356 (n_errors 2)
+- llf_n32_s4_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 1)
+- mooncake-v3_n32_s4_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 4)
 
-4 cells under results/orchestration/live2/frozen_test/runs/.
+### Fig5_b
 
-| cell | n_errors |
-|---|---|
-| covex-v6-fair-final-cand-tl-predlog_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356 | 1 |
-| covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356 | 2 |
-| covex-v6-fair-final-cand-tl_n32_s5_1200s_h27_3t_L3_epg_rq30_qp_d356 | 0 |
-| covex-v6-fair-final-cand-tl_n32_s7_1200s_h27_3t_L3_epg_rq30_qp_d356 | 1 |
+- confidence-cascade_n16_s4_1200s_h27_3t_L3_epg_rq30_d356
+- confidence-cascade_n16_s5_1200s_h27_3t_L3_epg_rq30_d356
+- confidence-cascade_n16_s7_1200s_h27_3t_L3_epg_rq30_d356
+- covex-v6-fair-final-cand-tl_n16_s4_1200s_h27_3t_L3_epg_rq30_qp_actionfix
+- covex-v6-fair-final-cand-tl_n16_s5_1200s_h27_3t_L3_epg_rq30_qp_d356
+- covex-v6-fair-final-cand-tl_n16_s7_1200s_h27_3t_L3_epg_rq30_qp_d356 (n_errors 2)
+- llf_n16_s4_1200s_h27_3t_L3_epg_rq30_d356
+- llf_n16_s5_1200s_h27_3t_L3_epg_rq30_d356
+- llf_n16_s7_1200s_h27_3t_L3_epg_rq30_d356
+- mooncake-v3_n16_s4_1200s_h27_3t_L3_epg_rq30 (n_errors 1)
+- mooncake-v3_n16_s5_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 1)
+- mooncake-v3_n16_s7_1200s_h27_3t_L3_epg_rq30_d356
 
-## Figure 3, per-device service (AppDev_a, AppDev_b)
+### Fig5_c
 
-24 cells under results/orchestration/live2/frozen_test/runs/.
+- confidence-cascade_n32_s4_1200s_h27_3t_L3_epg_rq30_d356
+- confidence-cascade_n32_s5_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 1)
+- confidence-cascade_n32_s7_1200s_h27_3t_L3_epg_rq30_d356
+- covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356 (n_errors 2)
+- covex-v6-fair-final-cand-tl_n32_s5_1200s_h27_3t_L3_epg_rq30_qp_d356
+- covex-v6-fair-final-cand-tl_n32_s7_1200s_h27_3t_L3_epg_rq30_qp_d356 (n_errors 1)
+- llf_n32_s4_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 1)
+- llf_n32_s5_1200s_h27_3t_L3_epg_rq30_d356
+- llf_n32_s7_1200s_h27_3t_L3_epg_rq30_d356
+- mooncake-v3_n32_s4_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 4)
+- mooncake-v3_n32_s5_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 3)
+- mooncake-v3_n32_s7_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 5)
 
-| cell | n_errors |
-|---|---|
-| confidence-cascade_n16_s4_1200s_h27_3t_L3_epg_rq30_d356 | 0 |
-| confidence-cascade_n16_s5_1200s_h27_3t_L3_epg_rq30_d356 | 0 |
-| confidence-cascade_n16_s7_1200s_h27_3t_L3_epg_rq30_d356 | 0 |
-| confidence-cascade_n32_s4_1200s_h27_3t_L3_epg_rq30_d356 | 0 |
-| confidence-cascade_n32_s5_1200s_h27_3t_L3_epg_rq30_d356 | 1 |
-| confidence-cascade_n32_s7_1200s_h27_3t_L3_epg_rq30_d356 | 0 |
-| covex-v6-fair-final-cand-tl_n16_s4_1200s_h27_3t_L3_epg_rq30_qp_actionfix | 0 |
-| covex-v6-fair-final-cand-tl_n16_s5_1200s_h27_3t_L3_epg_rq30_qp_d356 | 0 |
-| covex-v6-fair-final-cand-tl_n16_s7_1200s_h27_3t_L3_epg_rq30_qp_d356 | 2 |
-| covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356 | 2 |
-| covex-v6-fair-final-cand-tl_n32_s5_1200s_h27_3t_L3_epg_rq30_qp_d356 | 0 |
-| covex-v6-fair-final-cand-tl_n32_s7_1200s_h27_3t_L3_epg_rq30_qp_d356 | 1 |
-| llf_n16_s4_1200s_h27_3t_L3_epg_rq30_d356 | 0 |
-| llf_n16_s5_1200s_h27_3t_L3_epg_rq30_d356 | 0 |
-| llf_n16_s7_1200s_h27_3t_L3_epg_rq30_d356 | 0 |
-| llf_n32_s4_1200s_h27_3t_L3_epg_rq30_d356 | 1 |
-| llf_n32_s5_1200s_h27_3t_L3_epg_rq30_d356 | 0 |
-| llf_n32_s7_1200s_h27_3t_L3_epg_rq30_d356 | 0 |
-| mooncake-v3_n16_s4_1200s_h27_3t_L3_epg_rq30 | 1 |
-| mooncake-v3_n16_s5_1200s_h27_3t_L3_epg_rq30_d356 | 1 |
-| mooncake-v3_n16_s7_1200s_h27_3t_L3_epg_rq30_d356 | 0 |
-| mooncake-v3_n32_s4_1200s_h27_3t_L3_epg_rq30_d356 | 4 |
-| mooncake-v3_n32_s5_1200s_h27_3t_L3_epg_rq30_d356 | 3 |
-| mooncake-v3_n32_s7_1200s_h27_3t_L3_epg_rq30_d356 | 5 |
+### Fig5_d
 
-## Caveats carried from the source reports
+- covex-v6-fair-final-cand-tl_n16_s4_1200s_L3_epg_rq30_qp_lat20ms_d356
+- covex-v6-fair-final-cand-tl_n16_s4_1200s_L3_epg_rq30_qp_lat20ms_twin_d356
+- covex-v6-fair-final-cand-tl_n16_s4_1200s_L3_epg_rq30_qp_lat250ms_d356
+- covex-v6-fair-final-cand-tl_n16_s4_1200s_L3_epg_rq30_qp_lat250ms_twin_d356
+- covex-v6-fair-final-cand-tl_n16_s4_1200s_L3_epg_rq30_qp_wifi44_d356
+- covex-v6-fair-final-cand-tl_n16_s4_1200s_L3_epg_rq30_qp_wifi44_twin_d356
+- mooncake-v3_n16_s4_1200s_L3_epg_rq30_lat20ms_d356
+- mooncake-v3_n16_s4_1200s_L3_epg_rq30_lat20ms_twin_d356
+- mooncake-v3_n16_s4_1200s_L3_epg_rq30_lat250ms_d356
+- mooncake-v3_n16_s4_1200s_L3_epg_rq30_lat250ms_twin_d356
+- mooncake-v3_n16_s4_1200s_L3_epg_rq30_wifi44_d356
+- mooncake-v3_n16_s4_1200s_L3_epg_rq30_wifi44_twin_d356
 
-- E41 and E43 rows in research/EXPERIMENTS.md are provisional (owner review pending). E43 records that its registered score match was not met as written.
-- The E41 eager warming arm ran on a later code tree than the cand-tl comparator cells (r1_planner_vs_warm.md R.3 check 7). Under the registered bar it separates below COVEX at full memory and not at half memory.
-- The two seed-7 eager warming cells hold HTTP 400 warm pieces (n_errors 122 and 58); the E41 report keeps them.
-- The Mooncake line in Figure 1 is the mean of the mooncake-v3 n32 cells, as in the v4.15 panel.
-- The targets 0.25 and 0.90 of Figure 3 are those of the code (live2/deficit_feed.py); the A4 report found no numeric value in the paper text.
+### Fig7_a
+
+- covex-v6-base_n32_s4_1200s_h27_3t_L3_epg_rq30_d356
+- covex-v6-base_n32_s4_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_d356
+- covex-v6-base_n32_s5_1200s_h27_3t_L3_epg_rq30_d356
+- covex-v6-base_n32_s5_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_d356 (n_errors 2)
+- covex-v6-base_n32_s7_1200s_h27_3t_L3_epg_rq30_d356
+- covex-v6-base_n32_s7_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_d356 (n_errors 1)
+- covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356 (n_errors 2)
+- covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_qp_d356 (n_errors 1)
+- covex-v6-fair-final-cand-tl_n32_s5_1200s_h27_3t_L3_epg_rq30_qp_d356
+- covex-v6-fair-final-cand-tl_n32_s5_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_qp_d356 (n_errors 1)
+- covex-v6-fair-final-cand-tl_n32_s7_1200s_h27_3t_L3_epg_rq30_qp_d356 (n_errors 1)
+- covex-v6-fair-final-cand-tl_n32_s7_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_qp_d356
+- covex-v6-fair-final-r1-simplewarm_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356
+- covex-v6-fair-final-r1-simplewarm_n32_s4_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_qp_d356
+- covex-v6-fair-final-r1-simplewarm_n32_s5_1200s_h27_3t_L3_epg_rq30_qp_d356 (n_errors 1)
+- covex-v6-fair-final-r1-simplewarm_n32_s5_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_qp_d356
+- covex-v6-fair-final-r1-simplewarm_n32_s7_1200s_h27_3t_L3_epg_rq30_qp_d356 (n_errors 122)
+- covex-v6-fair-final-r1-simplewarm_n32_s7_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_qp_d356 (n_errors 58)
+- covex-v6-fair-final_n32_s4_1200s_h27_3t_L3_epg_rq30_d356
+- covex-v6-fair-final_n32_s4_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_d356
+- covex-v6-fair-final_n32_s5_1200s_h27_3t_L3_epg_rq30_d356
+- covex-v6-fair-final_n32_s5_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_d356
+- covex-v6-fair-final_n32_s7_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 2)
+- covex-v6-fair-final_n32_s7_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_d356
+- mooncake-v3_n32_s4_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 4)
+- mooncake-v3_n32_s4_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_d356 (n_errors 4)
+- mooncake-v3_n32_s5_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 3)
+- mooncake-v3_n32_s5_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_d356 (n_errors 2)
+- mooncake-v3_n32_s7_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 5)
+- mooncake-v3_n32_s7_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_d356 (n_errors 4)
+
+### Fig7_b
+
+- confidence-cascade_n16_s4_1200s_h27_3t_L3_epg_rq30_d356
+- confidence-cascade_n16_s5_1200s_h27_3t_L3_epg_rq30_d356
+- confidence-cascade_n16_s7_1200s_h27_3t_L3_epg_rq30_d356
+- confidence-cascade_n32_s4_1200s_h27_3t_L3_epg_rq30_d356
+- confidence-cascade_n32_s5_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 1)
+- confidence-cascade_n32_s7_1200s_h27_3t_L3_epg_rq30_d356
+- covex-v6-fair-final-cand-tl_n16_s4_1200s_h27_3t_L3_epg_rq30_qp_actionfix
+- covex-v6-fair-final-cand-tl_n16_s5_1200s_h27_3t_L3_epg_rq30_qp_d356
+- covex-v6-fair-final-cand-tl_n16_s7_1200s_h27_3t_L3_epg_rq30_qp_d356 (n_errors 2)
+- covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356 (n_errors 2)
+- covex-v6-fair-final-cand-tl_n32_s5_1200s_h27_3t_L3_epg_rq30_qp_d356
+- covex-v6-fair-final-cand-tl_n32_s7_1200s_h27_3t_L3_epg_rq30_qp_d356 (n_errors 1)
+- llf_n16_s4_1200s_h27_3t_L3_epg_rq30_d356
+- llf_n16_s5_1200s_h27_3t_L3_epg_rq30_d356
+- llf_n16_s7_1200s_h27_3t_L3_epg_rq30_d356
+- llf_n32_s4_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 1)
+- llf_n32_s5_1200s_h27_3t_L3_epg_rq30_d356
+- llf_n32_s7_1200s_h27_3t_L3_epg_rq30_d356
+- mooncake-v3_n16_s4_1200s_h27_3t_L3_epg_rq30 (n_errors 1)
+- mooncake-v3_n16_s5_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 1)
+- mooncake-v3_n16_s7_1200s_h27_3t_L3_epg_rq30_d356
+- mooncake-v3_n32_s4_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 4)
+- mooncake-v3_n32_s5_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 3)
+- mooncake-v3_n32_s7_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 5)
+
+### Fig7_c
+
+- confidence-cascade_n16_s4_1200s_h27_3t_L3_epg_rq30_d356
+- confidence-cascade_n16_s5_1200s_h27_3t_L3_epg_rq30_d356
+- confidence-cascade_n16_s7_1200s_h27_3t_L3_epg_rq30_d356
+- confidence-cascade_n32_s4_1200s_h27_3t_L3_epg_rq30_d356
+- confidence-cascade_n32_s5_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 1)
+- confidence-cascade_n32_s7_1200s_h27_3t_L3_epg_rq30_d356
+- covex-v6-fair-final-cand-tl_n16_s4_1200s_h27_3t_L3_epg_rq30_qp_actionfix
+- covex-v6-fair-final-cand-tl_n16_s5_1200s_h27_3t_L3_epg_rq30_qp_d356
+- covex-v6-fair-final-cand-tl_n16_s7_1200s_h27_3t_L3_epg_rq30_qp_d356 (n_errors 2)
+- covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356 (n_errors 2)
+- covex-v6-fair-final-cand-tl_n32_s5_1200s_h27_3t_L3_epg_rq30_qp_d356
+- covex-v6-fair-final-cand-tl_n32_s7_1200s_h27_3t_L3_epg_rq30_qp_d356 (n_errors 1)
+- llf_n16_s4_1200s_h27_3t_L3_epg_rq30_d356
+- llf_n16_s5_1200s_h27_3t_L3_epg_rq30_d356
+- llf_n16_s7_1200s_h27_3t_L3_epg_rq30_d356
+- llf_n32_s4_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 1)
+- llf_n32_s5_1200s_h27_3t_L3_epg_rq30_d356
+- llf_n32_s7_1200s_h27_3t_L3_epg_rq30_d356
+- mooncake-v3_n16_s4_1200s_h27_3t_L3_epg_rq30 (n_errors 1)
+- mooncake-v3_n16_s5_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 1)
+- mooncake-v3_n16_s7_1200s_h27_3t_L3_epg_rq30_d356
+- mooncake-v3_n32_s4_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 4)
+- mooncake-v3_n32_s5_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 3)
+- mooncake-v3_n32_s7_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 5)
+
+### Fig7_d
+
+- covex-v6-fair-final-cand-tl-predlog_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356 (n_errors 1)
+- covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356 (n_errors 2)
+- covex-v6-fair-final-cand-tl_n32_s5_1200s_h27_3t_L3_epg_rq30_qp_d356
+- covex-v6-fair-final-cand-tl_n32_s7_1200s_h27_3t_L3_epg_rq30_qp_d356 (n_errors 1)
+
+### Fig8_a
+
+- confidence-cascade_n16_s4_1200s_h27_3t_L3_epg_rq30_d356
+- confidence-cascade_n16_s5_1200s_h27_3t_L3_epg_rq30_d356
+- confidence-cascade_n16_s7_1200s_h27_3t_L3_epg_rq30_d356
+- confidence-cascade_n20_s4_1200s_h27_3t_L3_epg_rq30_d356
+- confidence-cascade_n20_s5_1200s_h27_3t_L3_epg_rq30_d356
+- confidence-cascade_n20_s7_1200s_h27_3t_L3_epg_rq30_d356
+- confidence-cascade_n24_s4_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 1)
+- confidence-cascade_n24_s5_1200s_h27_3t_L3_epg_rq30_d356
+- confidence-cascade_n24_s7_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 1)
+- confidence-cascade_n32_s4_1200s_h27_3t_L3_epg_rq30_d356
+- confidence-cascade_n32_s5_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 1)
+- confidence-cascade_n32_s7_1200s_h27_3t_L3_epg_rq30_d356
+- covex-v6-fair-final-cand-tl_n16_s4_1200s_h27_3t_L3_epg_rq30_qp_actionfix
+- covex-v6-fair-final-cand-tl_n16_s5_1200s_h27_3t_L3_epg_rq30_qp_d356
+- covex-v6-fair-final-cand-tl_n16_s7_1200s_h27_3t_L3_epg_rq30_qp_d356 (n_errors 2)
+- covex-v6-fair-final-cand-tl_n20_s4_1200s_h27_3t_L3_epg_rq30_qp_d356
+- covex-v6-fair-final-cand-tl_n20_s5_1200s_h27_3t_L3_epg_rq30_qp_d356
+- covex-v6-fair-final-cand-tl_n20_s7_1200s_h27_3t_L3_epg_rq30_qp_d356 (n_errors 1)
+- covex-v6-fair-final-cand-tl_n24_s4_1200s_h27_3t_L3_epg_rq30_qp_d356
+- covex-v6-fair-final-cand-tl_n24_s5_1200s_h27_3t_L3_epg_rq30_qp_d356
+- covex-v6-fair-final-cand-tl_n24_s7_1200s_h27_3t_L3_epg_rq30_qp_d356
+- covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356 (n_errors 2)
+- covex-v6-fair-final-cand-tl_n32_s5_1200s_h27_3t_L3_epg_rq30_qp_d356
+- covex-v6-fair-final-cand-tl_n32_s7_1200s_h27_3t_L3_epg_rq30_qp_d356 (n_errors 1)
+- llf_n16_s4_1200s_h27_3t_L3_epg_rq30_d356
+- llf_n16_s5_1200s_h27_3t_L3_epg_rq30_d356
+- llf_n16_s7_1200s_h27_3t_L3_epg_rq30_d356
+- llf_n20_s4_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 1)
+- llf_n20_s5_1200s_h27_3t_L3_epg_rq30_d356
+- llf_n20_s7_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 1)
+- llf_n24_s4_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 3)
+- llf_n24_s5_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 1)
+- llf_n24_s7_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 3)
+- llf_n32_s4_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 1)
+- llf_n32_s5_1200s_h27_3t_L3_epg_rq30_d356
+- llf_n32_s7_1200s_h27_3t_L3_epg_rq30_d356
+- mooncake-v3_n16_s4_1200s_h27_3t_L3_epg_rq30 (n_errors 1)
+- mooncake-v3_n16_s5_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 1)
+- mooncake-v3_n16_s7_1200s_h27_3t_L3_epg_rq30_d356
+- mooncake-v3_n20_s4_1200s_h27_3t_L3_epg_rq30_d356
+- mooncake-v3_n20_s5_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 1)
+- mooncake-v3_n20_s7_1200s_h27_3t_L3_epg_rq30_d356
+- mooncake-v3_n24_s4_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 2)
+- mooncake-v3_n24_s5_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 3)
+- mooncake-v3_n24_s7_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 2)
+- mooncake-v3_n32_s4_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 4)
+- mooncake-v3_n32_s5_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 3)
+- mooncake-v3_n32_s7_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 5)
+
+### Fig8_b
+
+- confidence-cascade_n16_s4_1200s_h27_3t_L3_epg_rq30_d356
+- confidence-cascade_n16_s5_1200s_h27_3t_L3_epg_rq30_d356
+- confidence-cascade_n16_s7_1200s_h27_3t_L3_epg_rq30_d356
+- confidence-cascade_n20_s4_1200s_h27_3t_L3_epg_rq30_d356
+- confidence-cascade_n20_s5_1200s_h27_3t_L3_epg_rq30_d356
+- confidence-cascade_n20_s7_1200s_h27_3t_L3_epg_rq30_d356
+- confidence-cascade_n24_s4_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 1)
+- confidence-cascade_n24_s5_1200s_h27_3t_L3_epg_rq30_d356
+- confidence-cascade_n24_s7_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 1)
+- confidence-cascade_n32_s4_1200s_h27_3t_L3_epg_rq30_d356
+- confidence-cascade_n32_s5_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 1)
+- confidence-cascade_n32_s7_1200s_h27_3t_L3_epg_rq30_d356
+- covex-v6-fair-final-cand-tl_n16_s4_1200s_h27_3t_L3_epg_rq30_qp_actionfix
+- covex-v6-fair-final-cand-tl_n16_s5_1200s_h27_3t_L3_epg_rq30_qp_d356
+- covex-v6-fair-final-cand-tl_n16_s7_1200s_h27_3t_L3_epg_rq30_qp_d356 (n_errors 2)
+- covex-v6-fair-final-cand-tl_n20_s4_1200s_h27_3t_L3_epg_rq30_qp_d356
+- covex-v6-fair-final-cand-tl_n20_s5_1200s_h27_3t_L3_epg_rq30_qp_d356
+- covex-v6-fair-final-cand-tl_n20_s7_1200s_h27_3t_L3_epg_rq30_qp_d356 (n_errors 1)
+- covex-v6-fair-final-cand-tl_n24_s4_1200s_h27_3t_L3_epg_rq30_qp_d356
+- covex-v6-fair-final-cand-tl_n24_s5_1200s_h27_3t_L3_epg_rq30_qp_d356
+- covex-v6-fair-final-cand-tl_n24_s7_1200s_h27_3t_L3_epg_rq30_qp_d356
+- covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356 (n_errors 2)
+- covex-v6-fair-final-cand-tl_n32_s5_1200s_h27_3t_L3_epg_rq30_qp_d356
+- covex-v6-fair-final-cand-tl_n32_s7_1200s_h27_3t_L3_epg_rq30_qp_d356 (n_errors 1)
+- llf_n16_s4_1200s_h27_3t_L3_epg_rq30_d356
+- llf_n16_s5_1200s_h27_3t_L3_epg_rq30_d356
+- llf_n16_s7_1200s_h27_3t_L3_epg_rq30_d356
+- llf_n20_s4_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 1)
+- llf_n20_s5_1200s_h27_3t_L3_epg_rq30_d356
+- llf_n20_s7_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 1)
+- llf_n24_s4_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 3)
+- llf_n24_s5_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 1)
+- llf_n24_s7_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 3)
+- llf_n32_s4_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 1)
+- llf_n32_s5_1200s_h27_3t_L3_epg_rq30_d356
+- llf_n32_s7_1200s_h27_3t_L3_epg_rq30_d356
+- mooncake-v3_n16_s4_1200s_h27_3t_L3_epg_rq30 (n_errors 1)
+- mooncake-v3_n16_s5_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 1)
+- mooncake-v3_n16_s7_1200s_h27_3t_L3_epg_rq30_d356
+- mooncake-v3_n20_s4_1200s_h27_3t_L3_epg_rq30_d356
+- mooncake-v3_n20_s5_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 1)
+- mooncake-v3_n20_s7_1200s_h27_3t_L3_epg_rq30_d356
+- mooncake-v3_n24_s4_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 2)
+- mooncake-v3_n24_s5_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 3)
+- mooncake-v3_n24_s7_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 2)
+- mooncake-v3_n32_s4_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 4)
+- mooncake-v3_n32_s5_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 3)
+- mooncake-v3_n32_s7_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 5)
+
+### Fig8_c
+
+- confidence-cascade_n16_s4_1200s_h27_3t_L1.5_epg_rq30_d356
+- confidence-cascade_n16_s4_1200s_h27_3t_L2.5_epg_rq30_d356
+- confidence-cascade_n16_s4_1200s_h27_3t_L3_epg_rq30_d356
+- confidence-cascade_n16_s4_1200s_h27_3t_L4_epg_rq30_d356
+- confidence-cascade_n16_s4_1200s_h27_3t_L5_epg_rq30_d356
+- confidence-cascade_n16_s5_1200s_h27_3t_L1.5_epg_rq30_d356
+- confidence-cascade_n16_s5_1200s_h27_3t_L2.5_epg_rq30_d356
+- confidence-cascade_n16_s5_1200s_h27_3t_L3_epg_rq30_d356
+- confidence-cascade_n16_s5_1200s_h27_3t_L4_epg_rq30_d356
+- confidence-cascade_n16_s5_1200s_h27_3t_L5_epg_rq30_d356
+- confidence-cascade_n16_s7_1200s_h27_3t_L1.5_epg_rq30_d356
+- confidence-cascade_n16_s7_1200s_h27_3t_L2.5_epg_rq30_d356
+- confidence-cascade_n16_s7_1200s_h27_3t_L3_epg_rq30_d356
+- confidence-cascade_n16_s7_1200s_h27_3t_L4_epg_rq30_d356
+- confidence-cascade_n16_s7_1200s_h27_3t_L5_epg_rq30_d356
+- covex-v6-fair-final-cand-tl_n16_s4_1200s_h27_3t_L1.5_epg_rq30_qp_d356
+- covex-v6-fair-final-cand-tl_n16_s4_1200s_h27_3t_L2.5_epg_rq30_qp_d356
+- covex-v6-fair-final-cand-tl_n16_s4_1200s_h27_3t_L3_epg_rq30_qp_actionfix
+- covex-v6-fair-final-cand-tl_n16_s4_1200s_h27_3t_L4_epg_rq30_qp_d356 (n_errors 1)
+- covex-v6-fair-final-cand-tl_n16_s4_1200s_h27_3t_L5_epg_rq30_qp_d356
+- covex-v6-fair-final-cand-tl_n16_s5_1200s_h27_3t_L1.5_epg_rq30_qp_d356
+- covex-v6-fair-final-cand-tl_n16_s5_1200s_h27_3t_L2.5_epg_rq30_qp_d356
+- covex-v6-fair-final-cand-tl_n16_s5_1200s_h27_3t_L3_epg_rq30_qp_d356
+- covex-v6-fair-final-cand-tl_n16_s5_1200s_h27_3t_L4_epg_rq30_qp_d356 (n_errors 1)
+- covex-v6-fair-final-cand-tl_n16_s5_1200s_h27_3t_L5_epg_rq30_qp_d356
+- covex-v6-fair-final-cand-tl_n16_s7_1200s_h27_3t_L1.5_epg_rq30_qp_d356
+- covex-v6-fair-final-cand-tl_n16_s7_1200s_h27_3t_L2.5_epg_rq30_qp_d356
+- covex-v6-fair-final-cand-tl_n16_s7_1200s_h27_3t_L3_epg_rq30_qp_d356 (n_errors 2)
+- covex-v6-fair-final-cand-tl_n16_s7_1200s_h27_3t_L4_epg_rq30_qp_d356 (n_errors 2)
+- covex-v6-fair-final-cand-tl_n16_s7_1200s_h27_3t_L5_epg_rq30_qp_d356
+- llf_n16_s4_1200s_h27_3t_L1.5_epg_rq30_d356
+- llf_n16_s4_1200s_h27_3t_L2.5_epg_rq30_d356 (n_errors 1)
+- llf_n16_s4_1200s_h27_3t_L3_epg_rq30_d356
+- llf_n16_s4_1200s_h27_3t_L4_epg_rq30_d356
+- llf_n16_s4_1200s_h27_3t_L5_epg_rq30_d356 (n_errors 1)
+- llf_n16_s5_1200s_h27_3t_L1.5_epg_rq30_d356
+- llf_n16_s5_1200s_h27_3t_L2.5_epg_rq30_d356
+- llf_n16_s5_1200s_h27_3t_L3_epg_rq30_d356
+- llf_n16_s5_1200s_h27_3t_L4_epg_rq30_d356
+- llf_n16_s5_1200s_h27_3t_L5_epg_rq30_d356 (n_errors 1)
+- llf_n16_s7_1200s_h27_3t_L1.5_epg_rq30_d356
+- llf_n16_s7_1200s_h27_3t_L2.5_epg_rq30_d356
+- llf_n16_s7_1200s_h27_3t_L3_epg_rq30_d356
+- llf_n16_s7_1200s_h27_3t_L4_epg_rq30_d356
+- llf_n16_s7_1200s_h27_3t_L5_epg_rq30_d356
+- mooncake-v3_n16_s4_1200s_h27_3t_L1.5_epg_rq30_d356
+- mooncake-v3_n16_s4_1200s_h27_3t_L2.5_epg_rq30_d356
+- mooncake-v3_n16_s4_1200s_h27_3t_L3_epg_rq30 (n_errors 1)
+- mooncake-v3_n16_s4_1200s_h27_3t_L4_epg_rq30_d356 (n_errors 1)
+- mooncake-v3_n16_s4_1200s_h27_3t_L5_epg_rq30_d356 (n_errors 1)
+- mooncake-v3_n16_s5_1200s_h27_3t_L1.5_epg_rq30_d356
+- mooncake-v3_n16_s5_1200s_h27_3t_L2.5_epg_rq30_d356 (n_errors 1)
+- mooncake-v3_n16_s5_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 1)
+- mooncake-v3_n16_s5_1200s_h27_3t_L4_epg_rq30_d356 (n_errors 2)
+- mooncake-v3_n16_s5_1200s_h27_3t_L5_epg_rq30_d356 (n_errors 1)
+- mooncake-v3_n16_s7_1200s_h27_3t_L1.5_epg_rq30_d356
+- mooncake-v3_n16_s7_1200s_h27_3t_L2.5_epg_rq30_d356 (n_errors 1)
+- mooncake-v3_n16_s7_1200s_h27_3t_L3_epg_rq30_d356
+- mooncake-v3_n16_s7_1200s_h27_3t_L4_epg_rq30_d356 (n_errors 2)
+- mooncake-v3_n16_s7_1200s_h27_3t_L5_epg_rq30_d356
+
+### Fig8_d
+
+- confidence-cascade_n20_s4_1200s_h27_3t_c3-11-2_L3_epg_rq30_d356
+- confidence-cascade_n20_s4_1200s_h27_3t_c3-11-2_L3_epg_rq30_out-k14-d300_evid-t6220_link_d356
+- confidence-cascade_n20_s7_1200s_h27_3t_c3-11-2_L3_epg_rq30_d356
+- confidence-cascade_n20_s7_1200s_h27_3t_c3-11-2_L3_epg_rq30_out-k14-d300_evid-t7410_link_d356 (n_errors 1)
+- covex-v6-fair-final-cand-tl_n20_s4_1200s_h27_3t_c3-11-2_L3_epg_rq30_out-k14-d300_evid-t6220_link_qp_d356
+- covex-v6-fair-final-cand-tl_n20_s4_1200s_h27_3t_c3-11-2_L3_epg_rq30_qp_d356
+- covex-v6-fair-final-cand-tl_n20_s7_1200s_h27_3t_c3-11-2_L3_epg_rq30_out-k14-d300_evid-t7410_link_qp_d356
+- covex-v6-fair-final-cand-tl_n20_s7_1200s_h27_3t_c3-11-2_L3_epg_rq30_qp_d356
+- llf_n20_s4_1200s_h27_3t_c3-11-2_L3_epg_rq30_d356
+- llf_n20_s4_1200s_h27_3t_c3-11-2_L3_epg_rq30_out-k14-d300_evid-t6220_link_d356
+- llf_n20_s7_1200s_h27_3t_c3-11-2_L3_epg_rq30_d356
+- llf_n20_s7_1200s_h27_3t_c3-11-2_L3_epg_rq30_out-k14-d300_evid-t7410_link_d356
+- mooncake-v3_n20_s4_1200s_h27_3t_c3-11-2_L3_epg_rq30_d356
+- mooncake-v3_n20_s4_1200s_h27_3t_c3-11-2_L3_epg_rq30_out-k14-d300_evid-t6220_link_d356
+- mooncake-v3_n20_s7_1200s_h27_3t_c3-11-2_L3_epg_rq30_d356
+- mooncake-v3_n20_s7_1200s_h27_3t_c3-11-2_L3_epg_rq30_out-k14-d300_evid-t7410_link_d356
+
+### AppX_belief
+
+- covex-v6-fair-final-cand-tl-predlog_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356 (n_errors 1)
+- covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356 (n_errors 2)
+- covex-v6-fair-final-cand-tl_n32_s5_1200s_h27_3t_L3_epg_rq30_qp_d356
+- covex-v6-fair-final-cand-tl_n32_s7_1200s_h27_3t_L3_epg_rq30_qp_d356 (n_errors 1)
+
+### AppZ_memory
+
+- confidence-cascade_n16_s4_1200s_h27_3t_L3_epg_rq30_d356
+- confidence-cascade_n16_s4_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_d356
+- confidence-cascade_n16_s5_1200s_h27_3t_L3_epg_rq30_d356
+- confidence-cascade_n16_s5_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_d356
+- confidence-cascade_n16_s7_1200s_h27_3t_L3_epg_rq30_d356
+- confidence-cascade_n16_s7_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_d356
+- covex-v6-fair-final-cand-tl_n16_s4_1200s_h27_3t_L3_epg_rq30_qp_actionfix
+- covex-v6-fair-final-cand-tl_n16_s4_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_qp_d356 (n_errors 2)
+- covex-v6-fair-final-cand-tl_n16_s5_1200s_h27_3t_L3_epg_rq30_qp_d356
+- covex-v6-fair-final-cand-tl_n16_s5_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_qp_d356
+- covex-v6-fair-final-cand-tl_n16_s7_1200s_h27_3t_L3_epg_rq30_qp_d356 (n_errors 2)
+- covex-v6-fair-final-cand-tl_n16_s7_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_qp
+- llf_n16_s4_1200s_h27_3t_L3_epg_rq30_d356
+- llf_n16_s4_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_d356
+- llf_n16_s5_1200s_h27_3t_L3_epg_rq30_d356
+- llf_n16_s5_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_d356
+- llf_n16_s7_1200s_h27_3t_L3_epg_rq30_d356
+- llf_n16_s7_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_d356
+- mooncake-v3_n16_s4_1200s_h27_3t_L3_epg_rq30 (n_errors 1)
+- mooncake-v3_n16_s4_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_d356
+- mooncake-v3_n16_s5_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 1)
+- mooncake-v3_n16_s5_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_d356
+- mooncake-v3_n16_s7_1200s_h27_3t_L3_epg_rq30_d356
+- mooncake-v3_n16_s7_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_d356 (n_errors 1)
+
+### Fig01_teaser
+
+- always-cloud-fcfs_n20_s4_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 530)
+- attentionstore-prefetch-livefix_n20_s4_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 5)
+- b7-edf-feasibility_n20_s4_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 1180)
+- confidence-cascade_n20_s4_1200s_h27_3t_L3_epg_rq30_d356
+- covex-v6-fair-final-cand-tl_n20_s4_1200s_h27_3t_L3_epg_rq30_qp_d356
+- eco-llm-slo_n20_s4_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 8)
+- edf_n20_s4_1200s_h27_3t_L3_epg_rq30_d356
+- kvflow-prefetch-livefix-v3_n20_s4_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 1)
+- llf_n20_s4_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 1)
+- lmcache-v3_n20_s4_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 805)
+- mooncake-v2-dedup_n20_s4_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 1296)
+- mooncake-v3_n20_s4_1200s_h27_3t_L3_epg_rq30_d356
+- mooncake_n20_s4_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 889)
+- simplestream_n20_s4_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 260)
+- streamscout-prompted-uni25_n20_s4_1200s_h27_3t_L3_epg_rq30_d356 (n_errors 1)
+
+## Caveats
+
+- E41 (eager warming) and E43 (predlog, alert values) rows in research/EXPERIMENTS.md are provisional. E43 records that its registered score match was not met as written.
+- The eager warming arm ran on a later code tree than the comparator cells. Under the registered bar it separates below COVEX at full memory and not at half memory.
+- The two seed-7 eager warming cells hold HTTP 400 warm pieces (n_errors 122 and 58).
+- The targets 0.25 and 0.90 of Fig5_b and Fig5_c are those of the code (live2/deficit_feed.py).
 - Assistance timing carries the known mm_gate FAIL.
-- The alert first-token estimate of Figure 2(a) is the logged recomputation of the release re-check, measured from wire time. Recall and assistance use the admission estimate of la_decisions (highest eval_seq with t <= t_submit; the A2 code allows 1 ms and no request differs under the strict rule).
 
-## Teaser (Fig01_teaser), check only, no teaser file changed
-
-The committed v4.15 teaser (seed 4, 20 devices) already draws COVEX and twelve baselines with mooncake-v3 (label Mooncake) as the only Mooncake bar. mooncake and mooncake-v2-dedup are in its rows.json as extra rows and are not drawn. build_v416.py re-scores the 15 cells of that rows.json at the pinned sha.
-
-## Reproduction output
+## Build output
 
 ```
-Figure 1
+Fig5_a
+  Fig5_a: rows differing from Fig05_a (of 73): 0 (expected 0) ok
+  Fig5_a: label clearances pt {'(a)': 7.22, '1 s': 3.78, '3 s': 3.78}
+  wrote Fig5_a 1.576 x 1.277 in
+Fig5_bc
+  positive control, units differing from a4_rows.json (of 576): 0 (expected 0) ok
+  Fig5_b (n16) units meeting target COVEX / Mooncake / cascade / LLF: (43, 24, 1, 18) (expected (43, 24, 1, 18)) ok
+  Fig5_b (n16) units with zero on-time cloud responses COVEX / Mooncake / cascade / LLF: (0, 2, 8, 13) (expected (0, 2, 8, 13)) ok
+  Fig5_b: long x label is 1.628 in wide, used 'Attainment / target'
+  Fig5_b: label clearances pt {'(b)': 2.38, '16 devices': 4.16}
+  wrote Fig5_b 1.576 x 1.277 in
+  Fig5_c (n32) units meeting target COVEX / Mooncake / cascade / LLF: (37, 0, 0, 0) (expected (37, 0, 0, 0)) ok
+  Fig5_c (n32) units with zero on-time cloud responses COVEX / Mooncake / cascade / LLF: (3, 46, 48, 66) (expected (3, 46, 48, 66)) ok
+  Fig5_c: long x label is 1.628 in wide, used 'Attainment / target'
+  Fig5_c: label clearances pt {'(c)': 2.78, '32 devices': 14.47}
+  wrote Fig5_c 1.576 x 1.277 in
+Fig5_d
+  Fig5_d: rows differing from Fig11_b (of 12): 0 (expected 0) ok
+  Fig5_d: label clearances pt {'(d)': 4.95}
+  wrote Fig5_d 1.576 x 1.277 in
+Fig7_a
   existing panel COVEX cells equal the E41 comparator cells (cand-tl _qp_d356): ok
-  full memory bar heights Base / + Evidence / COVEX / eager: ['43.3', '75.3', '84.3', '69.3'] (expected ['43.3', '75.3', '84.3', '69.3']) ok
-  full memory Mooncake line: 5.67
-  wrote Fig7_ablation_full 1.090 x 1.190 in
-  half memory bar heights Base / + Evidence / COVEX / eager: ['39.7', '42.0', '53.7', '17.7'] (expected ['39.7', '42.0', '53.7', '17.7']) ok
-  half memory Mooncake line: 6.00
-  wrote Fig7_ablation_half 0.650 x 1.190 in
   main panel full memory bar heights Base / + Evidence / COVEX / eager: ['43.3', '75.3', '84.3', '69.3'] (expected ['43.3', '75.3', '84.3', '69.3']) ok
   main panel half memory bar heights Base / + Evidence / COVEX / eager: ['39.7', '42.0', '53.7', '17.7'] (expected ['39.7', '42.0', '53.7', '17.7']) ok
   main panel Mooncake lines full / half: ('5.67', '6.00') (expected ('5.67', '6.00')) ok
   tick label gaps pt (Base to +Evid., +Evid. to COVEX): [np.float64(2.47), np.float64(2.7)]; y tick 0 overlaps Base: False
   main panel size in: (1.744352, 1.138529) (expected (1.744352, 1.138529)) ok
-  wrote Fig7_ablation 1.744 x 1.139 in
-Figure 2
-  admission join: requests whose row differs under strict t <= t_submit (A2 code allows 1 ms): 0
-  per cell with a first token: [('covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356', {'recall': 183, 'assistance': 649}), ('covex-v6-fair-final-cand-tl_n32_s5_1200s_h27_3t_L3_epg_rq30_qp_d356', {'recall': 149, 'assistance': 696}), ('covex-v6-fair-final-cand-tl_n32_s7_1200s_h27_3t_L3_epg_rq30_qp_d356', {'recall': 154, 'assistance': 661})]
-  counts: alerts admitted 6070, with first token 6065, belief 6065; recall 486, assistance 2006, recall belief 486
-  alerts admitted / with a first token: (6070, 6065) (expected (6070, 6065)) ok
-  recall / assistance admitted pooled n32: (486, 2007) (expected (486, 2007)) ok
-  recall / assistance with a first token pooled n32: (486, 2006) (expected (486, 2006)) ok
-  alert latency error median / p90 s: ('0.071', '0.247') (expected ('0.071', '0.247')) ok
-  assistance latency error median / p90 s: ('0.115', '0.441') (expected ('0.115', '0.441')) ok
-  recall latency error median / p90 s: ('0.266', '0.945') (expected ('0.266', '0.945')) ok
-  recall belief error median 0.0061 p90 0.0147 p99 0.4282
-  recall belief error median: 0.006 (expected 0.006) ok
-  alert belief error median 0.0067 p90 0.0185 p99 0.0230
-  alert belief error median: 0.0067 (expected 0.0067) ok
-  AppPred_a Alert: n 6065, min 1.6e-05, max 6.64, zeros 0, at or below left edge 0.0246, above right edge 0.0
-  AppPred_a Assistance: n 2006, min 1.6e-05, max 5.78, zeros 0, at or below left edge 0.015, above right edge 0.0
-  AppPred_a Recall: n 486, min 0.0014, max 5.74, zeros 0, at or below left edge 0.0021, above right edge 0.0
-  wrote AppPred_a 1.920 x 1.830 in
-  AppPred_b Alert: n 6065, min 0, max 0.463, zeros 637, at or below left edge 0.105, above right edge 0.0
-  AppPred_b Recall: n 486, min 0, max 0.965, zeros 5, at or below left edge 0.0185, above right edge 0.0
-  wrote AppPred_b 1.370 x 1.830 in
-Figure 3
-  positive control, units differing from a4_rows.json (of 576): 0 (expected 0) ok
-  n16 units meeting target COVEX / Mooncake / cascade / LLF: (43, 24, 1, 18) (expected (43, 24, 1, 18)) ok
-  n16 units with zero on-time cloud responses COVEX / Mooncake / cascade / LLF: (0, 2, 8, 13) (expected (0, 2, 8, 13)) ok
-  AppDev_a label (a) at (0.245, 1.16) in from the axes lower left, smallest distance to a curve edge 1.24 pt
-  wrote AppDev_a 1.920 x 1.520 in
-  n32 units meeting target COVEX / Mooncake / cascade / LLF: (37, 0, 0, 0) (expected (37, 0, 0, 0)) ok
-  n32 units with zero on-time cloud responses COVEX / Mooncake / cascade / LLF: (3, 46, 48, 66) (expected (3, 46, 48, 66)) ok
-  AppDev_b label (b) at (0.245, 1.16) in from the axes lower left, smallest distance to a curve edge 2.60 pt
-  wrote AppDev_b 1.370 x 1.520 in
+  wrote Fig7_a 1.744 x 1.139 in
+Fig7_bc
+  Fig7_b: copied unchanged from panels/Fig08_b, 1.542326 x 1.277479 in
+  Fig7_c: copied unchanged from panels/Fig08_c, 1.607708 x 1.277479 in
+Fig7_d_AppX
+  Fig7_d alert median / p90 s (n 6065): ('0.071', '0.247') (expected ('0.071', '0.247')) ok
+  Fig7_d assistance median / p90 s (n 2006): ('0.115', '0.441') (expected ('0.115', '0.441')) ok
+  Fig7_d recall median / p90 s (n 486): ('0.266', '0.945') (expected ('0.266', '0.945')) ok
+  AppX_belief recall median: 0.006 (expected 0.006) ok
+  AppX_belief alert median: 0.0067 (expected 0.0067) ok
+  AppX_belief alert zeros: 637 of 6065 = 10.50 percent; recall n 486
+  Fig7_d: sorted values identical to AppPred_a; at or below the left edge Alert 0.0246 (zeros 0 of 6065), Assistance 0.015 (zeros 0 of 2006), Recall 0.0021 (zeros 0 of 486)
+  Fig7_d: label clearances pt {'(d)': 19.8}
+  wrote Fig7_d 1.576 x 1.277 in
+  AppX_belief: sorted values identical to AppPred_b; at or below the left edge Alert 0.105 (zeros 637 of 6065), Recall 0.0185 (zeros 5 of 486)
+  AppX_belief: label clearances pt {}
+  wrote AppX_belief 3.330 x 1.720 in
+Fig8_a
+  Fig8_a: rows differing from Fig05_b (of 48): 0 (expected 0) ok
+  Fig8_a: label clearances pt {'(a)': 17.56}
+  wrote Fig8_a 1.576 x 1.277 in
+Fig8_b
+  Fig8_b: rows differing from Fig05_c (of 48): 0 (expected 0) ok
+  Fig8_b: label clearances pt {'(b)': 20.81, '1 s': 5.09, '3 s': 5.09}
+  wrote Fig8_b 1.576 x 1.277 in
+Fig8_c
+  Fig8_c: rows differing from Fig05_d (of 60): 0 (expected 0) ok
+  Fig8_c: label clearances pt {'(c)': 5.76}
+  wrote Fig8_c 1.576 x 1.277 in
+Fig8_d
+  Fig8_d: rows differing from Fig08_a (of 24): 0 (expected 0) ok
+  Fig8_d bar heights, no outage / outage for COVEX, Mooncake, cascade, LLF: ['51.0', '43.0', '31.0', '29.5', '19.0', '19.5', '18.0', '21.5']
+  Fig8_d: label clearances pt {'(d)': 6.5}
+  wrote Fig8_d 1.576 x 1.277 in
+AppZ
+  AppZ_memory: rows differing from Fig06_d_memory (of 32): 0 (expected 0) ok
+  AppZ_memory: label clearances pt {}
+  wrote AppZ_memory 3.330 x 1.650 in
+teaser
 Teaser check
   bars drawn: COVEX (ours) +67, Mooncake +25, Confidence cascade +17, AttentionStore -1, EDF -2, EDF + feasibility -2, SimpleStream -2, StreamScout -2, ECO-LLM -2, LMCache -2, KVFlow -2, Always-cloud FCFS -2, LLF -3
   in rows.json, not drawn: mooncake -2, mooncake-v2-dedup -2
@@ -160,6 +498,29 @@ Teaser check
   teaser Mooncake bars / superseded ports drawn: (1, 0) (expected (1, 0)) ok
   teaser COVEX / best baseline / ratio: (67, 'Mooncake', 25, '2.7') (expected (67, 'Mooncake', 25, '2.7')) ok
   teaser pgf Mooncake labels / 2.7 annotation: (1, True) (expected (1, True)) ok
-validity checked: 64 cells, all err null, run_valid true, digests_equal true
+  Fig01_teaser: copied unchanged from Fig01_teaser, 3.331764 x 2.267103 in
+claims
+  outage cell covex-v6-fair-final-cand-tl_n20_s4_1200s_h27_3t_c3-11-2_L3_epg_rq30_qp_d356: 20 devices with outcomes {'dash': 4, 'robo': 14, 'asst': 2}
+  outage cell covex-v6-fair-final-cand-tl_n20_s4_1200s_h27_3t_c3-11-2_L3_epg_rq30_out-k14-d300_evid-t6220_link_qp_d356: 20 devices with outcomes {'dash': 4, 'robo': 14, 'asst': 2}
+  outage cell covex-v6-fair-final-cand-tl_n20_s7_1200s_h27_3t_c3-11-2_L3_epg_rq30_qp_d356: 20 devices with outcomes {'dash': 4, 'robo': 14, 'asst': 2}
+  outage cell covex-v6-fair-final-cand-tl_n20_s7_1200s_h27_3t_c3-11-2_L3_epg_rq30_out-k14-d300_evid-t7410_link_qp_d356: 20 devices with outcomes {'dash': 4, 'robo': 14, 'asst': 2}
+  n32 mean gain COVEX / Mooncake: {'covex-v6-fair-final-cand-tl': 84.33333333333333, 'mooncake-v3': 5.666666666666667}
+panel sizes in:
+  AppX_belief: 3.330000 x 1.720000
+  AppZ_memory: 3.330000 x 1.650000
+  Fig01_teaser: 3.331764 x 2.267103
+  Fig5_a: 1.576250 x 1.277479
+  Fig5_b: 1.576250 x 1.277479
+  Fig5_c: 1.576250 x 1.277479
+  Fig5_d: 1.576250 x 1.277479
+  Fig7_a: 1.744352 x 1.138529
+  Fig7_b: 1.542326 x 1.277479
+  Fig7_c: 1.607708 x 1.277479
+  Fig7_d: 1.576250 x 1.277479
+  Fig8_a: 1.576250 x 1.277479
+  Fig8_b: 1.576250 x 1.277479
+  Fig8_c: 1.576250 x 1.277479
+  Fig8_d: 1.576250 x 1.277479
+validity checked: 160 cells, all err null, run_valid true, digests_equal true
 failed: {}
 ```
