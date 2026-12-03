@@ -855,6 +855,13 @@ for _k in LOO_ARMS:
         raise RuntimeError("arms_v6loo would shadow the registered arm %r" % (_k,))
 ARMS.update(LOO_ARMS)
 
+# E41 (R1) arms (`-r1-planoff`, `-r1-simplewarm`): registered HERE, additively.
+from arms_v6r1 import R1_ARMS                                           # noqa: E402
+for _k in R1_ARMS:
+    if _k in ARMS:                                                      # pragma: no cover
+        raise RuntimeError("arms_v6r1 would shadow the registered arm %r" % (_k,))
+ARMS.update(R1_ARMS)
+
 # D355 group 3: `eco-llm-slo` (ECO-LLM with the device quality, device latency and cloud latency
 # inputs corrected). Registered HERE, additively, off by default: a NEW name, `eco-llm` unchanged.
 from arms_d355_g3 import G3_ARMS                                        # noqa: E402
@@ -872,6 +879,13 @@ for _k in SSP_ARMS:
     if _k in ARMS:                                                      # pragma: no cover
         raise RuntimeError("arms_streamscout_prompted would shadow the registered arm %r" % (_k,))
 ARMS.update(SSP_ARMS)
+
+# E43 (R3): cand-tl with the prediction log on (logging only). A new name, registered HERE, additively.
+from arms_v6r3 import R3_ARMS                                           # noqa: E402
+for _k in R3_ARMS:
+    if _k in ARMS:                                                      # pragma: no cover
+        raise RuntimeError("arms_v6r3 would shadow the registered arm %r" % (_k,))
+ARMS.update(R3_ARMS)
 
 
 def _register_v6_aliases() -> None:
