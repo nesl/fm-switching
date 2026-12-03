@@ -1,0 +1,65 @@
+{
+ "figure": "M1_lhreq_accuracy_by_tier_rep",
+ "origin_main_sha": "bad2ac6bd429edc0f0ddbffd1028cbf72c11124c",
+ "seeds": [
+  4
+ ],
+ "size_in": [
+  3.33,
+  2.5
+ ],
+ "font": "Libertinus Serif",
+ "notes": [],
+ "texts": [
+  "16%",
+  "41%",
+  "26%",
+  "54%",
+  "Device (4B)",
+  "Device (4B)",
+  "Cloud (32B)",
+  "Cloud (32B)",
+  "Accuracy on 69 long-history questions",
+  "Recent window",
+  "Full history"
+ ],
+ "rows": [
+  {
+   "panel": "a",
+   "series": "Device recent",
+   "x": 0,
+   "value": 0.15942028985507245,
+   "cell": null,
+   "source": "results/sember/study_orin_rec/orin_rec_part2.jsonl EVAL LH-REQ, k=11 n=69, over-context excluded 0",
+   "seed": null
+  },
+  {
+   "panel": "a",
+   "series": "Device full",
+   "x": 0,
+   "value": 0.4090909090909091,
+   "cell": null,
+   "source": "results/sember/study_orin_rec/orin_rec_part2.jsonl EVAL LH-REQ, k=27 n=66, over-context excluded 3",
+   "seed": null
+  },
+  {
+   "panel": "a",
+   "series": "Cloud recent",
+   "x": 1,
+   "value": 0.2608695652173913,
+   "cell": null,
+   "source": "results/sember/study_acc2/acc2_requests.jsonl EVAL LH-REQ, k=18 n=69, over-context excluded 0",
+   "seed": null
+  },
+  {
+   "panel": "a",
+   "series": "Cloud full",
+   "x": 1,
+   "value": 0.5362318840579711,
+   "cell": null,
+   "source": "results/sember/study_acc2/acc2_requests.jsonl EVAL LH-REQ, k=37 n=69, over-context excluded 0",
+   "seed": null
+  }
+ ],
+ "source_cells": []
+}

@@ -1,0 +1,84 @@
+{
+ "panel_file": "AppC2_b",
+ "figure": "AppC2_policy_timeline",
+ "origin_main_sha": "596584260a5e60f0aae8bd44e27ae40f51db4ded",
+ "seeds": [
+  4
+ ],
+ "source_cells": [
+  "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356"
+ ],
+ "sources": [
+  "decision.jsonl.gz and request.jsonl.gz",
+  "residency.jsonl"
+ ],
+ "notes": [
+  "device robo002 has the most recall queries (5) in the window",
+  "window 700 s to 880 s of the seed-4 n32 COVEX cell, chosen because it holds the largest first-token peak of the run and contains the first keep-warm actions and a cluster of admission rejects (unchanged from the held version)",
+  "lanes are separate axes of equal height, labels are single line",
+  "the late and rejected queries are answered by the device; hold actions are not logged individually so they are not shown; the dashed line is the 3 s recall deadline",
+  "data span fraction of the plot height, lane (e): 0.862",
+  "first-token peak 2.64 s at 865 s",
+  "events: planner warms at 726 s, admission rejects at 792 s",
+  "method caption: x"
+ ],
+ "rows": [
+  {
+   "panel": "tier",
+   "series": "gpu",
+   "x": 610.5,
+   "value": 708.334198,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "residency.jsonl",
+   "seed": 4
+  },
+  {
+   "panel": "tier",
+   "series": "gpu",
+   "x": 708.334198,
+   "value": 806.58,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "residency.jsonl",
+   "seed": 4
+  },
+  {
+   "panel": "tier",
+   "series": "cold",
+   "x": 806.58,
+   "value": 887.181959,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "residency.jsonl",
+   "seed": 4
+  },
+  {
+   "panel": "events",
+   "series": "planner warms",
+   "x": 726.22,
+   "value": 726.22,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz and request.jsonl.gz",
+   "seed": 4,
+   "kind": "event"
+  },
+  {
+   "panel": "events",
+   "series": "admission rejects",
+   "x": 792.45,
+   "value": 792.45,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz and request.jsonl.gz",
+   "seed": 4,
+   "kind": "event"
+  },
+  {
+   "panel": "events",
+   "series": "burst peaks",
+   "x": 865.0,
+   "value": 865.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz and request.jsonl.gz",
+   "seed": 4,
+   "kind": "event"
+  }
+ ]
+}

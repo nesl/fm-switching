@@ -1,0 +1,1648 @@
+{
+ "figure": "AppC2_policy_timeline",
+ "origin_main_sha": "596584260a5e60f0aae8bd44e27ae40f51db4ded",
+ "seeds": [
+  4
+ ],
+ "size_in": [
+  6.716,
+  3.775
+ ],
+ "font": "Libertinus Serif",
+ "notes": [
+  "device robo002 has the most recall queries (5) in the window",
+  "window 700 s to 880 s of the seed-4 n32 COVEX cell, chosen because it holds the largest first-token peak of the run and contains the first keep-warm actions and a cluster of admission rejects (unchanged from the held version)",
+  "lanes are separate axes of equal height, labels are single line",
+  "the late and rejected queries are answered by the device; hold actions are not logged individually so they are not shown; the dashed line is the 3 s recall deadline",
+  "data span fraction of the plot height, lane (e): 0.862",
+  "first-token peak 2.64 s at 865 s",
+  "events: planner warms at 726 s, admission rejects at 792 s",
+  "method caption: x"
+ ],
+ "texts": [
+  "planner warms",
+  "admission rejects",
+  "burst peaks",
+  "(a)",
+  "Recall queries",
+  "On time, correct",
+  "On time, wrong",
+  "Late",
+  "Rejected",
+  "(b)",
+  "Evidence tier",
+  "GPU-resident",
+  "Host",
+  "Cold",
+  "(c)",
+  "Admissions per 5 s",
+  "0",
+  "0",
+  "5",
+  "5",
+  "10",
+  "10",
+  "15",
+  "15",
+  "Admit",
+  "Defer",
+  "Reject",
+  "(d)",
+  "Planner warms per 5 s",
+  "0",
+  "0",
+  "30",
+  "30",
+  "60",
+  "60",
+  "90",
+  "90",
+  "(e)",
+  "Time into run (s)",
+  "700",
+  "700",
+  "760",
+  "760",
+  "820",
+  "820",
+  "880",
+  "880",
+  "First-token time",
+  "1s",
+  "1s",
+  "2s",
+  "2s",
+  "3s",
+  "3s"
+ ],
+ "rows": [
+  {
+   "panel": "queries",
+   "series": "robo002",
+   "x": 736.325862,
+   "value": "ok",
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "cell.json robot_rows and request.jsonl link",
+   "seed": 4,
+   "opp": "opp0016087"
+  },
+  {
+   "panel": "queries",
+   "series": "robo002",
+   "x": 757.201959,
+   "value": "late",
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "cell.json robot_rows and request.jsonl link",
+   "seed": 4,
+   "opp": "opp0016566"
+  },
+  {
+   "panel": "queries",
+   "series": "robo002",
+   "x": 823.988169,
+   "value": "ok",
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "cell.json robot_rows and request.jsonl link",
+   "seed": 4,
+   "opp": "opp0018037"
+  },
+  {
+   "panel": "queries",
+   "series": "robo002",
+   "x": 837.118704,
+   "value": "ok",
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "cell.json robot_rows and request.jsonl link",
+   "seed": 4,
+   "opp": "opp0018335"
+  },
+  {
+   "panel": "queries",
+   "series": "robo002",
+   "x": 874.307903,
+   "value": "rej",
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "cell.json robot_rows and request.jsonl link",
+   "seed": 4,
+   "opp": "opp0019170"
+  },
+  {
+   "panel": "tier",
+   "series": "gpu",
+   "x": 610.5,
+   "value": 708.334198,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "residency.jsonl",
+   "seed": 4
+  },
+  {
+   "panel": "tier",
+   "series": "gpu",
+   "x": 708.334198,
+   "value": 806.58,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "residency.jsonl",
+   "seed": 4
+  },
+  {
+   "panel": "tier",
+   "series": "cold",
+   "x": 806.58,
+   "value": 887.181959,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "residency.jsonl",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Admit",
+   "x": 702.5,
+   "value": 5.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Admit",
+   "x": 707.5,
+   "value": 4.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Admit",
+   "x": 712.5,
+   "value": 4.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Admit",
+   "x": 717.5,
+   "value": 4.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Admit",
+   "x": 722.5,
+   "value": 3.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Admit",
+   "x": 727.5,
+   "value": 4.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Admit",
+   "x": 732.5,
+   "value": 3.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Admit",
+   "x": 737.5,
+   "value": 4.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Admit",
+   "x": 742.5,
+   "value": 4.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Admit",
+   "x": 747.5,
+   "value": 3.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Admit",
+   "x": 752.5,
+   "value": 3.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Admit",
+   "x": 757.5,
+   "value": 5.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Admit",
+   "x": 762.5,
+   "value": 2.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Admit",
+   "x": 767.5,
+   "value": 3.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Admit",
+   "x": 772.5,
+   "value": 3.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Admit",
+   "x": 777.5,
+   "value": 3.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Admit",
+   "x": 782.5,
+   "value": 3.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Admit",
+   "x": 787.5,
+   "value": 4.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Admit",
+   "x": 792.5,
+   "value": 1.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Admit",
+   "x": 797.5,
+   "value": 3.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Admit",
+   "x": 802.5,
+   "value": 0.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Admit",
+   "x": 807.5,
+   "value": 0.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Admit",
+   "x": 812.5,
+   "value": 2.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Admit",
+   "x": 817.5,
+   "value": 3.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Admit",
+   "x": 822.5,
+   "value": 4.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Admit",
+   "x": 827.5,
+   "value": 3.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Admit",
+   "x": 832.5,
+   "value": 3.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Admit",
+   "x": 837.5,
+   "value": 4.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Admit",
+   "x": 842.5,
+   "value": 3.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Admit",
+   "x": 847.5,
+   "value": 6.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Admit",
+   "x": 852.5,
+   "value": 4.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Admit",
+   "x": 857.5,
+   "value": 4.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Admit",
+   "x": 862.5,
+   "value": 0.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Admit",
+   "x": 867.5,
+   "value": 3.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Admit",
+   "x": 872.5,
+   "value": 2.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Admit",
+   "x": 877.5,
+   "value": 3.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Defer",
+   "x": 702.5,
+   "value": 0.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Defer",
+   "x": 707.5,
+   "value": 0.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Defer",
+   "x": 712.5,
+   "value": 0.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Defer",
+   "x": 717.5,
+   "value": 0.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Defer",
+   "x": 722.5,
+   "value": 0.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Defer",
+   "x": 727.5,
+   "value": 0.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Defer",
+   "x": 732.5,
+   "value": 0.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Defer",
+   "x": 737.5,
+   "value": 0.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Defer",
+   "x": 742.5,
+   "value": 0.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Defer",
+   "x": 747.5,
+   "value": 0.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Defer",
+   "x": 752.5,
+   "value": 0.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Defer",
+   "x": 757.5,
+   "value": 0.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Defer",
+   "x": 762.5,
+   "value": 6.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Defer",
+   "x": 767.5,
+   "value": 0.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Defer",
+   "x": 772.5,
+   "value": 0.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Defer",
+   "x": 777.5,
+   "value": 0.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Defer",
+   "x": 782.5,
+   "value": 0.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Defer",
+   "x": 787.5,
+   "value": 0.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Defer",
+   "x": 792.5,
+   "value": 2.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Defer",
+   "x": 797.5,
+   "value": 1.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Defer",
+   "x": 802.5,
+   "value": 0.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Defer",
+   "x": 807.5,
+   "value": 0.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Defer",
+   "x": 812.5,
+   "value": 0.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Defer",
+   "x": 817.5,
+   "value": 0.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Defer",
+   "x": 822.5,
+   "value": 1.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Defer",
+   "x": 827.5,
+   "value": 0.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Defer",
+   "x": 832.5,
+   "value": 0.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Defer",
+   "x": 837.5,
+   "value": 0.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Defer",
+   "x": 842.5,
+   "value": 0.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Defer",
+   "x": 847.5,
+   "value": 1.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Defer",
+   "x": 852.5,
+   "value": 0.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Defer",
+   "x": 857.5,
+   "value": 4.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Defer",
+   "x": 862.5,
+   "value": 2.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Defer",
+   "x": 867.5,
+   "value": 0.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Defer",
+   "x": 872.5,
+   "value": 0.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Defer",
+   "x": 877.5,
+   "value": 0.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Reject",
+   "x": 702.5,
+   "value": 0.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Reject",
+   "x": 707.5,
+   "value": 0.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Reject",
+   "x": 712.5,
+   "value": 0.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Reject",
+   "x": 717.5,
+   "value": 0.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Reject",
+   "x": 722.5,
+   "value": 0.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Reject",
+   "x": 727.5,
+   "value": 0.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Reject",
+   "x": 732.5,
+   "value": 0.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Reject",
+   "x": 737.5,
+   "value": 0.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Reject",
+   "x": 742.5,
+   "value": 0.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Reject",
+   "x": 747.5,
+   "value": 0.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Reject",
+   "x": 752.5,
+   "value": 0.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Reject",
+   "x": 757.5,
+   "value": 0.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Reject",
+   "x": 762.5,
+   "value": 0.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Reject",
+   "x": 767.5,
+   "value": 0.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Reject",
+   "x": 772.5,
+   "value": 0.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Reject",
+   "x": 777.5,
+   "value": 0.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Reject",
+   "x": 782.5,
+   "value": 0.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Reject",
+   "x": 787.5,
+   "value": 0.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Reject",
+   "x": 792.5,
+   "value": 4.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Reject",
+   "x": 797.5,
+   "value": 1.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Reject",
+   "x": 802.5,
+   "value": 3.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Reject",
+   "x": 807.5,
+   "value": 3.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Reject",
+   "x": 812.5,
+   "value": 2.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Reject",
+   "x": 817.5,
+   "value": 0.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Reject",
+   "x": 822.5,
+   "value": 1.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Reject",
+   "x": 827.5,
+   "value": 0.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Reject",
+   "x": 832.5,
+   "value": 0.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Reject",
+   "x": 837.5,
+   "value": 0.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Reject",
+   "x": 842.5,
+   "value": 0.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Reject",
+   "x": 847.5,
+   "value": 0.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Reject",
+   "x": 852.5,
+   "value": 0.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Reject",
+   "x": 857.5,
+   "value": 3.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Reject",
+   "x": 862.5,
+   "value": 3.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Reject",
+   "x": 867.5,
+   "value": 1.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Reject",
+   "x": 872.5,
+   "value": 2.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "admission",
+   "series": "Reject",
+   "x": 877.5,
+   "value": 0.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kinds release_recall, defer, decline, fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "planner",
+   "series": "warm",
+   "x": 702.5,
+   "value": 0.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kind touch (keep-warm), fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "planner",
+   "series": "warm",
+   "x": 707.5,
+   "value": 0.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kind touch (keep-warm), fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "planner",
+   "series": "warm",
+   "x": 712.5,
+   "value": 0.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kind touch (keep-warm), fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "planner",
+   "series": "warm",
+   "x": 717.5,
+   "value": 0.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kind touch (keep-warm), fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "planner",
+   "series": "warm",
+   "x": 722.5,
+   "value": 0.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kind touch (keep-warm), fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "planner",
+   "series": "warm",
+   "x": 727.5,
+   "value": 38.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kind touch (keep-warm), fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "planner",
+   "series": "warm",
+   "x": 732.5,
+   "value": 50.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kind touch (keep-warm), fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "planner",
+   "series": "warm",
+   "x": 737.5,
+   "value": 50.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kind touch (keep-warm), fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "planner",
+   "series": "warm",
+   "x": 742.5,
+   "value": 50.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kind touch (keep-warm), fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "planner",
+   "series": "warm",
+   "x": 747.5,
+   "value": 50.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kind touch (keep-warm), fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "planner",
+   "series": "warm",
+   "x": 752.5,
+   "value": 50.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kind touch (keep-warm), fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "planner",
+   "series": "warm",
+   "x": 757.5,
+   "value": 50.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kind touch (keep-warm), fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "planner",
+   "series": "warm",
+   "x": 762.5,
+   "value": 50.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kind touch (keep-warm), fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "planner",
+   "series": "warm",
+   "x": 767.5,
+   "value": 50.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kind touch (keep-warm), fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "planner",
+   "series": "warm",
+   "x": 772.5,
+   "value": 49.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kind touch (keep-warm), fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "planner",
+   "series": "warm",
+   "x": 777.5,
+   "value": 54.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kind touch (keep-warm), fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "planner",
+   "series": "warm",
+   "x": 782.5,
+   "value": 100.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kind touch (keep-warm), fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "planner",
+   "series": "warm",
+   "x": 787.5,
+   "value": 100.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kind touch (keep-warm), fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "planner",
+   "series": "warm",
+   "x": 792.5,
+   "value": 92.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kind touch (keep-warm), fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "planner",
+   "series": "warm",
+   "x": 797.5,
+   "value": 96.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kind touch (keep-warm), fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "planner",
+   "series": "warm",
+   "x": 802.5,
+   "value": 100.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kind touch (keep-warm), fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "planner",
+   "series": "warm",
+   "x": 807.5,
+   "value": 96.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kind touch (keep-warm), fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "planner",
+   "series": "warm",
+   "x": 812.5,
+   "value": 88.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kind touch (keep-warm), fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "planner",
+   "series": "warm",
+   "x": 817.5,
+   "value": 99.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kind touch (keep-warm), fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "planner",
+   "series": "warm",
+   "x": 822.5,
+   "value": 97.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kind touch (keep-warm), fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "planner",
+   "series": "warm",
+   "x": 827.5,
+   "value": 100.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kind touch (keep-warm), fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "planner",
+   "series": "warm",
+   "x": 832.5,
+   "value": 100.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kind touch (keep-warm), fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "planner",
+   "series": "warm",
+   "x": 837.5,
+   "value": 100.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kind touch (keep-warm), fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "planner",
+   "series": "warm",
+   "x": 842.5,
+   "value": 100.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kind touch (keep-warm), fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "planner",
+   "series": "warm",
+   "x": 847.5,
+   "value": 100.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kind touch (keep-warm), fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "planner",
+   "series": "warm",
+   "x": 852.5,
+   "value": 100.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kind touch (keep-warm), fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "planner",
+   "series": "warm",
+   "x": 857.5,
+   "value": 80.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kind touch (keep-warm), fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "planner",
+   "series": "warm",
+   "x": 862.5,
+   "value": 33.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kind touch (keep-warm), fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "planner",
+   "series": "warm",
+   "x": 867.5,
+   "value": 7.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kind touch (keep-warm), fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "planner",
+   "series": "warm",
+   "x": 872.5,
+   "value": 46.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kind touch (keep-warm), fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "planner",
+   "series": "warm",
+   "x": 877.5,
+   "value": 50.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz kind touch (keep-warm), fleet wide per 5 s",
+   "seed": 4
+  },
+  {
+   "panel": "first token",
+   "series": "median per 10 s",
+   "x": 705.0,
+   "value": 0.4269234999999867,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "request.jsonl.gz t_first_token - t_submit by submit window of 10 s",
+   "seed": 4
+  },
+  {
+   "panel": "first token",
+   "series": "median per 10 s",
+   "x": 715.0,
+   "value": 0.535502000000065,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "request.jsonl.gz t_first_token - t_submit by submit window of 10 s",
+   "seed": 4
+  },
+  {
+   "panel": "first token",
+   "series": "median per 10 s",
+   "x": 725.0,
+   "value": 0.48941399999995383,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "request.jsonl.gz t_first_token - t_submit by submit window of 10 s",
+   "seed": 4
+  },
+  {
+   "panel": "first token",
+   "series": "median per 10 s",
+   "x": 735.0,
+   "value": 0.59403599999996,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "request.jsonl.gz t_first_token - t_submit by submit window of 10 s",
+   "seed": 4
+  },
+  {
+   "panel": "first token",
+   "series": "median per 10 s",
+   "x": 745.0,
+   "value": 0.562631999999951,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "request.jsonl.gz t_first_token - t_submit by submit window of 10 s",
+   "seed": 4
+  },
+  {
+   "panel": "first token",
+   "series": "median per 10 s",
+   "x": 755.0,
+   "value": 0.6310869999999795,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "request.jsonl.gz t_first_token - t_submit by submit window of 10 s",
+   "seed": 4
+  },
+  {
+   "panel": "first token",
+   "series": "median per 10 s",
+   "x": 765.0,
+   "value": 0.7490155000000414,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "request.jsonl.gz t_first_token - t_submit by submit window of 10 s",
+   "seed": 4
+  },
+  {
+   "panel": "first token",
+   "series": "median per 10 s",
+   "x": 775.0,
+   "value": 0.44789800000000923,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "request.jsonl.gz t_first_token - t_submit by submit window of 10 s",
+   "seed": 4
+  },
+  {
+   "panel": "first token",
+   "series": "median per 10 s",
+   "x": 785.0,
+   "value": 0.6150480000000016,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "request.jsonl.gz t_first_token - t_submit by submit window of 10 s",
+   "seed": 4
+  },
+  {
+   "panel": "first token",
+   "series": "median per 10 s",
+   "x": 795.0,
+   "value": 1.33089700000005,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "request.jsonl.gz t_first_token - t_submit by submit window of 10 s",
+   "seed": 4
+  },
+  {
+   "panel": "first token",
+   "series": "median per 10 s",
+   "x": 805.0,
+   "value": 1.140096500000027,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "request.jsonl.gz t_first_token - t_submit by submit window of 10 s",
+   "seed": 4
+  },
+  {
+   "panel": "first token",
+   "series": "median per 10 s",
+   "x": 815.0,
+   "value": 1.5229209999999966,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "request.jsonl.gz t_first_token - t_submit by submit window of 10 s",
+   "seed": 4
+  },
+  {
+   "panel": "first token",
+   "series": "median per 10 s",
+   "x": 825.0,
+   "value": 0.5848569999999427,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "request.jsonl.gz t_first_token - t_submit by submit window of 10 s",
+   "seed": 4
+  },
+  {
+   "panel": "first token",
+   "series": "median per 10 s",
+   "x": 835.0,
+   "value": 0.5327954999999633,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "request.jsonl.gz t_first_token - t_submit by submit window of 10 s",
+   "seed": 4
+  },
+  {
+   "panel": "first token",
+   "series": "median per 10 s",
+   "x": 845.0,
+   "value": 0.9099175000000059,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "request.jsonl.gz t_first_token - t_submit by submit window of 10 s",
+   "seed": 4
+  },
+  {
+   "panel": "first token",
+   "series": "median per 10 s",
+   "x": 855.0,
+   "value": 0.8993080000000191,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "request.jsonl.gz t_first_token - t_submit by submit window of 10 s",
+   "seed": 4
+  },
+  {
+   "panel": "first token",
+   "series": "median per 10 s",
+   "x": 865.0,
+   "value": 2.6442030000000614,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "request.jsonl.gz t_first_token - t_submit by submit window of 10 s",
+   "seed": 4
+  },
+  {
+   "panel": "first token",
+   "series": "median per 10 s",
+   "x": 875.0,
+   "value": 0.5998789999999872,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "request.jsonl.gz t_first_token - t_submit by submit window of 10 s",
+   "seed": 4
+  },
+  {
+   "panel": "events",
+   "series": "planner warms",
+   "x": 726.22,
+   "value": 726.22,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz and request.jsonl.gz",
+   "seed": 4,
+   "kind": "event"
+  },
+  {
+   "panel": "events",
+   "series": "admission rejects",
+   "x": 792.45,
+   "value": 792.45,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz and request.jsonl.gz",
+   "seed": 4,
+   "kind": "event"
+  },
+  {
+   "panel": "events",
+   "series": "burst peaks",
+   "x": 865.0,
+   "value": 865.0,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356",
+   "source": "decision.jsonl.gz and request.jsonl.gz",
+   "seed": 4,
+   "kind": "event"
+  }
+ ],
+ "source_cells": [
+  "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_L3_epg_rq30_qp_d356"
+ ]
+}
