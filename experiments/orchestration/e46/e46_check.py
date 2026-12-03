@@ -49,7 +49,7 @@ if c.get("switches") != r.get("switches") or h.get("switches") != hr.get("switch
     fails[1].append("switch record differs")
 print("  cell.json switches equal:", c.get("switches") == r.get("switches"),
       "| header switches equal:", h.get("switches") == hr.get("switches"))
-VOLATILE = {"label", "git_commit", "git_working_tree"}
+VOLATILE = {"label", "git_commit", "git_working_tree", "source_agreement"}
 EXPECTED = {"arm", "e46"}
 
 
@@ -82,6 +82,10 @@ for k in sorted(set(h) | set(hr)):
         print("  diff [lane only] %s" % k)
 if h.get("arm") != "%s-e46-%s" % (ARM, a.key):
     fails[1].append("arm is %r" % h.get("arm"))
+sa = c.get("source_agreement") or {}
+if sa.get("verdict") != "OK" or sa.get("runner_child_mismatch") or sa.get("tree_files_changed_during_cell"):
+    fails[1].append("source agreement not OK")
+print("  source agreement:", sa.get("verdict"))
 for k in ("seed", "n_devices", "run_s", "mode", "robot_upload"):
     if c.get(k) != r.get(k):
         fails[1].append("cell.json %s differs" % k)
