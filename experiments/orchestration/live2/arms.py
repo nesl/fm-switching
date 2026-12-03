@@ -855,6 +855,13 @@ for _k in LOO_ARMS:
         raise RuntimeError("arms_v6loo would shadow the registered arm %r" % (_k,))
 ARMS.update(LOO_ARMS)
 
+# E46: kappa and planner-margin sweep arms over cand-tl. New names only, additively.
+from arms_v6e46 import E46_ARMS                                         # noqa: E402
+for _k in E46_ARMS:
+    if _k in ARMS:                                                      # pragma: no cover
+        raise RuntimeError("arms_v6e46 would shadow the registered arm %r" % (_k,))
+ARMS.update(E46_ARMS)
+
 # D355 group 3: `eco-llm-slo` (ECO-LLM with the device quality, device latency and cloud latency
 # inputs corrected). Registered HERE, additively, off by default: a NEW name, `eco-llm` unchanged.
 from arms_d355_g3 import G3_ARMS                                        # noqa: E402

@@ -881,6 +881,18 @@ class Live2Coordinator:
             for r in self._booking_rows:
                 f.write(json.dumps(r, sort_keys=True) + "\n")
 
+    def write_e46_log(self) -> None:
+        """SIDECAR `e46_planner.jsonl.gz` (E46): planner evaluations and deficit-weight states.
+        LOGGING ONLY. No file unless the arm instance carries `live2_e46`."""
+        rec = getattr(self.arm, "__dict__", {}).get("live2_e46")
+        if self.logs is None or rec is None:
+            return
+        import gzip
+        import json
+        with gzip.open(Path(self.logs.out_dir) / "e46_planner.jsonl.gz", "wt") as f:
+            for r in rec.rows():
+                f.write(json.dumps(r, separators=(",", ":")) + "\n")
+
     def write_cu_value_decisions(self) -> None:
         """SIDECAR `cu_value_decisions.jsonl.gz` (group C S2, `catchup_value`): one row per value
         evaluation of a catch-up slice (gain, harm, window, net, release). LOGGING ONLY, nothing reads
@@ -2956,6 +2968,7 @@ class Live2Coordinator:
         # caller of `_result` gets it, and it is a no-op for every arm without a guard log.
         guard_log = self.write_guard_log()
         self.write_booking_log()
+        self.write_e46_log()
         self.write_la_decisions()
         self.write_ssp_log()
         self.write_cu_value_decisions()
