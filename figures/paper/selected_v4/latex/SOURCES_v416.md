@@ -422,12 +422,20 @@ Cells read by this build have err null, run_valid true and digests_equal true (l
 - The targets 0.25 and 0.90 of Fig5_b and Fig5_c are those of the code (live2/deficit_feed.py).
 - Assistance timing carries the known mm_gate FAIL.
 
+## v4.16c: two panel fixes
+
+Fig7_a. Eager is now the fourth x tick label, same font and height as the other three; the floating label is gone. Panel size and bar heights are unchanged. To fit four labels on one line: tick marks sit at the bar group centres, now 0.525, 0.815, 1.205, 1.600 in from the file left (were 0.540, 0.890, 1.290, 1.660); label centres are 0.4433, 0.7565, 1.1770, 1.5895 in (offsets -0.082, -0.059, -0.028, -0.011 in). Bar width and axis limits are unchanged; the Mooncake lines follow the groups. Ink widths on a 2400 dpi render: Base 0.240, +Evid. 0.326, COVEX 0.455, Eager 0.303 in. Ink gaps between neighbouring labels: 2.31, 2.31, 2.25 pt (font box gaps 1.26, 1.30, 1.99 pt). Base reaches into the left margin under the y tick label 0; the vertical ink clearance there is 0.27 pt. Keeping Base clear of the 0 horizontally would leave about 0.6 pt per label gap.
+
+Fig5_a. The 1 s label is above its dashed line, between the two reference lines; no curve or limit changed. Ink clearance: 1.17 pt to the dashed line, 1.4 pt to the dotted line, at least 4.3 pt to every curve. Its entry in label_clearance_pt is computed on the ink box. The other label_clearance_pt entries use the font box, which does not show the true ink distance: the unchanged 3 s label of Fig5_a sits 0.12 pt above its dotted line.
+
+Fig8_b keeps its 1 s label under the dashed line (not changed); its 1 s and 3 s labels are about 0.2 pt from their lines in ink.
+
 ## Build output
 
 ```
 Fig5_a
   Fig5_a: rows differing from Fig05_a (of 73): 0 (expected 0) ok
-  Fig5_a: label clearances pt {'(a)': 7.22, '1 s': 3.78, '3 s': 3.78}
+  Fig5_a: label clearances pt {'(a)': 7.22, '1 s': 1.3, '3 s': 1.36}
   wrote Fig5_a 1.576 x 1.277 in
 Fig5_bc
   positive control, units differing from a4_rows.json (of 576): 0 (expected 0) ok
@@ -450,7 +458,7 @@ Fig7_a
   main panel full memory bar heights Base / + Evidence / COVEX / eager: ['43.3', '75.3', '84.3', '69.3'] (expected ['43.3', '75.3', '84.3', '69.3']) ok
   main panel half memory bar heights Base / + Evidence / COVEX / eager: ['39.7', '42.0', '53.7', '17.7'] (expected ['39.7', '42.0', '53.7', '17.7']) ok
   main panel Mooncake lines full / half: ('5.67', '6.00') (expected ('5.67', '6.00')) ok
-  tick label gaps pt (Base to +Evid., +Evid. to COVEX): [np.float64(2.47), np.float64(2.7)]; y tick 0 overlaps Base: False
+  tick label box gaps pt (Base, +Evid., COVEX, Eager): [np.float64(1.26), np.float64(1.3), np.float64(1.99)]; widths in [np.float64(0.2483), np.float64(0.3432), np.float64(0.4618), np.float64(0.3078)]
   main panel size in: (1.744352, 1.138529) (expected (1.744352, 1.138529)) ok
   wrote Fig7_a 1.744 x 1.139 in
 Fig7_bc

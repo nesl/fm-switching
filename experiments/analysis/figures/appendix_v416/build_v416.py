@@ -178,14 +178,15 @@ MW, MH, MLEFT, MBOT, MPH = 1.744352, 1.138529, 0.440104, 0.168529, 0.95
 # height in the file of the 100 gridline, and the panel letter position, as in the v4.15 Fig08_d pgf
 M100, MLETTER = 1.063735, (0.488204, 1.080529)
 # group centres in inches from the left file edge (Base, +Evid., COVEX, eager) and bar slot width
-GX, SLOT = (0.540, 0.890, 1.290, 1.660), 0.075
-TICKX = (0.540, 0.870, 1.310)
+GX, SLOT = (0.525, 0.815, 1.205, 1.600), 0.075
+# tick label centres, inches from the file left; the tick marks stay at the group centres
+LABX = (0.4433, 0.7565, 1.1770, 1.5895)
 
 
 def fig1_main(data, name="Fig7_ablation"):
     """Main-text panel: the v4.15 Fig08_d grouping at its exact size, with eager warming as a fourth group.
 
-    Four horizontal tick labels at 9.5 pt do not fit this width, so the eager label sits inside the axes above its group."""
+    Four horizontal 9.5 pt tick labels only fit on one line when offset from their groups, with Base and Eager reaching into the margins."""
     G.fonts(True)
     PW = MW - MLEFT - 0.004
     fg = F.fig(MW, MH)
@@ -212,33 +213,29 @@ def fig1_main(data, name="Fig7_ablation"):
         must(f"main panel {mem} memory bar heights Base / + Evidence / COVEX / eager", heights[mem], EXPECT1[mem])
     must("main panel Mooncake lines full / half", (moon["full"], moon["half"]), ("5.67", "6.00"))
     ax.set_xlim(0, PW)
-    ax.set_xticks([x - MLEFT for x in TICKX])
-    ax.set_xticklabels(["Base", "+Evid.", "COVEX"])
+    ax.set_xticks(gx)
+    ax.set_xticklabels(["Base", "+Evid.", "COVEX", "Eager"])
     ax.get_xticklabels()[2].set_fontweight("bold")
     ax.set_ylim(0, 100 * MPH / (M100 - MBOT))
     ax.set_yticks([0, 50, 100])
     ax.set_ylabel("Gain (responses)", labelpad=3, loc="top")
     G.sty(ax)
+    # after sty: tick_params resets label transforms
+    for t, centre, x in zip(ax.get_xticklabels(), LABX, GX):
+        t.set_transform(t.get_transform() + matplotlib.transforms.ScaledTranslation(centre - x, 0, fg.dpi_scale_trans))
     ax.text((MLETTER[0] - MLEFT) / PW, (MLETTER[1] - MBOT) / MPH, "(a)", transform=ax.transAxes, fontsize=G.FP, fontweight="bold", ha="left", va="top", zorder=8)
-    eager = ax.text(PW - 0.008, 76.0, "Eager", fontsize=G.FT, ha="right", va="bottom", zorder=8)
     fg.canvas.draw()
     rend = fg.canvas.get_renderer()
-    eb = eager.get_window_extent(rend)
-    hit = [p for p in ax.patches if p.get_window_extent(rend).overlaps(eb)]
-    if hit or eb.x1 > ax.get_window_extent(rend).x1 + 0.5:
-        raise RuntimeError("STOP: the eager label overlaps a bar or leaves the axes")
-    tb = [t.get_window_extent(rend) for t in ax.get_xticklabels()] + [ax.get_yticklabels()[0].get_window_extent(rend)]
-    order = [tb[3], tb[0], tb[1], tb[2]]
-    gaps = [round((order[i + 1].x0 - order[i].x1) * 72 / fg.dpi, 2) for i in (1, 2)]
-    zero = order[0]
-    print(f"  tick label gaps pt (Base to +Evid., +Evid. to COVEX): {gaps}; y tick 0 overlaps Base: {zero.overlaps(order[1])}")
-    if min(gaps) < 2.0 or zero.overlaps(order[1]):
-        raise RuntimeError("STOP: tick labels collide at the v4.15 panel size")
+    tb = [t.get_window_extent(rend) for t in ax.get_xticklabels()]
+    gaps = [round((tb[i + 1].x0 - tb[i].x1) * 72 / fg.dpi, 2) for i in range(3)]
+    print(f"  tick label box gaps pt (Base, +Evid., COVEX, Eager): {gaps}; widths in {[round(t.width / fg.dpi, 4) for t in tb]}")
+    if min(gaps) < 1.0 or tb[0].x0 < 0 or tb[3].x1 > MW * fg.dpi:
+        raise RuntimeError("STOP: tick labels collide or leave the panel at the v4.15 panel size")
     must("main panel size in", tuple(round(float(v), 6) for v in fg.get_size_inches()), (MW, MH))
     save_panel(fg, name, dict(figure=name, seeds=list(SEEDS), metric="gain over the device-only floor (figdata.cell_core), mean of seeds 4, 5, 7",
                                          source_cells=sorted({r["cell"] for r in rows if r.get("cell")}), rows=rows,
                                          notes=["main-text ablation panel at the v4.15 Fig08_d size", "solid bars full memory, hatched bars half memory, dashed lines Mooncake at each memory",
-                                                "Eager is COVEX with eager warming; its label is inside the axes because four tick labels do not fit the width"]),
+                                                "Eager is COVEX with eager warming; tick labels are offset left of their groups to fit on one line, and Base passes under the y tick 0"]),
                below=0.0055)  # the top-aligned y label runs 0.005 in below the box, at the same position as in v4.15
 
 

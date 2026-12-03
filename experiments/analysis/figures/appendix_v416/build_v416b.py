@@ -25,6 +25,8 @@ LEFT = 0.378750
 LDX, LDY = 0.4254500 - 0.378750, 1.257479 - 1.219479
 CBLACK, CMID = (0.10, 0.10, 0.10), (0.45, 0.45, 0.45)
 SIZES, CLEAR = {}, {}
+# height of lining digits and of "s" above the baseline at 9.5 pt (the digit is the taller), measured on a 2400 dpi pdflatex render, inches
+DIGIT_H = 0.0817
 
 
 def row_axes(left=LEFT, w=1.1675):
@@ -33,11 +35,16 @@ def row_axes(left=LEFT, w=1.1675):
     return fg, G.ax_in(fg, RW, RH, left, BOT, w, PH)
 
 
-def clearance(fg, ax, text, own=None):
-    """Smallest distance in pt from a text box to any data line, bar, band or other text of the axes."""
+def clearance(fg, ax, text, own=None, ink_h=None):
+    """Smallest distance in pt from a text box to any data line, bar, band or other text of the axes.
+
+    With ink_h (inches) the box runs from the baseline to ink_h above it, for a baseline-aligned label without descenders."""
     fg.canvas.draw()
     rend = fg.canvas.get_renderer()
     bb = text.get_window_extent(rend)
+    if ink_h:
+        base = text.get_transform().transform(text.get_position())[1]
+        bb = matplotlib.transforms.Bbox.from_extents(bb.x0, base, bb.x1, base + ink_h * fg.dpi)
     best = 1e9
 
     def pts(q, half):
@@ -95,10 +102,10 @@ def fit_xlabel(fg, ax):
         lab.set_verticalalignment("top")
 
 
-def finish(fg, ax, name, texts, meta, own=None):
+def finish(fg, ax, name, texts, meta, own=None, ink=None):
     must_clear = {}
     for t in texts:
-        c = clearance(fg, ax, t, (own or {}).get(t))
+        c = clearance(fg, ax, t, (own or {}).get(t), (ink or {}).get(t))
         must_clear[t.get_text()] = round(c, 2)
         if c < 0.8:
             raise RuntimeError(f"STOP: label {t.get_text()} of {name} is not clear ({c:.2f} pt)")
@@ -138,7 +145,7 @@ def check_cells(rows):
         B.check_valid(c)
 
 
-def line_panel(name, old, letter_s, fn, seeds, panel, left, w, xlim=None, ref=False, ylim_top=None, note=""):
+def line_panel(name, old, letter_s, fn, seeds, panel, left, w, xlim=None, ref=False, ylim_top=None, note="", one_above=False):
     fg, ax = row_axes(left, w)
     rows = G.Rows(name, list(seeds))
     fn(ax, list(seeds), rows, panel)
@@ -149,18 +156,27 @@ def line_panel(name, old, letter_s, fn, seeds, panel, left, w, xlim=None, ref=Fa
     if ylim_top:
         ax.set_ylim(ax.get_ylim()[0], ylim_top)
     texts = [letter(ax, letter_s, w)]
-    own = {}
+    own, ink = {}, {}
     if ref:
         refs = {float(ln.get_ydata()[0]): ln for ln in ax.lines if list(ln.get_xdata()) == [0, 1] and ln.get_ydata()[0] == ln.get_ydata()[1]}
         for L in (1, 3):
-            # the 1 s label sits under its line and the 3 s label over its line
+            # the 3 s label sits over its line; the 1 s label sits under its line unless one_above
+            if L == 1 and one_above:
+                # centred between the two reference lines on its ink, since the font box is as tall as the space between them
+                fg.canvas.draw()
+                y1, y3 = (ax.transData.transform((0, v))[1] for v in (1, 3))
+                base = (y1 + y3 - DIGIT_H * fg.dpi) / 2
+                t = ax.text(0.998, ax.transData.inverted().transform((0, base))[1], "1 s", transform=ax.get_yaxis_transform(), ha="right", va="baseline", fontsize=G.FT, color="#333", zorder=8)
+                texts.append(t)
+                ink[t] = DIGIT_H
+                continue
             t = ax.text(0.998, L * (1.05 if L == 3 else 0.95), f"{L} s", transform=ax.get_yaxis_transform(), ha="right", va="bottom" if L == 3 else "top", fontsize=G.FT, color="#333", zorder=8)
             texts.append(t)
             own[t] = refs[float(L)]
     fit_xlabel(fg, ax)
     same_rows(name, old, rows.rows)
     check_cells(rows.rows)
-    finish(fg, ax, name, texts, meta(name, rows.rows, replaces=old, seeds=list(seeds), xlim=list(ax.get_xlim()), ylim=list(ax.get_ylim()), notes=[note]), own=own)
+    finish(fg, ax, name, texts, meta(name, rows.rows, replaces=old, seeds=list(seeds), xlim=list(ax.get_xlim()), ylim=list(ax.get_ylim()), notes=[note]), own=own, ink=ink)
 
 
 def captured(build):
@@ -388,7 +404,7 @@ if __name__ == "__main__":
     G.load_extra("outage_n20.cells.txt")
     failed = {}
     steps = [
-        ("Fig5_a", lambda: line_panel("Fig5_a", "Fig05_a", "(a)", G.p_ttft_time, [4], "a", 0.458993, 1.097, xlim=(0, 24.2), ref=True, note="x limit extended to 24.2 min so the deadline labels clear the curves; seed 4")),
+        ("Fig5_a", lambda: line_panel("Fig5_a", "Fig05_a", "(a)", G.p_ttft_time, [4], "a", 0.458993, 1.097, xlim=(0, 24.2), ref=True, one_above=True, note="x limit extended to 24.2 min so the deadline labels clear the curves; seed 4")),
         ("Fig5_bc", lambda: per_device(a.a4_rows)),
         ("Fig5_d", fig5d),
         ("Fig7_a", lambda: (B.fig1_main(B.fig1_data(), "Fig7_a"), SIZES.update(Fig7_a=[B.MW, B.MH]))),
