@@ -3019,3 +3019,6 @@ Flash reads this as approving the recommended option A on the preparation cost, 
 
 ### 2026-12-02 21:26 (host clock, system clock) H100: E45a GATED LAST; 36 CELLS, 18 DONE, ETA ABOUT 00:30 DEC 3 (H100 relay)
 review_9 gated after review_8; origin/main c019ed61; list sha16 0965bc73bddaaa6e; gate identical both clones (173 lines, sha16 09dcd6c8c631ad59); CELLS 325 lines (sha16 7f5f6c7828e08343). Remaining: A/A n16 s5 and s7 running, cmp n16 x3, planoff n16 x3, E42 s5/s7 x4, E45a x6. df 76 G, projected about 70 G.
+
+### 2026-12-02 21:30 (host clock, system clock) E45a STEP 2b PASSES (dry, n32 s4 half; sonnet agent)
+loo-noplantl vs cand-tl: 8,537 differing decisions setwise (1,938 only loo, 6,599 only cand-tl); first at t=279.3 (a release_piece only in loo). Pieces 279 vs 275; touches 0 vs 4,650 (all refused no_confirmed_prefix in dry, so dry cannot exercise touch, the planner's main lever here); holds 0 vs 4; release-infeasible alerts 1,391 vs 1,423. Digests: loo 34f7022ca571f877 (13,304 rows), cand-tl half 1b63ecb36e0929f5 (17,965, repeat identical); positive control cand-tl full reproduces 52ecd30c3fcd850b. TO READ FROM THE FIRST LIVE CELLS: submitted_touch above 0 in cand-tl _qp_cmp and 0 in loo.
