@@ -2947,3 +2947,6 @@ review_6 (cand-tl A/A n16 s4, s5, s7) gated ahead of review_5 (no review_5 cell 
 
 ### 2026-12-02 19:16 (host clock, system clock) USER: 'yes do it': 3 cand-tl COMPARATOR CELLS AT n16 ON THE CURRENT TREE QUEUED BEFORE E41b (flash)
 The user approved the 3 extra cells so E41b has a same-code pair and comparator: list research/d356_lists/review_7_cmp_n16_full.txt (covex-v6-fair-final-cand-tl 16 {4,5,7} _L3_epg_rq30_qp_cmp_d356), same tree cbaad4f8, same flags; order: ... n16 A/A (review_6), comparator (review_7), E41b (review_5). For E41b the A/A difference at n16 will be |gain(_qp_cmp) - gain(_qp_aa)| of the same seed, and the E41b comparator is the _qp_cmp cell; the older n16 cand-tl cells are not used for the verdict (listed beside it only).
+
+### 2026-12-02 19:17 (host clock, system clock) H100: n16 COMPARATOR CELLS GATED BEFORE E41b; ETA ABOUT 22:45; DISK PROJECTION 70 TO 71 G (H100 relay)
+review_7 gated between review_6 and review_5; origin/main a0551a57; list sha16 baee91987ae9ca1a; gate identical both clones (171 lines, sha16 75722fb4d09be117); CELLS 315 lines (sha16 927e215f8cc62ea8). Total 26 cells, 6 done at its count. QP flag to be confirmed on the first cmp cell. df 78 G, projected about 70 to 71 G at the end, so the 75 G report line will be crossed tonight (no stop above 60 G; driver launch guard 50 G). ETA about 22:45.
