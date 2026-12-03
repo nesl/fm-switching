@@ -1,0 +1,11 @@
+% Figure 1 of v4.16, ablation with eager warming. Load legend.tex in the preamble.
+\providecommand\panelpath{../panels}
+\begin{figure}[t]
+{\centering\lgfont
+\mbox{\lgbar{ablbase}Base}\lgsep\mbox{\lgbar{ablevid}+ Evidence}\lgsep\mbox{\lgbar{covex}\textbf{COVEX}}\par
+\mbox{\lghatch{covex}COVEX with eager warming}\lgsep\mbox{\lgdash{moon}Mooncake}\par}
+\vspace{3pt}
+\noindent\hfil\begin{minipage}[t]{1.09in}\vspace{0pt}\input{\panelpath/Fig7_ablation_full.pgf}\end{minipage}%
+\begin{minipage}[t]{0.65in}\vspace{0pt}\input{\panelpath/Fig7_ablation_half.pgf}\end{minipage}\hfil
+\caption{Gain, the additional correct responses over device-only, with 32 devices as mechanisms are added, with full and half cloud memory, as the mean of seeds 4, 5 and 7. The separate hatched bar is COVEX with its evidence planning replaced by eager warming, which prepares the history of every recall device whose next query is expected within 120~s without weighing its value. The dashed lines mark Mooncake.}
+\end{figure}

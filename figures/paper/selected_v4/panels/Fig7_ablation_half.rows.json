@@ -1,0 +1,169 @@
+{
+ "panel_file": "Fig7_ablation_half",
+ "origin_main_sha": "2b9d21e08587c8cbbe0080239b590e51d7cdb13d",
+ "size_in": [
+  0.65,
+  1.19
+ ],
+ "figure": "Fig7_ablation",
+ "seeds": [
+  4,
+  5,
+  7
+ ],
+ "metric": "gain over the device-only floor (figdata.cell_core), mean of seeds 4, 5, 7",
+ "source_cells": [
+  "covex-v6-base_n32_s4_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_d356",
+  "covex-v6-base_n32_s5_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_d356",
+  "covex-v6-base_n32_s7_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_d356",
+  "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_qp_d356",
+  "covex-v6-fair-final-cand-tl_n32_s5_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_qp_d356",
+  "covex-v6-fair-final-cand-tl_n32_s7_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_qp_d356",
+  "covex-v6-fair-final-r1-simplewarm_n32_s4_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_qp_d356",
+  "covex-v6-fair-final-r1-simplewarm_n32_s5_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_qp_d356",
+  "covex-v6-fair-final-r1-simplewarm_n32_s7_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_qp_d356",
+  "covex-v6-fair-final_n32_s4_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_d356",
+  "covex-v6-fair-final_n32_s5_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_d356",
+  "covex-v6-fair-final_n32_s7_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_d356",
+  "mooncake-v3_n32_s4_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_d356",
+  "mooncake-v3_n32_s5_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_d356",
+  "mooncake-v3_n32_s7_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_d356"
+ ],
+ "rows": [
+  {
+   "series": "Base",
+   "memory": "half",
+   "seed": 4,
+   "value": 34,
+   "cell": "covex-v6-base_n32_s4_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_d356"
+  },
+  {
+   "series": "Base",
+   "memory": "half",
+   "seed": 5,
+   "value": 40,
+   "cell": "covex-v6-base_n32_s5_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_d356"
+  },
+  {
+   "series": "Base",
+   "memory": "half",
+   "seed": 7,
+   "value": 45,
+   "cell": "covex-v6-base_n32_s7_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_d356"
+  },
+  {
+   "series": "+ Evidence",
+   "memory": "half",
+   "seed": 4,
+   "value": 49,
+   "cell": "covex-v6-fair-final_n32_s4_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_d356"
+  },
+  {
+   "series": "+ Evidence",
+   "memory": "half",
+   "seed": 5,
+   "value": 42,
+   "cell": "covex-v6-fair-final_n32_s5_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_d356"
+  },
+  {
+   "series": "+ Evidence",
+   "memory": "half",
+   "seed": 7,
+   "value": 35,
+   "cell": "covex-v6-fair-final_n32_s7_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_d356"
+  },
+  {
+   "series": "COVEX",
+   "memory": "half",
+   "seed": 4,
+   "value": 62,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s4_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_qp_d356"
+  },
+  {
+   "series": "COVEX",
+   "memory": "half",
+   "seed": 5,
+   "value": 52,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s5_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_qp_d356"
+  },
+  {
+   "series": "COVEX",
+   "memory": "half",
+   "seed": 7,
+   "value": 47,
+   "cell": "covex-v6-fair-final-cand-tl_n32_s7_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_qp_d356"
+  },
+  {
+   "series": "COVEX with eager warming",
+   "memory": "half",
+   "seed": 4,
+   "value": 17,
+   "cell": "covex-v6-fair-final-r1-simplewarm_n32_s4_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_qp_d356"
+  },
+  {
+   "series": "COVEX with eager warming",
+   "memory": "half",
+   "seed": 5,
+   "value": 8,
+   "cell": "covex-v6-fair-final-r1-simplewarm_n32_s5_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_qp_d356"
+  },
+  {
+   "series": "COVEX with eager warming",
+   "memory": "half",
+   "seed": 7,
+   "value": 28,
+   "cell": "covex-v6-fair-final-r1-simplewarm_n32_s7_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_qp_d356"
+  },
+  {
+   "series": "Mooncake",
+   "memory": "half",
+   "seed": 4,
+   "value": -1,
+   "cell": "mooncake-v3_n32_s4_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_d356"
+  },
+  {
+   "series": "Mooncake",
+   "memory": "half",
+   "seed": 5,
+   "value": 6,
+   "cell": "mooncake-v3_n32_s5_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_d356"
+  },
+  {
+   "series": "Mooncake",
+   "memory": "half",
+   "seed": 7,
+   "value": 13,
+   "cell": "mooncake-v3_n32_s7_1200s_h27_3t_kv0.5r_h0.5_L3_epg_rq30_d356"
+  },
+  {
+   "series": "Base",
+   "memory": "half",
+   "kind": "mean",
+   "value": 39.666666666666664
+  },
+  {
+   "series": "+ Evidence",
+   "memory": "half",
+   "kind": "mean",
+   "value": 42.0
+  },
+  {
+   "series": "COVEX",
+   "memory": "half",
+   "kind": "mean",
+   "value": 53.666666666666664
+  },
+  {
+   "series": "COVEX with eager warming",
+   "memory": "half",
+   "kind": "mean",
+   "value": 17.666666666666668
+  },
+  {
+   "series": "Mooncake",
+   "memory": "half",
+   "kind": "mean",
+   "value": 6.0
+  }
+ ]
+}

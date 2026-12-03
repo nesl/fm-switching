@@ -1,0 +1,17 @@
+% Legend macros for the v4.16 figures. Needs \usepackage{tikz} and \usetikzlibrary{patterns} in the preamble.
+% Every definition uses \provide..., so a legend.tex of the paper that is loaded first takes precedence.
+\providecolor{covex}{rgb}{0.164706,0.435294,0.858824}
+\providecolor{moon}{rgb}{0.878431,0.482353,0.121569}
+\providecolor{cascade}{rgb}{0.000000,0.619608,0.450980}
+\providecolor{llfc}{rgb}{0.800000,0.474510,0.654902}
+\providecolor{ablbase}{rgb}{0.862745,0.905882,0.972549}
+\providecolor{ablevid}{rgb}{0.560784,0.690196,0.917647}
+\providecolor{predassist}{rgb}{0.431373,0.431373,0.431373}
+\providecolor{predrecall}{rgb}{0.101961,0.101961,0.101961}
+\providecommand\lgfont{\normalfont\fontsize{9.5}{11.5}\selectfont}
+\providecommand\lgsep{\hspace{0.9em}}
+\providecommand\lgline[1]{\tikz[x=1in,y=1in,baseline=-0.6ex]{\draw[#1,solid,line width=1.2pt] (0,0)--(0.15,0);}\,}
+\providecommand\lgdash[1]{\tikz[x=1in,y=1in,baseline=-0.6ex]{\draw[#1,dash pattern=on 4pt off 1.8pt,line width=1.2pt] (0,0)--(0.15,0);}\,}
+\providecommand\lgdot[1]{\tikz[x=1in,y=1in,baseline=-0.6ex]{\draw[#1,dash pattern=on 1.5pt off 1.5pt,line width=1.4pt] (0,0)--(0.15,0);}\,}
+\providecommand\lgbar[1]{\tikz[x=1in,y=1in,baseline=-0.6ex]{\filldraw[fill=#1,draw=covex,line width=0.5pt] (0,-0.04) rectangle (0.16,0.06);}\,}
+\providecommand\lghatch[1]{\tikz[x=1in,y=1in,baseline=-0.6ex]{\draw[#1,line width=0.5pt,pattern=north east lines,pattern color=#1] (0,-0.04) rectangle (0.16,0.06);}\,}
