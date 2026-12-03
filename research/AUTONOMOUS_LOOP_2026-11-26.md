@@ -2959,3 +2959,6 @@ Reports research/d356_reports/base_to_evidence_step.md, ff_counter_table.md, e41
 
 ### 2026-12-02 19:24 (host clock, system clock) USER RULING: R2 (E42) BAR APPROVED AS PROPOSED
 Noise = |gain(mooncake-v3 default _rep) - gain(mooncake-v3 default _aa)| at n32 s4 full memory; a slack setting (slk050, slk150) goes to seeds 5 and 7 only if its pooled gain exceeds the _rep gain by more than that noise. Ruled before any R2 cell was scored by flash.
+
+### 2026-12-02 19:25 (host clock, system clock) H100 CELL 7 OF 26 VALID: mooncake-v3-slk050 n32 s4 FULL (H100 relay; not scored)
+run_valid, digests_equal, SA OK; 1,446 requests (monitor 1,064 plus recall 382), 2 ReadError, no 400s, lateness p99 0.18 ms (max 94.2 ms), wall 21.3 min, e368b562 on overnight-results-b. H100 note: default mooncake-v3 n32 s4 sent 2,156 requests for the same 26,439 opportunities (recall answers 954 vs 953, monitor answers 25,461 vs 25,465), so slk050 sends fewer and larger monitor requests as far as counts show. Queue B started slk150 19:23:12; queue A on mooncake-v3 _rep; df 78 G; ETA about 22:45.
