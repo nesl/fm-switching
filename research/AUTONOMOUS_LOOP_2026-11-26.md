@@ -3082,3 +3082,9 @@ No planner minus comparator, gain -2, -18, +6 (bars 39, 12, 21): does not separa
 
 ### 2026-12-03 00:42 (host clock, system clock) H100 CORRECTION: QUEUE B RESTARTED AUTOMATICALLY (EXISTING FOREIGN-PROCESS RETRY), NOT BY A USER OK OR BY THE H100 SESSION (H100 relay)
 supervisor_b's foreign-process-hold retry fired at 00:38:19 ('B foreign retry 1/12'), renamed HOLD and STOP to *.foreign_003819, and the watchdog restarted B at 00:40:01 (same mechanism as 11-30 23:24). The stop had been put to the user and was not yet answered when it cleared. B started noprepw n32 s5 half 00:40:18 (flags live); A on noprepw s4; ETA about 01:15. B's partial s4 files (16a43f485) are not to be merged into main before A's s4 result is on main.
+
+### 2026-12-03 00:56 (host clock, system clock) E45b SEED 4 (PRELIMINARY): LEAVING PREPARATION OUT OF THE ALERT ESTIMATE MAKES ALERTS WORSE; CELL 37 OF 39 VALID (H100 relay plus flash scoring)
+cand-tl-noprepw n32 s4 half valid (5,687 requests, 1 ReadError; 18f6f0a0). Switch acted: 8,398 re-check evaluations, 524 alerts released that the old estimate refused. Gain / recall of 242 / SS of 712 / alert attainment: comparator +67 (102/406/.140); new switch +37 (94/384/.100); no planner +65 (99/407/.144). Switch minus comparator: gain -30 (bar 39, below), alert -.040. Seeds 5 and 7 pending.
+
+### 2026-12-03 01:05 (host clock, system clock) CELL 38 OF 39 VALID: E45b s5; QUEUE B FOLDED INTO MAIN KEEPING THE COMPLETED s4 FILES; H100 B CLONE gc.auto 0 ON THE USER'S OK (H100 relay plus flash)
+Cell 38: cand-tl-noprepw n32 s5 half valid (8,380 requests, 0 errors; 724 alerts released that the old estimate refused; 49d93595a). Fold c9919d5f: the four files the aborted s4 attempt shared with A's completed s4 run kept A's versions (cell.json is main's, which carries the D209 proof-load record appended at 00:55). H100: the user OK'd git auto gc off in B's clone (gc.auto 0). B idle; last cell noprepw s7 half on A, end about 01:14.
